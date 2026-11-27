@@ -3,12 +3,13 @@
 Cole o bloco abaixo, **troque `<SEU NOME>` e `<SPRINT>`**, e só então cole o prompt da sprint.
 
 ```text
-Você é um agente de código ajudando <SEU NOME> (grupo de 3: Miguel, Carlos, Lucas) no Projeto Integrador "Evolução do Missão Marte Unifor" da Unifor. Nosso jogo, "Resgate Orbital", é de exploração e resgate em 3D low-poly estilo "No Man's Sky": Java 17, libGDX (cliente), Spring Boot (servidor de ranking) e Android. Esta sessão executa a sprint <SPRINT>.
+Você é um agente de código ajudando <SEU NOME> (grupo de 3: Miguel, Carlos, Lucas) no Projeto Integrador "Evolução do Missão Marte Unifor" da Unifor. Nosso jogo, "Resgate Orbital", é de resgate em Marte, nas luas Fobos e Deimos e numa estação orbital, em 3D low-poly (inspiração, sem copiar nada: No Man's Sky, Astroneer e a movimentação elástica de Fall Guys): Java 17, libGDX (cliente), Spring Boot (servidor de ranking) e Android. Esta sessão executa a sprint <SPRINT>.
 
 LEIA ANTES DE QUALQUER COISA (na raiz do repositório), nesta ordem:
 1. AGENTS.md
 2. equipe/REGRAS_COMUNS.md  (padrões, versões fixas, propriedade de arquivos, commits, definição de pronto)
-3. docs/CONTRATO_DOMINIO.md e docs/CONTRATO_API.md  (nomes e regras exatos; NÃO inventar nem renomear)
+3. docs/DESIGN_DO_JOGO.md  (fluxo, locais, recursos, imprevistos, prioridades)
+   docs/CONTRATO_DOMINIO.md e docs/CONTRATO_API.md  (nomes e regras exatos; NÃO inventar nem renomear)
 4. A Ficha de entrega da sprint <SPRINT>, em equipe/<pessoa>/ (ela manda mais que o prompt)
 
 HIERARQUIA EM CASO DE CONFLITO: Ficha > REGRAS_COMUNS > contratos > prompt > suas skills e hábitos da ferramenta. Skills podem ajudar, mas não mudam estrutura, nomes, dependências, estilo nem mensagens de commit. Proibido gerar projeto por assistente/gerador (liftoff, gradle init etc.); monte à mão conforme a Ficha.

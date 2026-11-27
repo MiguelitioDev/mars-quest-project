@@ -39,6 +39,9 @@ restaurar() {
 
 limpeza() {
   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "Rode dentro do repositório clonado."; return 1; }
+  if [ "$(git branch --show-current)" != "main" ]; then
+    echo "A limpeza é feita na branch main. Rode: git switch main"; return 1
+  fi
   if [ -n "$(git status --porcelain)" ]; then
     echo "Há alterações não commitadas. Faça commit ou guarde-as antes da limpeza."; return 1
   fi

@@ -13,12 +13,12 @@ Regras: usuário 3 a 20 caracteres (letras, números, `_`), único; senha mínim
 ## Partidas e ranking
 | Método | Rota | Auth | Corpo / resposta |
 |---|---|---|---|
-| POST | `/api/partidas` | sim | `{ "dificuldade": "NORMAL", "planeta": "MARTE", "pontuacao": 420, "passageirosResgatados": 3, "duracaoSegundos": 310 }` → `201 { "id": 7, "pontuacao": 420, "registradaEm": "2026-12-01T10:00:00Z" }` |
-| GET | `/api/partidas/minhas` | sim | `200 [ { id, dificuldade, planeta, pontuacao, passageirosResgatados, duracaoSegundos, registradaEm } ]` |
-| GET | `/api/ranking?limite=10&dificuldade=NORMAL` | não | `200 [ { posicao, usuario, pontuacao, dificuldade, planeta } ]` |
+| POST | `/api/partidas` | sim | `{ "dificuldade": "NORMAL", "local": "POLO_SUL", "tipoMissao": "RESGATE", "pontuacao": 420, "passageirosResgatados": 3, "duracaoSegundos": 310 }` → `201 { "id": 7, "pontuacao": 420, "registradaEm": "2026-12-01T10:00:00Z" }` |
+| GET | `/api/partidas/minhas` | sim | `200 [ { id, dificuldade, local, tipoMissao, pontuacao, passageirosResgatados, duracaoSegundos, registradaEm } ]` |
+| GET | `/api/ranking?limite=10&dificuldade=NORMAL` | não | `200 [ { posicao, usuario, pontuacao, dificuldade, local, tipoMissao } ]` |
 | GET | `/api/saude` | não | `200 { "status": "ok" }` |
 
-`dificuldade`: `FACIL`, `NORMAL`, `DIFICIL`. `planeta`: `LUA`, `MARTE`, `GIGANTE` (extensível).
+`dificuldade`: `FACIL`, `NORMAL`, `DIFICIL`. `local`: `BASE_ARES`, `OLYMPUS_MONS`, `VALLES_MARINERIS`, `POLO_SUL`, `PLANICIE_HELLAS`, `FOBOS`, `DEIMOS`, `ESTACAO_ORBITAL`. `tipoMissao`: `TRANSPORTE`, `RESGATE`, `EVACUACAO`. Mesmos nomes do contrato do domínio.
 
 ## Erros (formato único)
 ```json

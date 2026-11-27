@@ -18,15 +18,18 @@ Objetivo: três IAs diferentes entregam **o mesmo padrão**, em qualquer ordem, 
 | `fases/fase-6-android/cliente` | Miguel · `fases/fase-6-android/servidor` e `docs/android.md` | Carlos |
 | `fases/fase-7-evolucao-livre`: criação da pasta (cópia da Fase 6), `domain/`, `application/`, testes de regra | Lucas |
 | `fases/fase-7-evolucao-livre`: `gdx/`, `core/assets/`, `tools/blender/` | Miguel |
-| `docs/ASSETS.md`, `assets/`, `tools/blender/` | Miguel |
+| `docs/ASSETS.md`, `docs/DESIGN_DO_JOGO.md`, `assets/modelos/`, `assets/retratos/`, `tools/blender/` | Miguel (mudança de número ou regra no design: combinar com o Lucas) |
+| `assets/audio/`, `tools/audio/`, `docs/ASSETS_AUDIO.md`, `docs/{checklist-qa,diagramas,dados-de-teste}.md` | Carlos |
 | `docs/CONTRATO_DOMINIO.md`, `docs/decisoes.md`, `docs/padroes-aplicados.md`, `docs/perguntas-apresentacao.md` | Lucas |
 | `docs/CONTRATO_API.md`, `README.md` raiz, `docs/relatorio.md`, `docs/roteiro-demo.md`, `docs/retrospectiva.md`, `.github/`, `equipe/`, `tools/verificar*.sh` | Carlos |
 
+- Exceção do M5: o Miguel cria `RankingGlobal` e o adaptador HTTP em `application`/`infrastructure` do **cliente** da Fase 5.
+- Fotos reais e o material de `assets-candidatos/` nunca vão para o Git. Rosto do professor só com autorização dele.
 - Tocar em arquivo de outro dono só com issue aberta para ele. **Exceção:** correção de bug de domínio descoberta depois da Fase 2 é feita **pelo Lucas** (issue `tipo:desenvolvimento`, título `[Correção domínio] ...`, com teste) e entra na fase mais recente; as demais fases não são alteradas.
 - Antes de abrir PR rode: `bash tools/verificar-propriedade.sh <seunome>` (lucas, carlos ou miguel).
 
 ## 3. Padrões técnicos fixos
-- **Versões fixas** (não trocar nem adicionar dependência fora desta lista; precisando de outra, abra issue): Java 17 (toolchain) · Gradle Wrapper 8.7 no cliente · libGDX 1.12.1 · JUnit Jupiter 5.10.x · Android Gradle Plugin 8.6.x, plataforma 35 · servidor: Spring Boot 4.1.2 + Gradle Wrapper 9.8.2 (versões do material do professor; confirme que compilam) · JWT: `io.jsonwebtoken:jjwt` 0.12.x · BCrypt do Spring Security · H2 gerenciado pelo Spring Boot. Cliente HTTP: `java.net.http`. JSON no cliente: `com.badlogic.gdx.utils.Json` apenas na camada `gdx`, ou `JsonValue` manual; **sem** Jackson/Gson no cliente.
+- **Versões fixas** (não trocar nem adicionar dependência fora desta lista; precisando de outra, abra issue): Java 17 (toolchain) · Gradle Wrapper 8.7 no cliente · libGDX 1.12.1 · JUnit Jupiter 5.10.x · Android Gradle Plugin 8.6.x, plataforma 35 · servidor: Spring Boot 4.1.2 + Gradle Wrapper 9.8.2 (versões do material do professor; confirme que compilam) · JWT: `io.jsonwebtoken:jjwt` 0.12.x · BCrypt do Spring Security · H2 gerenciado pelo Spring Boot. Cliente HTTP: `java.net.HttpURLConnection` (o `java.net.http` não existe no Android). Android `minSdk 26`. Sem pattern matching em `switch` (use `instanceof`). JSON no cliente: `com.badlogic.gdx.utils.Json` apenas na camada `gdx`, ou `JsonValue` manual; **sem** Jackson/Gson no cliente.
 - **Pacote** `br.unifor.resgateorbital`; servidor `br.unifor.resgateorbital.servidor`. Classes em português, **sem acentos nos identificadores**; textos para o jogador e documentos **com acentos**. Código comentado só onde o porquê não é óbvio (em português).
 - **Estilo:** `.editorconfig` do repositório (UTF-8, LF, 4 espaços, linhas até 120). Sem emojis no código. Sem `System.out.println` fora da camada `console` e de `main`. Sem `TODO` sem número de issue.
 - **Estrutura de cada fase Gradle:** `settings.gradle`, `build.gradle`, wrapper, `core/` (`src/main/java`, `src/test/java`, `assets/`), `lwjgl3/` (+ `android/` na Fase 6). Servidor: projeto próprio com `src/main` e `src/test`. Cada fase tem `README.md` com: requisitos, `./gradlew build`, `./gradlew test`, como executar.

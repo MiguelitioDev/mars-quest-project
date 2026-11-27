@@ -2,6 +2,8 @@
 
 Grupo04-2026-Memento · Miguel, Carlos, Lucas · Entrega no AVA até **03/12/2026 (quinta, 00:00)** · Apresentação ao vivo 30/11–03/12 (10 a 15 min)
 
+> **Atualização 27/11:** as ideias da equipe estão em `docs/DESIGN_DO_JOGO.md` e substituem as seções 2, 3, 5 e 7 deste plano (nomes, planetas e ordem). Vale o que está em `equipe/` e `docs/`.
+
 > Documento de planejamento. Nenhum código do jogo foi escrito. O que já foi preparado no PC está na seção 9.
 
 ---

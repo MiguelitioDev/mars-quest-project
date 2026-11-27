@@ -1,38 +1,32 @@
-# M1 — Fase 3: libGDX base (issues 10, 11)
+# M1 — Fase 3: libGDX, nave por dentro e tela inicial
 
-**Objetivo:** janela libGDX funcionando, ciclo de vida entendido, domínio do Lucas ligado e testável sem janela. Pasta: `fases/fase-3-libgdx/` (copia a Fase 2). Branch: `feat/fase-03-libgdx`.
-
-## Prompt
-```text
-Tarefa (Fase 3, Sprint M1): criar fases/fase-3-libgdx/ a partir de fases/fase-2-gradle/ (sem build/.gradle/ranking.json; NÃO alterar a fase 2) e transformá-la em projeto libGDX 1.12.1 com módulos core e lwjgl3 (Gradle 8.x, Java 17).
-
-Faça:
-1. Módulos: core (domain, application, infrastructure copiados da fase 2 SEM alterar regras, mais pacote gdx com telas) e lwjgl3 (lançador desktop). Domínio, aplicação e infraestrutura NÃO importam com.badlogic; mantenha o teste de arquitetura da fase 2 passando.
-2. Classe de jogo (Game) com ciclo de vida create/render/resize/pause/resume/dispose; MenuScreen simples (novo jogo, ranking local, sair) e uma GameScreen provisória.
-3. Prova de pipeline 3D: carregar um modelo OBJ de nave (de assets-candidatos/kenney/kenney_space-kit, copiando só o necessário para core/assets/ e registrando em docs/ASSETS.md) com ModelBatch, Environment e PerspectiveCamera, girando devagar, liberando recursos no dispose via AssetManager.
-4. Os testes do domínio da fase 2 continuam passando sem abrir janela.
-5. docs/ciclo-de-vida-libgdx.md curto: ciclo de vida, papel de cada módulo (core/lwjgl3) e onde ficam as regras vs. a apresentação.
-6. README da fase: ./gradlew build, ./gradlew test, ./gradlew :lwjgl3:run --console=plain; requisito OpenGL 2.0+.
-Rode build, test e abra a janela para confirmar (me avise se não conseguir verificar visualmente). Commits pequenos.
-```
-
-## Commits (usar estas mensagens exatas, nesta ordem)
-1. `chore(fase-3): copia fase 2 como ponto de partida`
-2. `build(libgdx): estrutura core + lwjgl3 com libGDX 1.12.1`
-3. `feat(gdx): jogo com ciclo de vida e MenuScreen`
-4. `feat(gdx): carrega modelo OBJ da nave com AssetManager`
-5. `feat(gdx): câmera e luz básicas da cena 3D`
-6. `docs(fase-3): ciclo de vida do libGDX e assets`
-
-## Critérios de aceite
-- [ ] Janela abre pelo Gradle; modelo da nave aparece e gira.
-- [ ] `./gradlew test` passa sem janela; nenhum `com.badlogic` fora de gdx/lwjgl3.
-- [ ] Recursos liberados no `dispose`; licença do modelo registrada.
+**Objetivo:** janela libGDX; o jogo começa dentro da nave, com o jogador andando até o painel; aba Tutorial.
 
 ## FICHA DE ENTREGA (manda mais que o prompt)
-- **Entradas:** L3 mergeado (`fases/fase-2-gradle/`); M0 mergeado (para o modelo `assets/modelos/obj/nave.obj`).
-- **Saídas exatas:** `fases/fase-3-libgdx/{settings.gradle, build.gradle, gradlew, gradlew.bat, gradle/wrapper/*}` (Gradle 8.7, libGDX 1.12.1) com módulos `core` e `lwjgl3`; `core/src/main/java/br/unifor/resgateorbital/{domain,application,infrastructure}/**` **idênticos** aos da Fase 2; `.../gdx/{JogoResgateOrbital, MenuScreen, GameScreen, CarregadorDeModelos}`; `lwjgl3/src/main/java/.../Lwjgl3Launcher.java`; `core/assets/modelos/nave.obj|.mtl`; `core/src/test/java/**` com os testes da Fase 2 (incluindo `ArquiteturaTest`); `docs/ciclo-de-vida-libgdx.md`; `fases/fase-3-libgdx/README.md`.
-- **Verificação (colar saída):** `./gradlew clean build` · `./gradlew test` · `./gradlew :lwjgl3:run --console=plain` (dizer o que apareceu na janela) · `diff -r` entre `domain/application/infrastructure` da Fase 2 e da Fase 3 sem diferenças · `bash tools/verificar.sh`.
-- **Só pode mexer em:** `fases/fase-3-libgdx/` e `docs/ciclo-de-vida-libgdx.md`.
-- **Parar e avisar se:** o L3 não estiver mergeado ou o `ArquiteturaTest` falhar.
 - **Branch:** `feat/fase-03-libgdx`
+- **Issues:** 18, 19
+- **Entradas:** L3 mergeado; M0 mergeado (ao menos `nave_interior`, `painel_missoes` e um astronauta).
+- **Saídas exatas:**
+  - `fases/fase-3-libgdx/` com módulos `core` e `lwjgl3` (Gradle 8.7, libGDX 1.12.1); `domain`, `application`, `infrastructure` e testes **idênticos** à Fase 2
+  - em `core/src/main/java/br/unifor/resgateorbital/gdx/`: `JogoResgateOrbital`, `TelaInicialNave` (sala andável), `ColisaoDoInterior` (lógica pura), `PainelPrincipal` (Missões, Melhorias, Tutorial, Ranking, Servidor), `TelaTutorial` (movimento, nave, recursos, perigos, teclado e toque), `SelecaoDePersonagem`, `CarregadorDeModelos`
+  - `lwjgl3/.../Lwjgl3Launcher.java` · `core/assets/` com cópia do que for usado
+  - testes `ColisaoDoInteriorTest` · `docs/ciclo-de-vida-libgdx.md` · `README.md` da fase
+- **Só pode mexer em:** `fases/fase-3-libgdx/`, `docs/ciclo-de-vida-libgdx.md`.
+- **Verificação (rodar e colar a saída real):** `./gradlew clean build` · `./gradlew test` · `./gradlew :lwjgl3:run --console=plain` (descrever o que apareceu; anexar print) · `diff -r` das camadas de regra contra a Fase 2 · `bash tools/verificar.sh` · `bash tools/verificar-propriedade.sh miguel`
+- **Parar e avisar se:** o L3 não estiver mergeado.
+- **Commits (mensagens exatas, nesta ordem):**
+  1. `chore(fase-3): copia fase 2 como ponto de partida`
+  2. `build(libgdx): estrutura core e lwjgl3`
+  3. `feat(gdx): ciclo de vida e carregamento de modelos`
+  4. `feat(gdx): interior da nave andável`
+  5. `feat(gdx): painel principal e seleção de personagem`
+  6. `feat(gdx): aba de tutorial`
+  7. `test(gdx): colisão do interior`
+  8. `docs(fase-3): ciclo de vida e assets`
+
+## PROMPT (cole depois do `equipe/PROMPT_BASE.md`)
+```text
+Execute a sprint descrita em equipe/miguel/M1-fase3-libgdx-base.md. Leia a Ficha desse arquivo, docs/DESIGN_DO_JOGO.md e os contratos antes de começar.
+
+Crie fases/fase-3-libgdx/ a partir de fases/fase-2-gradle/ (não altere a fase 2). A tela inicial é o interior da nave em 3D: o jogador escolhe o astronauta, anda (WASD) e interage (G) com o painel para abrir Missões, Melhorias, Tutorial, Ranking e Servidor; as opções ainda sem jogo mostram aviso claro de "em construção" ligado a uma issue. Movimento com aceleração suave e leve balanço. Tutorial escrito em português, completo, conforme docs/DESIGN_DO_JOGO.md. AssetManager, dispose completo, sem alocação por frame. Nenhuma regra de jogo na tela.
+```

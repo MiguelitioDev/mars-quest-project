@@ -1,40 +1,30 @@
-# C3 — Servidor: partidas, ranking, testes e documentação (issues 22, 23, 25)
+# C3 — Servidor: partidas, ranking e documentação
 
-**Objetivo:** completar a API e documentá-la. Mesma pasta do C2. Branch: `feat/fase-05-servidor-ranking`. **Quando mergear, avise o Miguel (M5 depende disto).**
-
-## Prompt
-```text
-Tarefa (Fase 5, Sprint C3): no servidor de fases/fase-5-servidor-ranking/servidor/, implementar partidas e ranking conforme docs/CONTRATO_API.md.
-
-Faça:
-1. Entidade Partida (usuário, dificuldade, planeta, pontuação, passageiros resgatados, duração, data/hora em UTC) + repositório JPA.
-2. POST /api/partidas (autenticado, valida: pontuação >= 0, passageiros >= 0, duração > 0, enums válidos), GET /api/partidas/minhas, GET /api/ranking?limite&dificuldade (público; limite máx. 50; ordenar por pontuação desc, desempate por data).
-3. DTOs para tudo; nunca expor entidade. Erros no formato do contrato.
-4. Testes: envio de partida (ok, sem token, dados inválidos), histórico só do próprio usuário, ranking ordenado/limitado/filtrado, desempate. Incluir um teste que garante que a resposta do ranking não contém senha nem hash.
-5. docs/API.md em fases/fase-5-servidor-ranking/: endpoints com exemplos curl (com dados de teste fictícios), variáveis de ambiente (MISSAOMARTE_JWT_SEGREDO, MISSAOMARTE_DADOS, porta), como rodar e testar, e a LIMITAÇÃO: o servidor não executa a lógica do jogo e não verifica se a pontuação é legítima.
-6. README da fase com os comandos.
-Rode ./gradlew test e mostre o resultado real. Commits pequenos.
-```
-
-## Commits (usar estas mensagens exatas, nesta ordem)
-1. `feat(servidor): adiciona entidade Partida e repositório`
-2. `feat(servidor): endpoint de registro de partida autenticado`
-3. `feat(servidor): endpoint de histórico do jogador`
-4. `feat(servidor): endpoint de ranking global com filtros`
-5. `test(servidor): cobre partidas e ranking`
-6. `docs(servidor): documenta API, variáveis de ambiente e limitações`
-
-## Critérios de aceite
-- [ ] Contrato respeitado ponto a ponto (o Miguel integra sem adivinhar).
-- [ ] Ranking público, partidas autenticadas, histórico só do dono.
-- [ ] `docs/API.md` com exemplos e limitação documentada.
-- [ ] `./gradlew test` passa.
+**Objetivo:** completar e documentar a API.
 
 ## FICHA DE ENTREGA (manda mais que o prompt)
-- **Entradas:** C2 mergeado; `docs/CONTRATO_API.md`.
-- **Saídas exatas:** no servidor da Fase 5: `Partida`, `PartidaRepository`, `PartidaController`, `PartidaService`, `RankingController`, `RankingService`, `PartidaRequest`, `PartidaResponse`, `PartidaResumo`, `EntradaDoRanking`; testes `PartidaControllerTest`, `RankingControllerTest`, `RespostaNaoVazaSenhaTest`; `fases/fase-5-servidor-ranking/docs/API.md` (endpoints com `curl` fictício, variáveis, limitação do servidor não validar pontuação); `fases/fase-5-servidor-ranking/README.md`.
-- **Verificação (colar saída):** `./gradlew test` · fluxo `curl` registro → login → `POST /api/partidas` → `GET /api/ranking` · `bash tools/verificar.sh`.
-- **Só pode mexer em:** `fases/fase-5-servidor-ranking/servidor/`, `fases/fase-5-servidor-ranking/docs/`, `fases/fase-5-servidor-ranking/README.md`.
-- **Parar e avisar se:** o contrato precisar mudar.
 - **Branch:** `feat/fase-05-servidor-ranking`
-- **Depois do merge:** avisar Miguel (destrava o M5).
+- **Issues:** 29, 30, 31
+- **Entradas:** C2 mergeado.
+- **Saídas exatas:**
+  - `Partida`, `PartidaRepository`, `PartidaController`, `PartidaService`, `RankingController`, `RankingService`, `PartidaRequest`, `PartidaResponse`, `PartidaResumo`, `EntradaDoRanking`, enums `Dificuldade`, `Local`, `TipoMissao` (mesmos valores do contrato, **cópia própria do servidor**)
+  - testes `PartidaControllerTest`, `RankingControllerTest`, `RespostaNaoVazaSenhaTest`
+  - `fases/fase-5-servidor-ranking/docs/API.md` (curl fictício, variáveis, limitação: não valida a pontuação)
+- **Só pode mexer em:** `fases/fase-5-servidor-ranking/` exceto `cliente/`.
+- **Verificação (rodar e colar a saída real):** `./gradlew test` · `curl`: registro → login → `POST /api/partidas` (com `local` e `tipoMissao`) → `GET /api/ranking` · `bash tools/verificar.sh` · `bash tools/verificar-propriedade.sh carlos`
+- **Parar e avisar se:** o contrato precisar mudar.
+- **Commits (mensagens exatas, nesta ordem):**
+  1. `feat(servidor): adiciona entidade partida e repositório`
+  2. `feat(servidor): registro de partida autenticado`
+  3. `feat(servidor): histórico do jogador`
+  4. `feat(servidor): ranking global com filtros`
+  5. `test(servidor): cobre partidas e ranking`
+  6. `docs(servidor): documenta API, variáveis e limitações`
+- **Depois do merge:** avisar o Miguel (destrava o M5).
+
+## PROMPT (cole depois do `equipe/PROMPT_BASE.md`)
+```text
+Execute a sprint descrita em equipe/carlos/C3-servidor-ranking-docs.md. Leia a Ficha desse arquivo, docs/DESIGN_DO_JOGO.md e os contratos antes de começar.
+
+Implemente partidas e ranking conforme docs/CONTRATO_API.md (valide enums dificuldade, local e tipoMissao; pontuação e passageiros >= 0; duração > 0; ranking limitado a 50, ordenado por pontuação com desempate por data).
+```

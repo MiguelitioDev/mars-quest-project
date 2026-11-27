@@ -19,6 +19,10 @@ Regra: nada entra no jogo sem estar listado aqui com fonte e licença. Candidato
 |---|---|---|
 | (a preencher) | | |
 
+## Rostos e fotos
+- Personagens com traços dos devs: autorizado pelos próprios integrantes; as fotos ficam só no computador (`assets-candidatos/fotos/`), nunca no Git.
+- Rosto do professor no personagem das missões: **pedir autorização a ele antes**; até lá o visual é genérico.
+
 ## Pendente de decisão
 - Professor, engenheiro: não há modelo específico; usar `astronautA/B` com cores/acessórios diferentes (ou modelar no Blender).
 - Fontes gratuitas seguras para completar, se necessário: Kenney (outros kits), Quaternius (CC0, Ultimate Space Kit), Poly Pizza (checar a licença de cada modelo).

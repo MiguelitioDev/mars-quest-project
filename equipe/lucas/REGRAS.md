@@ -12,7 +12,7 @@
 - Não deixe a IA "melhorar" o contrato. Se achar que algo no contrato está errado, abra issue e avise o Miguel antes de mudar qualquer assinatura.
 
 ## Ordem de trabalho (independente do Carlos)
-L1 → L2 → L3 (nessa ordem, sem pular) → esperar M4 → L4 → L5. Você não depende de nada do Carlos para L1 a L3. **Avise o Miguel assim que o L3 for mergeado.**
+L1a → L1b → L2 → L3 (nessa ordem, sem pular) → esperar M6 e C4 → L4 → L5. Você não depende de nada do Carlos de L1a a L3. **Avise o Miguel assim que o L3 for mergeado.**
 
 ## Seu "pronto"
 Os mesmos comandos de verificação da Ficha de cada sprint passando, mais `bash tools/verificar.sh` e `bash tools/verificar-propriedade.sh lucas`.

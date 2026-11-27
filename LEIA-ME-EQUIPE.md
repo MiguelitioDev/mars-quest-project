@@ -11,7 +11,7 @@ bash tools/material-equipe.sh guardar
 Isso cria `.material-equipe/` (ignorado pelo Git) com uma cópia do material. Sem isso, o `git pull` pode apagar os arquivos do seu computador depois da limpeza.
 
 ## Antes do seu primeiro commit
-1. `git pull --rebase`
+1. Fique na branch principal e atualize: `git switch main` e `git pull --rebase`
 2. Se `equipe/` ainda estiver no repositório (`git ls-files equipe | head -1` mostra algo), **você é o primeiro**:
    ```bash
    bash tools/material-equipe.sh limpeza

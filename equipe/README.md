@@ -15,21 +15,19 @@ equipe/
 ## Ordem e dependências
 
 ```
-Miguel M0 (assets Blender)  ── pode começar agora
-Carlos C1 (repo, Project, issues)
-Lucas  L1 → L2 → L3 (Fases 0-2) ──► Miguel M1 → M2 → M3 → M4 (Fases 3-4; M2 precisa do M0, M4 precisa do C3b)
-Carlos C2 → C3 (servidor) ; C3b (áudio, sem dependência) ; Lucas L3b (QA e diagramas)
-M4 + C3 ──► M5 (cliente HTTP) ──► M6 (Android/toque) ──► C4 (build/deploy)
-M6 + C4 ──► Lucas L4 (regras Fase 7) ──► Miguel M7 (visual Fase 7)
-Lucas L5 ──► Carlos C5 (auditoria, README, relatório, demo)
+Miguel M0 (modelos e retratos)        ── agora
+Carlos C1 ─► C2 ─► C3  ;  C3b (áudio) ── agora
+Lucas  L1a ─► L1b ─► L2 ─► L3         ── agora  (caminho crítico)
+L3 + M0 ─► M1 ─► M2 ─► M3 ─► M4 (+C3b) ─► M4b ─► M5 (+C3) ─► M6 ─► C4 ─► L4 ─► M7
+L3 ─► C3c (QA e diagramas, Carlos)
+M7 ─► L5 ─► C5
 ```
 
-- **Miguel só começa o M1 depois que o L3 (Gradle + testes) do Lucas estiver mergeado.** Até lá ele pode estudar e preparar modelos no Blender (`assets-candidatos/`), sem mexer nas fases.
-- **Lucas e Carlos trabalham ao mesmo tempo:** o servidor não depende do domínio, só do contrato em `docs/CONTRATO_API.md`.
+Se o prazo apertar, siga as prioridades P0 → P1 → P2 de `docs/DESIGN_DO_JOGO.md` §10 e avise o grupo antes de cortar.
 
-## Divisão de commits
+## Divisão de trabalho
 
-Meta: **quantidade parecida de commits e issues por pessoa** (cerca de 12 a 16 cada), commits pequenos. As partes de maior peso visual e técnico (3D, interface, câmera, HUD, Android com toque) ficam com o Miguel; as bases (domínio, testes, servidor, gestão) ficam com Lucas e Carlos. O Miguel deve quebrar o trabalho 3D em commits pequenos (um modelo, um comportamento, um ajuste de câmera por commit) para o histórico refletir o esforço.
+Commits pequenos, com as mensagens das Fichas. O Miguel fica com o 3D e a interface; Lucas com regras, arquitetura e testes; Carlos com gestão, servidor, áudio, build e entrega.
 
 ## Fluxo de PR (Carlos é o dono dos PRs)
 
