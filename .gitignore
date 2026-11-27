@@ -1,0 +1,13 @@
+_referencia-base/
+assets-candidatos/
+build/
+.gradle/
+local.properties
+ranking.json
+*.log
+.env
+*.iml
+.idea/
+
+# backup local do material interno
+.material-equipe/

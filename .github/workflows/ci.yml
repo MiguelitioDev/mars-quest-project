@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verificações estáticas
+        run: bash tools/verificar.sh
+      - name: Testes Gradle de cada projeto
+        run: |
+          set -e
+          for g in $(find fases -name gradlew -not -path '*/build/*' | sort); do
+            dir=$(dirname "$g")
+            echo "=== $dir ==="
+            (cd "$dir" && chmod +x gradlew && ./gradlew test --console=plain)
+          done
