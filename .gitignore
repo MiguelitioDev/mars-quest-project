@@ -11,3 +11,12 @@ ranking.json
 
 # backup local do material interno
 .material-equipe/
+
+# --- material interno da equipe (não vai para o professor) ---
+.material-equipe/
+/equipe
+/AGENTS.md
+/CLAUDE.md
+/PLANO_DO_PROJETO.md
+/BACKLOG_ISSUES.md
+/LEIA-ME-EQUIPE.md
