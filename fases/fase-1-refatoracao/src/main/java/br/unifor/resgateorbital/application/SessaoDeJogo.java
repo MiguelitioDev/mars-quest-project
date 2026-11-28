@@ -17,6 +17,7 @@ public final class SessaoDeJogo {
     private static final float ALCANCE_INTERACAO = 3f;
     private static final float ALCANCE_NAVE = 4f;
     private final OfertaDeMissao oferta;
+    private final ObjetivoDeResgate objetivo;
     private final Dificuldade dificuldade;
     private final long semente;
     private final Random random;
@@ -62,6 +63,7 @@ public final class SessaoDeJogo {
     public SessaoDeJogo(OfertaDeMissao oferta, Dificuldade dificuldade, Map<Melhoria, Integer> melhorias,
                         long semente, Random random) {
         this.oferta = Objects.requireNonNull(oferta);
+        this.objetivo = ObjetivoDeResgate.para(oferta.tipo());
         this.dificuldade = Objects.requireNonNull(dificuldade);
         this.semente = semente;
         this.random = Objects.requireNonNull(random);
@@ -305,9 +307,7 @@ public final class SessaoDeJogo {
             energia = Math.min(100, energia + .5f * dt);
         }
 
-        if (estado == EstadoJogador.PILOTANDO) atualizarNave(dt);
-        else if (estado == EstadoJogador.A_PE) atualizarJogador(dt);
-        else if (estado == EstadoJogador.NA_NAVE) oxigenio = Math.min(100, oxigenio + 10 * dt);
+        EstadoDaSessao.valueOf(estado.name()).atualizar(this, dt);
         atualizarPassageiros(dt);
         if (vida <= 0) falhar("vida");
         else if (casco <= 0) falhar("casco");
@@ -427,8 +427,7 @@ public final class SessaoDeJogo {
 
     private void concluir() {
         long aBordo = passageiros.stream().filter(p -> p.situacao == SituacaoPassageiro.A_BORDO).count();
-        boolean evacuacaoIncompleta = oferta.tipo() == TipoMissao.EVACUACAO && aBordo != passageiros.size();
-        if (aBordo == 0 || evacuacaoIncompleta) { falhar("evacuacao"); return; }
+        if (!objetivo.cumprido(aBordo, passageiros.size())) { falhar("evacuacao"); return; }
         int pontosPassageiros = passageiros.stream().filter(p -> p.situacao == SituacaoPassageiro.A_BORDO)
                 .mapToInt(p -> p.tipo.pontos()).sum();
         pontuacao = Math.max(0, pontosPassageiros + pontuacao + (int)combustivel - (int)(tempoDecorrido / 10));
@@ -600,6 +599,25 @@ public final class SessaoDeJogo {
     public Terreno terreno() { return terreno; }
     public void aoEvento(Consumer<EventoJogo> ouvinte) { ouvintes.add(Objects.requireNonNull(ouvinte)); }
     public void abortar() { if (status == StatusPartida.EM_ANDAMENTO) status = StatusPartida.ABORTADA; }
+
+    private enum EstadoDaSessao {
+        A_PE {
+            @Override void atualizar(SessaoDeJogo sessao, float dt) { sessao.atualizarJogador(dt); }
+        },
+        NA_NAVE {
+            @Override void atualizar(SessaoDeJogo sessao, float dt) {
+                sessao.oxigenio = Math.min(100, sessao.oxigenio + 10 * dt);
+            }
+        },
+        PILOTANDO {
+            @Override void atualizar(SessaoDeJogo sessao, float dt) { sessao.atualizarNave(dt); }
+        },
+        POUSADO {
+            @Override void atualizar(SessaoDeJogo sessao, float dt) { }
+        };
+
+        abstract void atualizar(SessaoDeJogo sessao, float dt);
+    }
 
     private static final class Passageiro {
         final int id; final TipoPassageiro tipo;
