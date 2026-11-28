@@ -2,6 +2,7 @@ package br.unifor.resgateorbital.application;
 
 import br.unifor.resgateorbital.domain.*;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ public final class SessaoDeJogo {
     private final List<Alien> aliens = new ArrayList<>();
     private final List<Objeto> objetos = new ArrayList<>();
     private final Set<Imprevisto> imprevistos = new HashSet<>();
+    private final Map<Imprevisto, Float> imprevistosTemporizados = new EnumMap<>(Imprevisto.class);
     private final List<Consumer<EventoJogo>> ouvintes = new ArrayList<>();
 
     private Vetor3 jogadorPosicao = Vetor3.ZERO;
@@ -35,13 +37,26 @@ public final class SessaoDeJogo {
     private StatusPartida status = StatusPartida.EM_ANDAMENTO;
     private float orientacao, combustivel = 100, combustivelMaximo = 100, distanciaRestante;
     private float energia = 100, oxigenio = 100, tempoDecorrido, movimentoFrente, movimentoLateral;
-    private float impulso, tempoTropeco, tempoSemOxigenio, tempoContatoAlien, tempoAtaque;
+    private float impulso, tempoTropeco, tempoSemOxigenio, tempoSemEnergia, tempoContatoAlien, tempoAtaque;
+    private float falhaMotorRestante, vazamentoCombustivelRestante;
     private int casco = 100, cascoMaximo = 100, vida = 100, pontuacao, creditosRover;
+    private int nivelTremPouso, nivelAquecedor;
     private boolean correndo, ancorada, mapaRevelado, noite, noChao = true;
+    private boolean imprevistosAtivos = true;
+    private boolean sensoresComPoeira, comunicacaoPerdida, tempestadeAtiva;
+    private boolean quedaDeRochasPendente, deslizamentoPendente;
 
     public static SessaoDeJogo nova(OfertaDeMissao oferta, Dificuldade dificuldade,
                                     Map<Melhoria, Integer> melhorias, long semente) {
-        return new SessaoDeJogo(oferta, dificuldade, melhorias, semente, new Random(semente));
+        return nova(oferta, dificuldade, melhorias, semente, true);
+    }
+
+    public static SessaoDeJogo nova(OfertaDeMissao oferta, Dificuldade dificuldade,
+                                    Map<Melhoria, Integer> melhorias, long semente, boolean imprevistosAtivos) {
+        SessaoDeJogo sessao = new SessaoDeJogo(oferta, dificuldade, melhorias, semente, new Random(semente));
+        sessao.imprevistosAtivos = imprevistosAtivos;
+        if (imprevistosAtivos) sessao.iniciarImprevistoDaEtapa(EtapaDaMissao.DECOLAGEM);
+        return sessao;
     }
 
     public SessaoDeJogo(OfertaDeMissao oferta, Dificuldade dificuldade, Map<Melhoria, Integer> melhorias,
@@ -56,6 +71,8 @@ public final class SessaoDeJogo {
         combustivel = combustivelMaximo;
         cascoMaximo += 25 * niveis.getOrDefault(Melhoria.CASCO, 0);
         casco = cascoMaximo;
+        nivelTremPouso = niveis.getOrDefault(Melhoria.TREM_DE_POUSO, 0);
+        nivelAquecedor = niveis.getOrDefault(Melhoria.AQUECEDOR, 0);
         navePosicao = new Vetor3(0, terreno.alturaEm(0, 0) + 3, 0);
         criarPassageiros();
         criarAliens();
@@ -91,8 +108,13 @@ public final class SessaoDeJogo {
             float x = random.nextFloat() * 70 - 35, z = random.nextFloat() * 70 - 35;
             objetos.add(new Objeto(i + 1, TipoDeObjeto.GERADOR_CO2, new Vetor3(x, terreno.alturaEm(x, z), z)));
         }
-        float x = random.nextFloat() * 50 - 25, z = random.nextFloat() * 50 - 25;
+        float x = random.nextFloat() * 12 - 6, z = random.nextFloat() * 12 - 6;
         objetos.add(new Objeto(4, TipoDeObjeto.ROVER, new Vetor3(x, terreno.alturaEm(x, z), z)));
+        for (int i = 1; i <= 3; i++) {
+            float zAsteroide = -oferta.local().distanciaDeViagem() * i / 4;
+            objetos.add(new Objeto(50 + i, TipoDeObjeto.ASTEROIDE,
+                    new Vetor3(0, navePosicao.y(), zAsteroide)));
+        }
     }
 
     public void executar(Acao acao) {
@@ -136,7 +158,8 @@ public final class SessaoDeJogo {
             if (navePosicao.y() > alturaChao + 3.1f) return;
             float limitePouso = oferta.local() == Local.POLO_SUL ? 5 : 8;
             float velocidade = naveVelocidade.comprimento();
-            int dano = velocidade > limitePouso ? Math.round((velocidade - limitePouso) * 4) : 0;
+            float fatorTremPouso = (float)Math.pow(.5, nivelTremPouso);
+            int dano = velocidade > limitePouso ? Math.round((velocidade - limitePouso) * 4 * fatorTremPouso) : 0;
             if (dano > 0) {
                 casco = Math.max(0, casco - dano);
                 emitir(new EventoJogo.NaveDanificada(dano, casco));
@@ -172,6 +195,15 @@ public final class SessaoDeJogo {
             mudarEstado(EstadoJogador.A_PE);
             jogadorPosicao = new Vetor3(navePosicao.x(), terreno.alturaEm(navePosicao.x(), navePosicao.z()), navePosicao.z());
             jogadorVelocidade = Vetor3.ZERO;
+            if (quedaDeRochasPendente) {
+                quedaDeRochasPendente = false;
+                danificarJogador(15);
+            }
+            if (deslizamentoPendente) {
+                deslizamentoPendente = false;
+                jogadorPosicao = jogadorPosicao.mais(new Vetor3(random.nextFloat() * 8 - 4, 0, random.nextFloat() * 8 - 4));
+                danificarJogador(8);
+            }
         } else if (estado == EstadoJogador.A_PE && etapa == EtapaDaMissao.EMBARQUE
                 && jogadorPosicao.distancia(navePosicao) <= ALCANCE_NAVE) {
             for (Passageiro p : passageiros) if (p.situacao == SituacaoPassageiro.ACOMPANHANDO) p.situacao = SituacaoPassageiro.A_BORDO;
@@ -200,9 +232,24 @@ public final class SessaoDeJogo {
     }
 
     private void interagir() {
+        if (estado == EstadoJogador.NA_NAVE) {
+            if (imprevistos.remove(Imprevisto.POEIRA_NOS_SENSORES))
+                emitir(new EventoJogo.ImprevistoEncerrado(Imprevisto.POEIRA_NOS_SENSORES));
+            sensoresComPoeira = false;
+            if (imprevistos.remove(Imprevisto.VAZAMENTO_DE_COMBUSTIVEL)) {
+                vazamentoCombustivelRestante = 0;
+                emitir(new EventoJogo.ImprevistoEncerrado(Imprevisto.VAZAMENTO_DE_COMBUSTIVEL));
+            }
+            if (oferta.local() == Local.BASE_ARES || oferta.local() == Local.ESTACAO_ORBITAL) {
+                combustivel = combustivelMaximo;
+                casco = cascoMaximo;
+                energia = 100;
+            }
+            return;
+        }
         if (estado != EstadoJogador.A_PE) return;
         for (Objeto objeto : objetos) if (objeto.ativo && objeto.posicao.distancia(jogadorPosicao) <= ALCANCE_INTERACAO) {
-            if (objeto.tipo == TipoDeObjeto.GERADOR_CO2) {
+        if (objeto.tipo == TipoDeObjeto.GERADOR_CO2) {
                 objeto.ativo = false;
                 float coletado = Math.min(25, combustivelMaximo - combustivel);
                 combustivel = Math.min(combustivelMaximo, combustivel + 25);
@@ -238,6 +285,26 @@ public final class SessaoDeJogo {
             emitir(noite ? new EventoJogo.Anoiteceu() : new EventoJogo.Amanheceu());
         }
 
+        atualizarImprevistos(dt);
+        if (imprevistos.contains(Imprevisto.VAZAMENTO_DE_COMBUSTIVEL))
+            combustivel = Math.max(0, combustivel - dt);
+        if (noite && oferta.local().tipo() == TipoDeLocal.REGIAO_MARTE && estado == EstadoJogador.A_PE) {
+            float gasto = .2f * (imprevistos.contains(Imprevisto.FRIO_EXTREMO) ? 2 : 1);
+            energia = Math.max(0, energia - gasto * dt * (float)Math.pow(.5, nivelAquecedor));
+            if (energia == 0) {
+                tempoSemEnergia += dt;
+                if (tempoSemEnergia >= 1) {
+                    tempoSemEnergia -= 1;
+                    danificarJogador(5);
+                }
+            } else {
+                tempoSemEnergia = 0;
+            }
+        } else if (!noite && (estado == EstadoJogador.POUSADO || estado == EstadoJogador.A_PE)
+                && oferta.local() != Local.PLANICIE_HELLAS) {
+            energia = Math.min(100, energia + .5f * dt);
+        }
+
         if (estado == EstadoJogador.PILOTANDO) atualizarNave(dt);
         else if (estado == EstadoJogador.A_PE) atualizarJogador(dt);
         else if (estado == EstadoJogador.NA_NAVE) oxigenio = Math.min(100, oxigenio + 10 * dt);
@@ -252,7 +319,8 @@ public final class SessaoDeJogo {
         orientacao = normalizar(orientacao + movimentoLateral * 60 * dt);
         if (impulso > 0 && combustivel > 0) {
             Vetor3 frente = frente(orientacao);
-            naveVelocidade = naveVelocidade.mais(frente.vezes(25 * impulso * dt));
+            float fatorMotor = falhaMotorRestante > 0 ? .5f : 1;
+            naveVelocidade = naveVelocidade.mais(frente.vezes(25 * impulso * dt * fatorMotor));
             float velocidade = naveVelocidade.comprimento();
             if (velocidade > 25) naveVelocidade = naveVelocidade.vezes(25 / velocidade);
             combustivel = Math.max(0, combustivel - impulso * dt);
@@ -273,6 +341,14 @@ public final class SessaoDeJogo {
         }
         if (velocidadeAnterior > 0 && combustivel == 0 && naveVelocidade.comprimento() < .1f
                 && estado == EstadoJogador.PILOTANDO) falhar("combustivel");
+        for (Objeto objeto : objetos) {
+            if (objeto.ativo && objeto.tipo == TipoDeObjeto.ASTEROIDE
+                    && objeto.posicao.distancia(navePosicao) < 3) {
+                objeto.ativo = false;
+                casco = Math.max(0, casco - 10);
+                emitir(new EventoJogo.NaveDanificada(10, casco));
+            }
+        }
     }
 
     private void atualizarJogador(float dt) {
@@ -356,8 +432,7 @@ public final class SessaoDeJogo {
         int pontosPassageiros = passageiros.stream().filter(p -> p.situacao == SituacaoPassageiro.A_BORDO)
                 .mapToInt(p -> p.tipo.pontos()).sum();
         pontuacao = Math.max(0, pontosPassageiros + pontuacao + (int)combustivel - (int)(tempoDecorrido / 10));
-        int creditosBase = switch (oferta.tipo()) { case TRANSPORTE -> 100; case RESGATE -> 150; case EVACUACAO -> 200; };
-        int creditos = creditosBase + pontosPassageiros / 2 + creditosRover;
+        int creditos = oferta.creditos() + pontosPassageiros / 2 + creditosRover;
         status = StatusPartida.VITORIA;
         emitir(new EventoJogo.MissaoConcluida(pontuacao, creditos));
     }
@@ -381,7 +456,111 @@ public final class SessaoDeJogo {
         EstadoJogador anterior = estado; estado = novo;
         emitir(new EventoJogo.EstadoMudou(anterior, novo));
     }
-    private void mudarEtapa(EtapaDaMissao nova) { etapa = nova; emitir(new EventoJogo.EtapaMudou(nova)); }
+    private void mudarEtapa(EtapaDaMissao nova) {
+        etapa = nova;
+        emitir(new EventoJogo.EtapaMudou(nova));
+        if (imprevistosAtivos) iniciarImprevistoDaEtapa(nova);
+    }
+
+    private void iniciarImprevistoDaEtapa(EtapaDaMissao etapaDaTentativa) {
+        float chance = switch (dificuldade) { case FACIL -> .20f; case NORMAL -> .35f; case DIFICIL -> .50f; };
+        if (random.nextFloat() >= chance) return;
+        List<Imprevisto> candidatos = switch (etapaDaTentativa) {
+            case DECOLAGEM -> List.of(Imprevisto.FALHA_NO_MOTOR);
+            case DESLOCAMENTO -> List.of(Imprevisto.TEMPESTADE_DE_POEIRA, Imprevisto.CHUVA_DE_ASTEROIDES,
+                    Imprevisto.VAZAMENTO_DE_COMBUSTIVEL);
+            case ATERRISSAGEM -> List.of(Imprevisto.TEMPESTADE_DE_POEIRA, Imprevisto.POEIRA_NOS_SENSORES,
+                    Imprevisto.QUEDA_DE_ROCHAS, Imprevisto.DESLIZAMENTO);
+            case EMBARQUE -> List.of(Imprevisto.TEMPESTADE_DE_POEIRA, Imprevisto.POEIRA_NOS_SENSORES,
+                    Imprevisto.QUEDA_DE_ROCHAS, Imprevisto.DESLIZAMENTO, Imprevisto.PERDA_DE_COMUNICACAO,
+                    Imprevisto.PASSAGEIRO_FERIDO, Imprevisto.FRIO_EXTREMO);
+            case RETORNO -> List.of(Imprevisto.FALHA_NO_MOTOR, Imprevisto.CHUVA_DE_ASTEROIDES,
+                    Imprevisto.VAZAMENTO_DE_COMBUSTIVEL, Imprevisto.FRIO_EXTREMO);
+        };
+        List<Imprevisto> disponiveis = candidatos.stream()
+                .filter(i -> !imprevistos.contains(i))
+                .filter(i -> i != Imprevisto.FRIO_EXTREMO || (oferta.local() == Local.POLO_SUL && noite))
+                .toList();
+        if (disponiveis.isEmpty()) return;
+        List<Imprevisto> sorteio = new ArrayList<>();
+        for (Imprevisto candidato : disponiveis) {
+            int peso = pesoLocal(candidato, oferta.local());
+            for (int i = 0; i < peso; i++) sorteio.add(candidato);
+        }
+        Imprevisto escolhido = sorteio.get(random.nextInt(sorteio.size()));
+        imprevistos.add(escolhido);
+        emitir(new EventoJogo.ImprevistoIniciado(escolhido));
+        switch (escolhido) {
+            case FALHA_NO_MOTOR -> { falhaMotorRestante = 8; temporizar(escolhido, 8); }
+            case TEMPESTADE_DE_POEIRA -> { tempestadeAtiva = true; temporizar(escolhido, 15); }
+            case CHUVA_DE_ASTEROIDES -> {
+                temporizar(escolhido, 15);
+                Vetor3 direcao = naveVelocidade.comprimento() > 0
+                        ? naveVelocidade.vezes(1 / naveVelocidade.comprimento()) : frente(orientacao);
+                for (int i = 1; i <= 3; i++) {
+                    objetos.add(new Objeto(100 + i, TipoDeObjeto.ASTEROIDE,
+                            navePosicao.mais(direcao.vezes(8 * i))));
+                }
+            }
+            case POEIRA_NOS_SENSORES -> sensoresComPoeira = true;
+            case QUEDA_DE_ROCHAS -> {
+                casco = Math.max(0, casco - 12);
+                emitir(new EventoJogo.NaveDanificada(12, casco));
+                if (estado == EstadoJogador.A_PE) danificarJogador(15);
+                else quedaDeRochasPendente = true;
+            }
+            case DESLIZAMENTO -> {
+                casco = Math.max(0, casco - 8);
+                emitir(new EventoJogo.NaveDanificada(8, casco));
+                if (estado == EstadoJogador.A_PE) {
+                    jogadorPosicao = jogadorPosicao.mais(new Vetor3(random.nextFloat() * 8 - 4, 0, random.nextFloat() * 8 - 4));
+                    danificarJogador(8);
+                } else deslizamentoPendente = true;
+            }
+            case PERDA_DE_COMUNICACAO -> { comunicacaoPerdida = true; temporizar(escolhido, 20); }
+            case VAZAMENTO_DE_COMBUSTIVEL -> vazamentoCombustivelRestante = Float.POSITIVE_INFINITY;
+            case PASSAGEIRO_FERIDO -> passageiros.stream()
+                    .filter(p -> p.situacao == SituacaoPassageiro.AGUARDANDO)
+                    .findFirst().ifPresent(p -> p.condicao = CondicaoPassageiro.FERIDO);
+            case FRIO_EXTREMO -> temporizar(escolhido, 20);
+        }
+    }
+
+    private void temporizar(Imprevisto imprevisto, float duracao) {
+        imprevistosTemporizados.put(imprevisto, duracao);
+    }
+
+    private static int pesoLocal(Imprevisto imprevisto, Local local) {
+        return switch (imprevisto) {
+            case FALHA_NO_MOTOR, FRIO_EXTREMO -> local == Local.POLO_SUL ? 3 : 1;
+            case TEMPESTADE_DE_POEIRA -> local == Local.PLANICIE_HELLAS ? 3 : 1;
+            case POEIRA_NOS_SENSORES -> local == Local.BASE_ARES ? 3 : 1;
+            case QUEDA_DE_ROCHAS -> local == Local.VALLES_MARINERIS ? 3 : 1;
+            case DESLIZAMENTO -> local == Local.OLYMPUS_MONS ? 3 : 1;
+            case PERDA_DE_COMUNICACAO -> local == Local.VALLES_MARINERIS || local.tipo() == TipoDeLocal.LUA ? 3 : 1;
+            case CHUVA_DE_ASTEROIDES, VAZAMENTO_DE_COMBUSTIVEL, PASSAGEIRO_FERIDO -> 1;
+        };
+    }
+
+    private void atualizarImprevistos(float dt) {
+        if (falhaMotorRestante > 0) falhaMotorRestante = Math.max(0, falhaMotorRestante - dt);
+        if (Float.isFinite(vazamentoCombustivelRestante) && vazamentoCombustivelRestante > 0)
+            vazamentoCombustivelRestante = Math.max(0, vazamentoCombustivelRestante - dt);
+        var iterator = imprevistosTemporizados.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entrada = iterator.next();
+            float restante = entrada.getValue() - dt;
+            if (restante <= 0) {
+                imprevistos.remove(entrada.getKey());
+                if (entrada.getKey() == Imprevisto.PERDA_DE_COMUNICACAO) comunicacaoPerdida = false;
+                if (entrada.getKey() == Imprevisto.TEMPESTADE_DE_POEIRA) tempestadeAtiva = false;
+                emitir(new EventoJogo.ImprevistoEncerrado(entrada.getKey()));
+                iterator.remove();
+            } else entrada.setValue(restante);
+        }
+        if (vazamentoCombustivelRestante == 0 && imprevistos.remove(Imprevisto.VAZAMENTO_DE_COMBUSTIVEL))
+            emitir(new EventoJogo.ImprevistoEncerrado(Imprevisto.VAZAMENTO_DE_COMBUSTIVEL));
+    }
     private void emitir(EventoJogo evento) { for (Consumer<EventoJogo> ouvinte : List.copyOf(ouvintes)) ouvinte.accept(evento); }
     private static Vetor3 frente(float graus) {
         double rad = Math.toRadians(graus);
@@ -403,14 +582,16 @@ public final class SessaoDeJogo {
         List<AlienVisao> aliensVisao = aliens.stream().map(a -> new AlienVisao(a.id, a.posicao, a.orientacao, a.vida, a.vida > 0)).toList();
         List<ObjetoVisao> objetosVisao = objetos.stream().map(o -> new ObjetoVisao(o.id, o.tipo, o.posicao, o.ativo)).toList();
         return new VisaoDaPartida(oferta.local(), dificuldade, semente, oferta.tipo(), etapa, jogador, nave,
-                passageirosVisao, aliensVisao, objetosVisao, imprevistos, noite, mapaRevelado, pontuacao, tempoDecorrido, status);
+                passageirosVisao, aliensVisao, objetosVisao, imprevistos, noite,
+                mapaRevelado && !sensoresComPoeira && !comunicacaoPerdida && !tempestadeAtiva,
+                pontuacao, tempoDecorrido, status);
     }
 
     public ResultadoDaMissao resultado() {
         if (status == StatusPartida.EM_ANDAMENTO) throw new IllegalStateException("A missão ainda está em andamento.");
         int resgatados = (int)passageiros.stream().filter(p -> p.situacao == SituacaoPassageiro.A_BORDO).count();
         int creditos = status == StatusPartida.VITORIA
-                ? switch (oferta.tipo()) { case TRANSPORTE -> 100; case RESGATE -> 150; case EVACUACAO -> 200; }
+                ? oferta.creditos()
                     + passageiros.stream().filter(p -> p.situacao == SituacaoPassageiro.A_BORDO).mapToInt(p -> p.tipo.pontos() / 2).sum()
                     + creditosRover
                 : 0;
