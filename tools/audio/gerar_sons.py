@@ -59,6 +59,18 @@ def aplicar_passa_baixa(amostras, alfa):
     return saida
 
 
+def ruido_circular(total, alfa, semente):
+    rng = random.Random(semente)
+    bruto = [rng.uniform(-1.0, 1.0) for _ in range(total)]
+    filtrado = aplicar_passa_baixa(bruto, alfa)
+    anterior = filtrado[-1]
+    saida = []
+    for s in bruto:
+        anterior = anterior + alfa * (s - anterior)
+        saida.append(anterior)
+    return saida
+
+
 def normalizar(amostras, pico=0.85):
     maior = max((abs(s) for s in amostras), default=0.0)
     if maior < 1e-9:
@@ -67,24 +79,29 @@ def normalizar(amostras, pico=0.85):
     return [limitar(s * fator) for s in amostras]
 
 
-def salvar_wav(nome_arquivo, amostras):
+def gravar_pcm(nome_arquivo, amostras):
     os.makedirs(DIRETORIO_SAIDA, exist_ok=True)
     caminho = os.path.join(DIRETORIO_SAIDA, nome_arquivo)
+    dados = struct.pack(f"<{len(amostras)}h", *(int(round(limitar(s) * 32767.0)) for s in amostras))
+    with wave.open(caminho, "wb") as arquivo:
+        arquivo.setnchannels(1)
+        arquivo.setsampwidth(2)
+        arquivo.setframerate(TAXA_AMOSTRAGEM)
+        arquivo.writeframes(dados)
+
+
+def salvar_wav(nome_arquivo, amostras):
     com_fade = list(amostras)
     borda = min(32, len(com_fade) // 8)
     for i in range(borda):
         ganho = i / float(borda)
         com_fade[i] *= ganho
         com_fade[-(i + 1)] *= ganho
-    dados = bytearray()
-    for s in com_fade:
-        inteiro = int(round(limitar(s) * 32767.0))
-        dados.extend(struct.pack("<h", inteiro))
-    with wave.open(caminho, "wb") as arquivo:
-        arquivo.setnchannels(1)
-        arquivo.setsampwidth(2)
-        arquivo.setframerate(TAXA_AMOSTRAGEM)
-        arquivo.writeframes(bytes(dados))
+    gravar_pcm(nome_arquivo, com_fade)
+
+
+def salvar_wav_loop(nome_arquivo, amostras):
+    gravar_pcm(nome_arquivo, amostras)
 
 
 def gerar_pulo():
@@ -234,6 +251,105 @@ def gerar_derrota():
     return normalizar(amostras, 0.82)
 
 
+def gerar_motor():
+    duracao = 2.0
+    total = int(duracao * TAXA_AMOSTRAGEM)
+    ruido = ruido_circular(total, 0.08, 404)
+    dois_pi = 2.0 * math.pi
+    inv_taxa = 1.0 / TAXA_AMOSTRAGEM
+    amostras = []
+    for i in range(total):
+        t = i * inv_taxa
+        lfo = 0.88 + 0.12 * math.sin(dois_pi * 2.0 * t)
+        sinal = (
+            0.40 * math.sin(dois_pi * 55.0 * t)
+            + 0.25 * math.sin(dois_pi * 110.0 * t)
+            + 0.12 * math.sin(dois_pi * 165.0 * t)
+            + 0.30 * ruido[i]
+        ) * lfo
+        amostras.append(sinal)
+    return normalizar(amostras, 0.65)
+
+
+def gerar_ambiente():
+    duracao = 30.0
+    total = int(duracao * TAXA_AMOSTRAGEM)
+    vento = ruido_circular(total, 0.025, 505)
+    dois_pi = 2.0 * math.pi
+    inv_taxa = 1.0 / TAXA_AMOSTRAGEM
+    amostras = [0.0] * total
+    for i in range(total):
+        t = i * inv_taxa
+        respiracao = 0.72 + 0.28 * math.sin(dois_pi * (t / 15.0))
+        brilho = 0.50 + 0.50 * math.sin(dois_pi * (t / 10.0) + 1.2)
+        pad = (
+            0.34 * math.sin(dois_pi * 73.5 * t)
+            + 0.26 * math.sin(dois_pi * 110.0 * t)
+            + 0.20 * math.sin(dois_pi * 147.0 * t)
+            + 0.14 * brilho * math.sin(dois_pi * 185.0 * t)
+            + 0.10 * brilho * math.sin(dois_pi * 220.0 * t)
+        ) * respiracao
+        amostras[i] = pad + 0.18 * vento[i]
+    eventos = [
+        (3.0, 294.0, 2.6),
+        (7.5, 370.0, 2.8),
+        (12.0, 440.0, 3.0),
+        (17.0, 370.0, 2.5),
+        (21.5, 330.0, 2.6),
+        (25.0, 294.0, 2.4),
+    ]
+    for inicio, freq, dur in eventos:
+        ini_idx = int(inicio * TAXA_AMOSTRAGEM)
+        qtd = int(dur * TAXA_AMOSTRAGEM)
+        for j in range(qtd):
+            idx = ini_idx + j
+            if idx >= total:
+                break
+            lt = j * inv_taxa
+            env = math.sin(math.pi * (j / float(qtd))) ** 2
+            amostras[idx] += 0.16 * env * (
+                0.75 * math.sin(dois_pi * freq * lt) + 0.25 * math.sin(dois_pi * freq * 2.0 * lt)
+            )
+    return normalizar(amostras, 0.55)
+
+
+def gerar_ambiente_noite():
+    duracao = 30.0
+    total = int(duracao * TAXA_AMOSTRAGEM)
+    vento = ruido_circular(total, 0.015, 606)
+    dois_pi = 2.0 * math.pi
+    inv_taxa = 1.0 / TAXA_AMOSTRAGEM
+    amostras = [0.0] * total
+    for i in range(total):
+        t = i * inv_taxa
+        pulso = 0.65 + 0.35 * math.sin(dois_pi * (t / 30.0))
+        camada = 0.50 + 0.50 * math.sin(dois_pi * (t / 15.0) + 0.8)
+        pad = (
+            0.38 * math.sin(dois_pi * 55.0 * t)
+            + 0.24 * math.sin(dois_pi * 82.5 * t)
+            + 0.18 * camada * math.sin(dois_pi * 131.0 * t)
+            + 0.12 * camada * math.sin(dois_pi * 165.0 * t)
+        ) * pulso
+        amostras[i] = pad + 0.24 * vento[i]
+    eventos = [
+        (4.0, 523.0, 2.8),
+        (10.5, 392.0, 3.0),
+        (16.5, 440.0, 2.6),
+        (22.5, 329.5, 3.2),
+    ]
+    for inicio, freq, dur in eventos:
+        ini_idx = int(inicio * TAXA_AMOSTRAGEM)
+        qtd = int(dur * TAXA_AMOSTRAGEM)
+        for j in range(qtd):
+            idx = ini_idx + j
+            if idx >= total:
+                break
+            lt = j * inv_taxa
+            env = math.sin(math.pi * (j / float(qtd))) ** 2
+            amostras[idx] += 0.12 * env * math.sin(dois_pi * freq * lt)
+    return normalizar(amostras, 0.50)
+
+
 def main():
     efeitos = {
         "pulo.wav": gerar_pulo(),
@@ -248,6 +364,13 @@ def main():
     }
     for nome, amostras in efeitos.items():
         salvar_wav(nome, amostras)
+    loops = {
+        "motor.wav": gerar_motor(),
+        "ambiente.wav": gerar_ambiente(),
+        "ambiente_noite.wav": gerar_ambiente_noite(),
+    }
+    for nome, amostras in loops.items():
+        salvar_wav_loop(nome, amostras)
 
 
 if __name__ == "__main__":
