@@ -1,0 +1,7 @@
+Resgate Orbital | Base Ares | RESGATE | semente 42
+Comandos: status, ranking, roteiro, andar FRENTE LADO, virar GRAUS, correr on|off, pular,
+          decolar, pousar, sair, entrar, resgatar, atacar, interagir, ancorar,
+          impulso 0..1, avancar SEGUNDOS, ajuda, fim
+Resultado: VITORIA
+Passageiros resgatados: 3
+Etapas: DECOLAGEM -> DESLOCAMENTO -> ATERRISSAGEM -> EMBARQUE -> RETORNO
