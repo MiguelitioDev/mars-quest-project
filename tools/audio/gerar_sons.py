@@ -350,6 +350,34 @@ def gerar_ambiente_noite():
     return normalizar(amostras, 0.50)
 
 
+def gerar_bip_voz(duracao, freq_inicio, freq_fim, forma, filtro=1.0, vibrato_hz=0.0):
+    total = int(round(duracao * TAXA_AMOSTRAGEM))
+    amostras = []
+    fase = 0.0
+    for i in range(total):
+        progresso = i / float(max(1, total - 1))
+        t = i / float(TAXA_AMOSTRAGEM)
+        freq = freq_inicio + (freq_fim - freq_inicio) * progresso
+        if vibrato_hz > 0.0:
+            freq *= 1.0 + 0.025 * math.sin(2.0 * math.pi * vibrato_hz * t)
+        fase += freq / TAXA_AMOSTRAGEM
+        if forma == "triangulo":
+            base = 0.75 * onda_triangulo(fase) + 0.25 * onda_seno(fase * 2.0)
+        elif forma == "quadrada":
+            base = 0.70 * onda_quadrada(fase) + 0.30 * onda_seno(fase)
+        elif forma == "serra":
+            base = 0.65 * onda_serra(fase) + 0.35 * onda_triangulo(fase)
+        elif forma == "grave":
+            base = 0.65 * onda_seno(fase) + 0.25 * onda_seno(fase * 0.5) + 0.10 * onda_triangulo(fase)
+        else:
+            base = 0.80 * onda_seno(fase) + 0.20 * onda_triangulo(fase * 2.0)
+        env = envelope_ad(i, total, 0.006, duracao * 0.35)
+        amostras.append(base * env)
+    if filtro < 1.0:
+        amostras = aplicar_passa_baixa(amostras, filtro)
+    return normalizar(amostras, 0.78)
+
+
 def main():
     efeitos = {
         "pulo.wav": gerar_pulo(),
@@ -371,6 +399,15 @@ def main():
     }
     for nome, amostras in loops.items():
         salvar_wav_loop(nome, amostras)
+    vozes = {
+        "voz_professor.wav": gerar_bip_voz(0.068, 235.0, 255.0, "triangulo", 0.55),
+        "voz_engenheiro.wav": gerar_bip_voz(0.054, 320.0, 310.0, "quadrada", 0.35),
+        "voz_astronauta.wav": gerar_bip_voz(0.048, 440.0, 475.0, "seno", 0.80),
+        "voz_cientista.wav": gerar_bip_voz(0.060, 560.0, 615.0, "serra", 0.45, 28.0),
+        "voz_narrador.wav": gerar_bip_voz(0.076, 165.0, 160.0, "grave", 0.65),
+    }
+    for nome, amostras in vozes.items():
+        salvar_wav(nome, amostras)
 
 
 if __name__ == "__main__":
