@@ -1,7 +1,26 @@
 Resgate Orbital | Base Ares | RESGATE | semente 42
-Comandos: status, ranking, roteiro, andar FRENTE LADO, virar GRAUS, correr on|off, pular,
+Comandos: status, mapa, objetos, ranking, roteiro, andar FRENTE LADO, virar GRAUS, correr on|off, pular,
           decolar, pousar, sair, entrar, resgatar, atacar, interagir, ancorar,
           impulso 0..1, avancar SEGUNDOS, ajuda, fim
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=DESLOCAMENTO]
+- NaveDanificada[dano=10, casco=90]
+- NaveDanificada[dano=10, casco=80]
+- NaveDanificada[dano=10, casco=70]
+- EtapaMudou[etapa=ATERRISSAGEM]
+- EstadoMudou[de=PILOTANDO, para=POUSADO]
+- NavePousou[dano=0]
+- EtapaMudou[etapa=EMBARQUE]
+- EstadoMudou[de=POUSADO, para=A_PE]
+- PassageiroResgatado[id=1, tipo=PROFESSOR]
+- PassageiroResgatado[id=2, tipo=ENGENHEIRO]
+- PassageiroResgatado[id=3, tipo=CIENTISTA]
+- EstadoMudou[de=A_PE, para=NA_NAVE]
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=RETORNO]
+- MissaoConcluida[pontuacao=264, creditos=255]
 Resultado: VITORIA
 Passageiros resgatados: 3
 Etapas: DECOLAGEM -> DESLOCAMENTO -> ATERRISSAGEM -> EMBARQUE -> RETORNO
