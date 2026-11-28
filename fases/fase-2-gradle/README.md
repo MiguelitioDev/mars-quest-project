@@ -33,6 +33,8 @@ Para jogar sem roteiro: `./gradlew run -q --console=plain --args='--campanha'`.
 - `exemplos`: mesmas entradas e saídas da Fase 1.
 - Relatório de testes: `build/reports/tests/test/index.html`.
 
+A suíte possui 87 testes em 12 grupos. Ela verifica as regras por cenários determinísticos, os dez imprevistos, persistência e arquitetura. Os fontes de produção permanecem iguais aos da Fase 1; consulte `docs/gradle.md` para o escopo de cada grupo.
+
 Detalhes de comandos e versões: [gradle.md](../../docs/gradle.md). Decisões de arquitetura: [decisoes.md](../../docs/decisoes.md).
 
 Na raiz do repositório:
