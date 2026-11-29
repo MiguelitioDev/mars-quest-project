@@ -82,6 +82,20 @@ class ControlesDeToqueTest {
     }
 
     @Test
+    void deveGirarCameraComMouseSemCliqueQuandoCursorEstaPreso() {
+        Entrada entrada = new Entrada();
+        entrada.capturar(true);
+        entrada.mouseMoved(500, 500);
+        entrada.mouseMoved(530, 480);
+        assertEquals(30, entrada.arrasto()[0], 0.001);
+        entrada.touchDown(10, 10, 0, 0);
+        assertTrue(entrada.cliques().isEmpty());
+        entrada.capturar(false);
+        entrada.mouseMoved(900, 900);
+        assertEquals(0, entrada.arrasto()[0], 0.001);
+    }
+
+    @Test
     void deveSoltarTudoAoRedimensionar() {
         ControlesDeToque.Botao turbo = controles.botoes().get(1);
         tocar(turbo.x(), turbo.y(), 2);

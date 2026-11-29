@@ -279,6 +279,7 @@ public final class CenarioView implements Disposable {
                         Cor.de(0x1b3a6b), 0.25f);
             }
         }
+        detalhesDaEstacao(deck, r, chapa, escura, laranja);
         c.copiar(deck.vertices(), 1, g, new Vetor3());
         construcao("estacao", "k_basemodule_A", 13, -4, 36, 0, false);
         construcao("estacao", "k_structure_tall", 5, -36, 26, 0.8, true);
@@ -290,6 +291,70 @@ public final class CenarioView implements Disposable {
         }
         luzDeBase("estacao", -16, 10, 0x9fd0ff);
         luzDeBase("estacao", 18, 10, 0xffa45c);
+    }
+
+    /**
+     * Anel habitado, raios, tanques e torres. Tudo fica fora do conves ou abaixo dele, para nao atrapalhar
+     * quem anda e quem pousa.
+     */
+    private void detalhesDaEstacao(Construtor deck, double r, Cor chapa, Cor escura, Cor laranja) {
+        Cor clara = Cor.de(0xb9c2d0);
+        Cor janela = Cor.de(0x9fd8ff);
+        Cor ouro = Cor.de(0xc99a3a);
+        double raio = r + 8;
+        int pecas = 60;
+        for (int i = 0; i < pecas; i++) {
+            double a = 2 * Math.PI * i / pecas;
+            Giro giro = new Giro().deEixo(0, 1, 0, a);
+            Vetor3 meio = new Vetor3(Math.cos(a) * raio, -9, -Math.sin(a) * raio);
+            double comprimento = 2 * Math.PI * raio / pecas * 1.04;
+            deck.caixa(meio, 3.4, 2.6, comprimento, giro, i % 10 == 0 ? laranja : chapa, 0);
+            if (i % 2 == 0) {
+                Vetor3 fora = new Vetor3(Math.cos(a) * (raio + 1.75), -9, -Math.sin(a) * (raio + 1.75));
+                deck.caixa(fora, 0.12, 0.7, comprimento * 0.6, giro, janela, 1.3f);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            double a = 2 * Math.PI * i / 6 + 0.26;
+            Giro giro = new Giro().deEixo(0, 1, 0, a);
+            double meio = (raio + 16) / 2;
+            deck.caixa(new Vetor3(Math.cos(a) * meio, -9, -Math.sin(a) * meio), raio - 16, 0.7, 0.9, giro, escura, 0);
+            Vetor3 modulo = new Vetor3(Math.cos(a) * raio, -9, -Math.sin(a) * raio);
+            deck.caixa(modulo, 6.5, 5, 5.5, giro, clara, 0);
+            deck.caixa(modulo.copia().somar(0, 3.1, 0), 4, 1.2, 3.4, giro, escura, 0);
+            deck.cilindro(modulo.copia().somar(0, 3.7, 0), 0.18, 0.08, 4, 6, clara, 0);
+            deck.esfera(modulo.copia().somar(0, 7.9, 0), 0.35, 0.35, 0.35, 5,
+                    Cor.de(i % 2 == 0 ? 0xff3b4a : 0x59ffb0), 2.4f);
+        }
+        // Tanques e tubulacao sob o conves.
+        for (int i = 0; i < 4; i++) {
+            double a = 2 * Math.PI * i / 4 + 0.78;
+            Vetor3 tanque = new Vetor3(Math.cos(a) * 24, -17, -Math.sin(a) * 24);
+            deck.esfera(tanque, 5.5, 5.5, 5.5, 10, i % 2 == 0 ? ouro : clara, 0);
+            deck.cilindro(tanque.copia().somar(0, 4.5, 0), 0.8, 0.8, 8, 8, escura, 0);
+            deck.cilindro(tanque.copia().somar(0, -1, 0), 5.7, 5.7, 0.5, 14, laranja, 0.2f);
+        }
+        // Mastro inferior de comunicacao.
+        deck.cilindro(new Vetor3(0, -52, 0), 0.5, 1.6, 19, 8, clara, 0);
+        for (int i = 0; i < 4; i++) {
+            deck.cilindro(new Vetor3(0, -50 + i * 4.5, 0), 4.5 - i * 0.6, 4.5 - i * 0.6, 0.35, 16, escura, 0);
+        }
+        deck.esfera(new Vetor3(0, -53, 0), 0.9, 0.9, 0.9, 6, Cor.de(0xff3b4a), 3);
+        // Torres altas nas bordas, com pratos.
+        for (int lado = -1; lado <= 1; lado += 2) {
+            Vetor3 pe = new Vetor3(lado * (raio + 4), -9, lado * 18);
+            deck.cilindro(pe, 1.1, 0.45, 30, 8, chapa, 0);
+            deck.cilindro(pe.copia().somar(0, 24, 0), 4.2, 3.4, 0.5, 18, clara, 0);
+            deck.cilindro(pe.copia().somar(0, 18, 0), 2.4, 2.0, 0.4, 14, clara, 0);
+            deck.esfera(pe.copia().somar(0, 30.5, 0), 0.5, 0.5, 0.5, 5, janela, 3);
+            // Divisorias que desenham as celulas dos paineis solares.
+            for (int i = 0; i < 4; i++) {
+                for (int k = -2; k <= 2; k++) {
+                    deck.caixa(new Vetor3(lado * (r + 12 + i * 9), -4 - k * 6 * Math.sin(0.25) + 0.2,
+                            k * 6 * Math.cos(0.25)), 8.1, 0.08, 0.14, new Giro().deEixo(1, 0, 0, 0.25), clara, 0.15f);
+                }
+            }
+        }
     }
 
     private Construtor.Malha lua(Lua lua, int resolucao, int tom) {

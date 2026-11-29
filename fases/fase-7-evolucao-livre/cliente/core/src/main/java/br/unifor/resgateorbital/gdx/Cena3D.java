@@ -11,6 +11,7 @@ import br.unifor.resgateorbital.domain.jogo.Recursos;
 import br.unifor.resgateorbital.domain.jogo.Sala;
 import br.unifor.resgateorbital.domain.jogo.Servico;
 import br.unifor.resgateorbital.domain.jogo.Tripulante;
+import br.unifor.resgateorbital.domain.jogo.Arsenal;
 import br.unifor.resgateorbital.domain.jogo.Veiculo;
 import br.unifor.resgateorbital.domain.jogo.Zelador;
 import br.unifor.resgateorbital.domain.mundo.Corpo;
@@ -35,7 +36,9 @@ import br.unifor.resgateorbital.gdx.render.Vista;
 
 import com.badlogic.gdx.utils.Disposable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Desenha o mundo a partir do estado do jogo. */
@@ -66,6 +69,9 @@ public final class Cena3D implements Disposable {
     private int altura;
     private final Construtor.Malha meteoro;
     private final Construtor.Malha carro;
+    private final Construtor.Malha[] rodas = new Construtor.Malha[4];
+    private final Construtor.Malha[] rodasBorradas = new Construtor.Malha[4];
+    private final Vetor3[] pivosDasRodas = new Vetor3[4];
     /* Poeira atras das rodas: posicao e vida de cada nuvem. */
     private final Vetor3[] rastro = new Vetor3[36];
     private final double[] vidaDoRastro = new double[36];
@@ -84,9 +90,23 @@ public final class Cena3D implements Disposable {
         c.copiar(modelos.carregar("q_pedra2").vertices, 2, null, new Vetor3());
         meteoro = c.construir();
         c = new Construtor();
-        c.copiar(modelos.carregar("q_rover").vertices, 1, null, new Vetor3());
+        c.copiar(modelos.carregar("q_carro").vertices, 1, null, new Vetor3());
         carro = c.construir();
+        String[] nomes = {"q_roda_fe", "q_roda_fd", "q_roda_te", "q_roda_td"};
+        for (int i = 0; i < nomes.length; i++) {
+            pivosDasRodas[i] = modelos.pivo(nomes[i]);
+            rodas[i] = malhaSolta(nomes[i]);
+            rodasBorradas[i] = malhaSolta(nomes[i] + "_borrada");
+            // A forma solida do carro inclui as rodas no lugar delas.
+            c.copiar(modelos.carregar(nomes[i]).vertices, 1, null, pivosDasRodas[i]);
+        }
         jogo.carro.definirForma(new Volume(c.vertices(), Construtor.FLOATS_POR_VERTICE));
+    }
+
+    private Construtor.Malha malhaSolta(String nome) {
+        Construtor c = new Construtor();
+        c.copiar(modelos.carregar(nome).vertices, 1, null, new Vetor3());
+        return c.construir();
     }
 
     /** Rochas no espaco e pontos de partida definidos pelo cenario. */
@@ -301,6 +321,15 @@ public final class Cena3D implements Disposable {
         }
         Giro g = v.orientacao();
         desenhista.solido(carro, v.posicao, g, 1, Desenhista.OBJETO, 1, t);
+        for (int i = 0; i < rodas.length; i++) {
+            Vetor3 onde = g.girar(pivosDasRodas[i].copia()).somar(v.posicao);
+            Giro roda = g.copia();
+            if (i < 2) {
+                roda.vezes(new Giro().deEixo(0, 1, 0, -v.estercamento()));
+            }
+            roda.vezes(new Giro().deEixo(1, 0, 0, -v.giroDasRodas()));
+            desenhista.solido(v.rodasBorradas() ? rodasBorradas[i] : rodas[i], onde, roda, 1, Desenhista.OBJETO, 1, t);
+        }
         for (int i = 0; i < rastro.length; i++) {
             double vida = vidaDoRastro[i];
             if (vida > 0) {
@@ -402,6 +431,38 @@ public final class Cena3D implements Disposable {
         if (jogo.anelDoPulso >= 0) {
             brilhos.anel(jogo.centroDoPulso, jogo.jogador.cima, 1 + jogo.anelDoPulso * 8.5, Cor.de(0x7cf6ff),
                     1 - jogo.anelDoPulso);
+        }
+        if (jogo.brilhoDoDisparo > 0 && jogo.disparo != null) {
+            desenharDisparo();
+        }
+    }
+
+    /** Feixe em contas de luz; o canhao deixa um anel do tamanho da explosao. */
+    private void desenharDisparo() {
+        Arsenal.Disparo d = jogo.disparo;
+        double forca = jogo.brilhoDoDisparo / 0.14;
+        Cor cor = Cor.de(d.arma() == Arsenal.Arma.PISTOLA ? 0x7cf6ff
+                : d.arma() == Arsenal.Arma.ESPALHADOR ? 0xffd166 : 0xc07cff);
+        double grossura = d.arma() == Arsenal.Arma.CANHAO ? 0.55 : 0.24;
+        List<Vetor3> pontas = new ArrayList<>();
+        pontas.add(d.fim());
+        if (d.arma() == Arsenal.Arma.ESPALHADOR) {
+            Vetor3 reto = d.fim().copia().subtrair(jogo.origemDoDisparo);
+            for (double graus : new double[] {-22, 22}) {
+                Giro leque = Giro.eixo(jogo.jogador.cima, Math.toRadians(graus));
+                pontas.add(leque.girar(reto.copia()).somar(jogo.origemDoDisparo));
+            }
+        }
+        for (Vetor3 fim : pontas) {
+            double comprimento = fim.distancia(jogo.origemDoDisparo);
+            int contas = (int) Math.max(4, comprimento / 0.7);
+            for (int i = 1; i <= contas; i++) {
+                Vetor3 p = jogo.origemDoDisparo.copia().misturar(fim, (double) i / contas);
+                brilhos.luz(p, grossura, grossura, cor, forca, Brilhos.REDONDO);
+            }
+        }
+        if (d.arma().explosao > 0 && !d.atingidos().isEmpty()) {
+            brilhos.anel(d.fim(), jogo.jogador.cima, d.arma().explosao * (1.1 - forca), cor, forca);
         }
     }
 
@@ -610,5 +671,9 @@ public final class Cena3D implements Disposable {
         hologramas.dispose();
         meteoro.dispose();
         carro.dispose();
+        for (int i = 0; i < rodas.length; i++) {
+            rodas[i].dispose();
+            rodasBorradas[i].dispose();
+        }
     }
 }

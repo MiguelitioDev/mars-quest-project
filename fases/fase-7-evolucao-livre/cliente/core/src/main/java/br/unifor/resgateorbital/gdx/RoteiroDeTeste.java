@@ -250,6 +250,9 @@ final class RoteiroDeTeste {
     }
 
     private Vetor3 alvo(String nome) {
+        if (nome.equals("carro")) {
+            return jogo.carro.posicao;
+        }
         if (nome.equals("nave")) {
             return jogo.nave.pontoDaRampa(Nave.PE_DA_RAMPA);
         }

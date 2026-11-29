@@ -12,6 +12,7 @@ import br.unifor.resgateorbital.gdx.render.ModeloDoAstronauta;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.utils.ScreenUtils;
 
@@ -110,6 +111,9 @@ public final class ResgateOrbital extends ApplicationAdapter {
             teste.rodar();
             return;
         }
+        if (!toque) {
+            teclasDaJanela();
+        }
         float real = Gdx.graphics.getDeltaTime();
         // Um engasgo nunca faz o jogo dar um salto.
         float dt = Math.min(0.05f, Math.max(0.001f, real));
@@ -123,6 +127,22 @@ public final class ResgateOrbital extends ApplicationAdapter {
             janela = 0;
             quadros = 0;
         }
+    }
+
+    /** F11 alterna a tela cheia; o mouse fica preso enquanto ele serve de camera. */
+    private void teclasDaJanela() {
+        if (Gdx.input.isKeyJustPressed(Keys.F11)) {
+            if (Gdx.graphics.isFullscreen()) {
+                Gdx.graphics.setWindowedMode(1280, 760);
+            } else {
+                Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+            }
+        }
+        boolean prender = jogo.mouseEhCamera() && !Gdx.input.isKeyPressed(Keys.ALT_LEFT);
+        if (prender != Gdx.input.isCursorCatched()) {
+            Gdx.input.setCursorCatched(prender);
+        }
+        jogo.entrada.capturar(prender);
     }
 
     /** Desenha, procura o botao pelo rotulo e clica nele como o mouse faria. */

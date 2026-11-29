@@ -53,7 +53,8 @@ public final class ControlesDeToque extends InputAdapter {
         botoes = List.of(new Botao("Jato", Keys.SPACE, x, y, r),
                 new Botao("Turbo", Keys.SHIFT_LEFT, x - r * 2.3f, y, r),
                 new Botao("+", Keys.W, x, y - r * 2.3f, r),
-                new Botao("-", Keys.S, x - r * 2.3f, y - r * 2.3f, r));
+                new Botao("-", Keys.S, x - r * 2.3f, y - r * 2.3f, r),
+                new Botao("Tiro", Keys.R, x - r * 4.6f, y, r));
     }
 
     public List<Botao> botoes() {

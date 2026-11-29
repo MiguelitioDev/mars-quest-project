@@ -16,6 +16,7 @@ import br.unifor.resgateorbital.domain.jogo.Andarilho;
 import br.unifor.resgateorbital.domain.jogo.Caminhada;
 import br.unifor.resgateorbital.domain.jogo.Equipe;
 import br.unifor.resgateorbital.domain.jogo.Melhoria;
+import br.unifor.resgateorbital.domain.jogo.Arsenal;
 import br.unifor.resgateorbital.domain.jogo.Nave;
 import br.unifor.resgateorbital.domain.jogo.PilotoAutomatico;
 import br.unifor.resgateorbital.domain.jogo.Recursos;
@@ -28,6 +29,7 @@ import br.unifor.resgateorbital.domain.mundo.Abrigo;
 import br.unifor.resgateorbital.domain.mundo.Corpo;
 import br.unifor.resgateorbital.domain.mundo.Local;
 import br.unifor.resgateorbital.domain.mundo.Mapa;
+import br.unifor.resgateorbital.domain.mundo.PontoDaOficina;
 import br.unifor.resgateorbital.domain.mundo.Relevo;
 import br.unifor.resgateorbital.gdx.render.Ambiente;
 import br.unifor.resgateorbital.gdx.render.Vista;
@@ -173,14 +175,21 @@ public final class Jogo {
     private double tempoDoSinal;
     /** Onde fica cada terminal: local, servico, leste e norte. */
     private static final Object[][] TERMINAIS = {
-            {"ares", Servico.OFICINA, -12, 12}, {"ares", Servico.ANTENA, -31, -4}, {"ares", Servico.OXIGENIO, 28, -4},
-            {"ares", Servico.ENERGIA, 23, 6}, {"hellas", Servico.OFICINA, -7, 6}, {"hellas", Servico.ANTENA, 27, -11},
+            {"ares", Servico.ANTENA, -31, -4}, {"ares", Servico.OXIGENIO, 28, -4},
+            {"ares", Servico.ENERGIA, 23, 6}, {"hellas", Servico.ANTENA, 27, -11},
             {"hellas", Servico.OXIGENIO, 19, 0}, {"hellas", Servico.ENERGIA, 11, 7},
             {"marineris", Servico.OXIGENIO, 14, -11}, {"olimpo", Servico.ANTENA, 19, 29},
-            {"olimpo", Servico.OFICINA, -24, -14}, {"polo", Servico.OFICINA, 30, 25},
             {"polo", Servico.ENERGIA, 17, -19}, {"fobos", Servico.OXIGENIO, 25, 7},
-            {"deimos", Servico.OFICINA, -2, 27}, {"deimos", Servico.ANTENA, -27, 8},
-            {"estacao", Servico.OFICINA, -3, 29}, {"estacao", Servico.ENERGIA, 29, 21}};
+            {"deimos", Servico.ANTENA, -27, 8}, {"estacao", Servico.ENERGIA, 29, 21}};
+    /** A oficina so existe nas pistas e dentro da nave pousada. */
+    private static final String[] LOCAIS_COM_OFICINA = {"ares", "hellas", "marineris", "olimpo", "polo", "fobos",
+            "deimos", "estacao"};
+    private boolean oficinaLiberada;
+
+    /** Verdadeiro quando o diario foi aberto por um terminal ou pela bancada da nave. */
+    boolean oficinaLiberada() {
+        return oficinaLiberada;
+    }
     public final Animador poseJogador;
     private final Esqueleto esqueleto;
     private final Biblioteca movimentos;
@@ -210,6 +219,11 @@ public final class Jogo {
     private double recargaDoPulso;
     /** Anel do pulso se espalhando, de 0 a 1; negativo quando nao ha. */
     public double anelDoPulso = -1;
+    public final Arsenal arsenal = new Arsenal();
+    /** O ultimo disparo e por quanto tempo o feixe ainda aparece. */
+    public Arsenal.Disparo disparo;
+    public double brilhoDoDisparo;
+    public final Vetor3 origemDoDisparo = new Vetor3();
     public final Vetor3 centroDoPulso = new Vetor3();
     public double tremor;
     public double dano;
@@ -294,6 +308,14 @@ public final class Jogo {
             Servico s = (Servico) t[1];
             adicionar("srv_" + t[0] + "_" + s.name(), "servico:" + s.name(), s.rotulo, (String) t[0],
                     (Integer) t[2], (Integer) t[3], null);
+        }
+        for (String id : LOCAIS_COM_OFICINA) {
+            Local l = mapa.local(id);
+            Vetor3 p = PontoDaOficina.em(mapa, l);
+            Vetor3 paraAPista = l.pista().posicao.copia().subtrair(p);
+            interativos.add(new Interativo("srv_" + id + "_OFICINA", "servico:" + Servico.OFICINA.name(),
+                    Servico.OFICINA.rotulo, p, l.orientacao(p, Math.atan2(-paraAPista.ponto(l.leste),
+                            paraAPista.ponto(l.norte))), null));
         }
     }
 
@@ -526,6 +548,7 @@ public final class Jogo {
             topDoRanking = ranking.top(10);
         }
         tela = nova;
+        oficinaLiberada = false;
         entrada.soltarTudo();
         som.tocar("select_001", 0.4f);
         if (nova == Tela.GLOBAL && global != null) {
@@ -1270,7 +1293,13 @@ public final class Jogo {
         }
         switch (ponto) {
             case MAPA -> abrirDiario("missoes");
-            case OFICINA -> abrirDiario("oficina");
+            case OFICINA -> {
+                if (nave.modo() == Nave.Modo.POUSADA) {
+                    abrirDiario("oficina");
+                } else {
+                    avisar("A oficina só funciona com a nave pousada", 2.4);
+                }
+            }
             case TRAJES -> {
                 opcoes.proximoTraje();
                 som.tocar("confirmation_001", 0.5f);
@@ -1288,6 +1317,7 @@ public final class Jogo {
     private void abrirDiario(String aba) {
         abaPedida = aba;
         abrir(Tela.DIARIO);
+        oficinaLiberada = aba.equals("oficina");
     }
 
     private void usarTerminal(Interativo i, Servico servico) {
@@ -1377,6 +1407,12 @@ public final class Jogo {
         }
         if (missao != null && missao.espera(i.id)) {
             missao.usar(i.id);
+            if (i.id.contains("_baliza") || i.id.contains("_amostra")) {
+                // Cada ponto novo traz um cilindro: a missao ficou mais longa sem virar corrida contra o ar.
+                recursos.encherOxigenio();
+                recursos.recarregar();
+                avisar(i.id.contains("_baliza") ? "Baliza instalada: ar do traje recarregado" : "Dados copiados", 2.4);
+            }
             if (i.tipo.equals("abrigo:peca")) {
                 interativos.remove(i);
                 avisar("Peça guardada na mochila", 2.4);
@@ -1412,6 +1448,32 @@ public final class Jogo {
                 avisar("Zelador desligado", 1.8);
             }
         }
+    }
+
+    /** Dispara a arma atual na direcao em que a camera olha. */
+    private void atirar() {
+        Vetor3 origem = jogador.posicao.copia().somar(jogador.cima, 1.2);
+        Arsenal.Disparo feito = arsenal.disparar(origem, frenteDaCamera, jogador.cima, zeladores);
+        if (feito == null) {
+            return;
+        }
+        disparo = feito;
+        brilhoDoDisparo = 0.14;
+        origemDoDisparo.set(origem);
+        som.tocar(feito.arma() == Arsenal.Arma.CANHAO ? "lowFrequency_explosion_000" : "forceField_001", 0.45f,
+                feito.arma() == Arsenal.Arma.PISTOLA ? 1.8f : 1.1f);
+        for (int i = 0; i < feito.desligados(); i++) {
+            if (missao != null) {
+                missao.roboDesativado();
+            }
+            avisar("Alienígena desligado", 1.6);
+        }
+    }
+
+    private void escolherArma(Arsenal.Arma arma) {
+        arsenal.escolher(arma);
+        som.tocar("select_001", 0.5f);
+        avisar(arma.nome, 1.4);
     }
 
     // ------------------------------------------------------------ cenas automaticas
@@ -1644,6 +1706,8 @@ public final class Jogo {
                     executar("pulso");
                 } else if (t == Keys.P) {
                     executar("auto");
+                } else if (t >= Keys.NUM_1 && t <= Keys.NUM_3 && modo == Modo.FORA) {
+                    escolherArma(Arsenal.Arma.values()[t - Keys.NUM_1]);
                 } else if (t == Keys.T) {
                     alternarTempestade();
                 } else if (t == Keys.N) {
@@ -1662,6 +1726,11 @@ public final class Jogo {
         } else if (t == Keys.TAB) {
             conta.proximoCampo();
         }
+    }
+
+    /** Fora do voo e sem painel aberto, mover o mouse gira a camera sem precisar clicar. */
+    boolean mouseEhCamera() {
+        return tela == Tela.JOGO && (modo != Modo.PILOTO || nave.modo() != Nave.Modo.VOANDO);
     }
 
     public void alternarTempestade() {
@@ -1783,6 +1852,11 @@ public final class Jogo {
         descanso = Math.max(0, descanso - dt);
         tempoDoSinal = Math.max(0, tempoDoSinal - dt);
         recargaDoPulso = Math.max(0, recargaDoPulso - dt);
+        arsenal.atualizar(dt);
+        brilhoDoDisparo = Math.max(0, brilhoDoDisparo - dt);
+        if (modo == Modo.FORA && entrada.atirando()) {
+            atirar();
+        }
         if (anelDoPulso >= 0) {
             anelDoPulso += dt * 2.4;
             if (anelDoPulso > 1) {

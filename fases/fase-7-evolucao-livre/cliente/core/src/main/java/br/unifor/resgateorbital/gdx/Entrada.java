@@ -4,6 +4,7 @@ import br.unifor.resgateorbital.domain.geo.Mat;
 import br.unifor.resgateorbital.domain.jogo.Nave;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 
@@ -63,8 +64,27 @@ public final class Entrada extends InputAdapter {
         return true;
     }
 
+    private boolean capturado;
+    private boolean semReferencia;
+
+    /** Com o cursor preso, qualquer movimento do mouse vira giro de camera. */
+    public void capturar(boolean preso) {
+        if (preso != capturado) {
+            capturado = preso;
+            semReferencia = true;
+            arrastando = false;
+        }
+    }
+
     @Override
     public boolean touchDown(int x, int y, int dedo, int botao) {
+        if (capturado) {
+            // O cursor esta escondido: o clique atira em vez de acertar um botao que o jogador nao ve.
+            if (botao == Buttons.LEFT) {
+                seguradas.add(Keys.BUTTON_R1);
+            }
+            return true;
+        }
         cliques.add(new int[] {x, y});
         arrastando = true;
         ultimoX = x;
@@ -75,11 +95,15 @@ public final class Entrada extends InputAdapter {
     @Override
     public boolean touchUp(int x, int y, int dedo, int botao) {
         arrastando = false;
+        seguradas.remove(Keys.BUTTON_R1);
         return true;
     }
 
     @Override
     public boolean touchDragged(int x, int y, int dedo) {
+        if (capturado) {
+            return mouseMoved(x, y);
+        }
         if (arrastando && !ignorarMouse) {
             arrastoX += x - ultimoX;
             arrastoY += y - ultimoY;
@@ -91,6 +115,15 @@ public final class Entrada extends InputAdapter {
 
     @Override
     public boolean mouseMoved(int x, int y) {
+        if (capturado) {
+            if (!semReferencia && !ignorarMouse) {
+                arrastoX += x - ultimoX;
+                arrastoY += y - ultimoY;
+            }
+            semReferencia = false;
+            ultimoX = x;
+            ultimoY = y;
+        }
         mouseX = x;
         mouseY = y;
         mouseNaJanela = true;
@@ -182,6 +215,11 @@ public final class Entrada extends InputAdapter {
 
     public boolean correr() {
         return segurando(Keys.SHIFT_LEFT) || segurando(Keys.SHIFT_RIGHT);
+    }
+
+    /** Botao esquerdo com o cursor preso, ou a tecla R. */
+    public boolean atirando() {
+        return segurando(Keys.R) || segurando(Keys.BUTTON_R1);
     }
 
     public boolean jato() {

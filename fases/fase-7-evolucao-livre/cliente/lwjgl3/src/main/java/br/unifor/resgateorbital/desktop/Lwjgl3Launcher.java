@@ -17,7 +17,12 @@ public final class Lwjgl3Launcher {
         ResgateOrbital jogo = new ResgateOrbital(FontesDoSistema.gerar(), roteiro);
         Lwjgl3ApplicationConfiguration c = new Lwjgl3ApplicationConfiguration();
         c.setTitle("Resgate Orbital (Java + libGDX)");
-        c.setWindowedMode(1280, 760);
+        // O jogo abre em tela cheia, sem borda nem barra de titulo; F11 alterna para janela.
+        if (roteiro == null) {
+            c.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        } else {
+            c.setWindowedMode(1280, 760);
+        }
         c.setWindowSizeLimits(900, 560, -1, -1);
         c.useVsync(roteiro == null);
         c.setForegroundFPS(roteiro == null ? 75 : 0);

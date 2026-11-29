@@ -8,6 +8,7 @@ import br.unifor.resgateorbital.domain.geo.Vetor3;
 import br.unifor.resgateorbital.domain.historia.Historia;
 import br.unifor.resgateorbital.domain.historia.Missao;
 import br.unifor.resgateorbital.domain.jogo.Melhoria;
+import br.unifor.resgateorbital.domain.jogo.Arsenal;
 import br.unifor.resgateorbital.domain.jogo.Nave;
 
 import com.badlogic.gdx.Gdx;
@@ -447,10 +448,10 @@ public final class Interface implements Disposable {
             x += larguras[i] + 8;
         }
         String dica = switch (jogo.modo()) {
-            case PILOTO -> jogo.nave.modo() == Nave.Modo.POUSADA ? "Arraste para olhar em volta da nave."
+            case PILOTO -> jogo.nave.modo() == Nave.Modo.POUSADA ? "Mouse olha em volta; Alt solta o cursor."
                     : "Mouse mira. W e S aceleram, A e D giram, Shift turbo.";
             case DENTRO -> "WASD para andar. Chegue perto dos hologramas e aperte E.";
-            case FORA -> "WASD anda, Shift corre, Espaço liga o jato. Arraste para olhar.";
+            case FORA -> "WASD anda, Shift corre, Espaço liga o jato. Mouse olha; Alt solta o cursor.";
             case CARRO -> "W acelera, S freia e dá ré, A e D viram, Shift é turbo. V para sair.";
             default -> "";
         };
@@ -466,6 +467,15 @@ public final class Interface implements Disposable {
             texto(fontes.pequena, "Jato", jx - 36, base - 36, SUAVE);
             caixa(jx, base - 34, 160, 8, new Color(1, 1, 1, 0.16f));
             caixa(jx, base - 34, 160 * (float) jogo.jogador.jato, 8, AZUL);
+            centrado(fontes.pequena, jogo.arsenal.atual().nome + "  ·  clique ou R atira  ·  1, 2 e 3 trocam", centro,
+                    base - 86, TEXTO);
+            caixa(jx, base - 66, 160, 8, new Color(1, 1, 1, 0.16f));
+            caixa(jx, base - 66, 160 * (float) (jogo.arsenal.carga() / Arsenal.CARGA_MAXIMA), 8, LARANJA);
+            // Mira no meio da tela.
+            caixa(largura / 2 - 7, altura / 2 - 1, 5, 2, TEXTO);
+            caixa(largura / 2 + 2, altura / 2 - 1, 5, 2, TEXTO);
+            caixa(largura / 2 - 1, altura / 2 - 7, 2, 5, TEXTO);
+            caixa(largura / 2 - 1, altura / 2 + 2, 2, 5, TEXTO);
         }
     }
 
@@ -608,7 +618,7 @@ public final class Interface implements Disposable {
 
     private void controles(float x, float y) {
         String[][] linhas = {{"Pilotando", "Mouse ou setas miram. W e S aceleram e freiam, A e D giram, Shift é turbo."},
-                {"A pé", "WASD anda, Shift corre, Espaço liga o jato. Arraste para girar a câmera."},
+                {"A pé", "WASD anda, Shift corre, Espaço liga o jato. O mouse gira a câmera."},
                 {"E", "Pousar, ancorar, decolar ou interagir."}, {"F", "Andar na nave ou voltar a pilotar."},
                 {"G", "Descer da nave ou embarcar."}, {"V", "Chamar, dirigir ou sair do carro de Marte."},
                 {"Q", "Pulso da Faísca (desliga Zeladores)."},
@@ -627,8 +637,13 @@ public final class Interface implements Disposable {
             jogo.abaPedida = null;
         }
         fundoDePainel("Diário de missões");
-        String[][] abas = {{"missoes", "Missões"}, {"segredos", "Segredos"}, {"oficina", "Oficina"},
-                {"controles", "Como jogar"}};
+        if (aba.equals("oficina") && !jogo.oficinaLiberada()) {
+            aba = "missoes";
+        }
+        String[][] abas = jogo.oficinaLiberada()
+                ? new String[][] {{"missoes", "Missões"}, {"segredos", "Segredos"}, {"oficina", "Oficina"},
+                        {"controles", "Como jogar"}}
+                : new String[][] {{"missoes", "Missões"}, {"segredos", "Segredos"}, {"controles", "Como jogar"}};
         for (int i = 0; i < abas.length; i++) {
             String id = abas[i][0];
             botao(40 + i * 160, 84, 152, 38, abas[i][1], null, true, aba.equals(id), () -> aba = id);
