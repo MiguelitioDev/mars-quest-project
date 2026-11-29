@@ -172,6 +172,46 @@
      "l": -29,
      "n": 6,
      "rotulo": "Consertar o robô"
+    },
+    {
+     "id": "c1_baliza1",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": 44.0,
+     "n": -7.5,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_baliza2",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": -28.0,
+     "n": -3.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_baliza3",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": 7.8,
+     "n": 17.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_amostra1",
+     "tipo": "registro",
+     "local": "ares",
+     "l": 27.1,
+     "n": 6.3,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c1_amostra2",
+     "tipo": "registro",
+     "local": "ares",
+     "l": -6.2,
+     "n": 24.1,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -275,6 +315,39 @@
      ]
     },
     {
+     "tipo": "usar",
+     "objetos": [
+      "c1_baliza1",
+      "c1_baliza2",
+      "c1_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c1_amostra1",
+      "c1_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
      "tipo": "embarcar",
      "texto": "Leve a equipe de volta à Jangada.",
      "falas": [
@@ -347,6 +420,46 @@
      "l": -9,
      "n": 25,
      "rotulo": "Ler o diário da estação"
+    },
+    {
+     "id": "c2_baliza1",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": 31.9,
+     "n": 31.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_baliza2",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": -28.0,
+     "n": -3.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_baliza3",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": 24.2,
+     "n": -9.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_amostra1",
+     "tipo": "registro",
+     "local": "hellas",
+     "l": -8.0,
+     "n": 22.2,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c2_amostra2",
+     "tipo": "registro",
+     "local": "hellas",
+     "l": 8.5,
+     "n": 5.4,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -433,6 +546,39 @@
      ]
     },
     {
+     "tipo": "usar",
+     "objetos": [
+      "c2_baliza1",
+      "c2_baliza2",
+      "c2_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c2_amostra1",
+      "c2_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
      "tipo": "embarcar",
      "texto": "Embarque com a Ana."
     },
@@ -502,6 +648,46 @@
      "l": -20,
      "n": -8,
      "rotulo": "Coletar combustível"
+    },
+    {
+     "id": "c3_baliza1",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": -31.2,
+     "n": 11.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_baliza2",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": 23.1,
+     "n": 5.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_baliza3",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": -17.2,
+     "n": -6.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_amostra1",
+     "tipo": "registro",
+     "local": "marineris",
+     "l": -37.2,
+     "n": 11.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c3_amostra2",
+     "tipo": "registro",
+     "local": "marineris",
+     "l": -25.2,
+     "n": 11.0,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [],
@@ -585,6 +771,39 @@
      ]
     },
     {
+     "tipo": "usar",
+     "objetos": [
+      "c3_baliza1",
+      "c3_baliza2",
+      "c3_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c3_amostra1",
+      "c3_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
      "tipo": "embarcar",
      "fimPerigo": true,
      "texto": "Leve o Bento para dentro."
@@ -656,6 +875,46 @@
      "l": -30,
      "n": 6,
      "rotulo": "Fotografar a marca na rocha"
+    },
+    {
+     "id": "c4_baliza1",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": -3.7,
+     "n": -37.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_baliza2",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": 17.4,
+     "n": 26.5,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_baliza3",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": -27.1,
+     "n": 5.4,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_amostra1",
+     "tipo": "registro",
+     "local": "olimpo",
+     "l": 26.2,
+     "n": -9.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c4_amostra2",
+     "tipo": "registro",
+     "local": "olimpo",
+     "l": -16.0,
+     "n": 17.8,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -713,6 +972,39 @@
       [
        "Dra. Iara",
        "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho no peito dos robôs."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c4_baliza1",
+      "c4_baliza2",
+      "c4_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c4_amostra1",
+      "c4_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
       ]
      ]
     },
@@ -803,6 +1095,46 @@
      "l": 0,
      "n": 40,
      "rotulo": "Abrir o Cofre de Sementes"
+    },
+    {
+     "id": "c5_baliza1",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": 0.0,
+     "n": 37.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_baliza2",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": -33.2,
+     "n": -12.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_baliza3",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": 28.1,
+     "n": -8.2,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_amostra1",
+     "tipo": "registro",
+     "local": "polo",
+     "l": -21.4,
+     "n": 12.5,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c5_amostra2",
+     "tipo": "registro",
+     "local": "polo",
+     "l": 18.9,
+     "n": 19.8,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -879,6 +1211,39 @@
       [
        "Joana",
        "Sem a resistência, o motor não aguenta a noite. Está no armário do abrigo."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c5_baliza1",
+      "c5_baliza2",
+      "c5_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c5_amostra1",
+      "c5_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
       ]
      ]
     },
@@ -966,6 +1331,46 @@
      "l": -18,
      "n": -16,
      "rotulo": "Coletar combustível"
+    },
+    {
+     "id": "c6_baliza1",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": 33.3,
+     "n": -14.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_baliza2",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": -21.6,
+     "n": 15.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_baliza3",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": 20.0,
+     "n": 21.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_amostra1",
+     "tipo": "registro",
+     "local": "fobos",
+     "l": -15.8,
+     "n": -14.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c6_amostra2",
+     "tipo": "registro",
+     "local": "fobos",
+     "l": 22.1,
+     "n": 6.2,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -1035,6 +1440,39 @@
      "texto": "Desative os Zeladores que guardam as baterias."
     },
     {
+     "tipo": "usar",
+     "objetos": [
+      "c6_baliza1",
+      "c6_baliza2",
+      "c6_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c6_amostra1",
+      "c6_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
      "tipo": "embarcar",
      "texto": "Embarque com o Davi."
     },
@@ -1097,6 +1535,46 @@
      "l": 25,
      "n": 21,
      "rotulo": "Decifrar o código"
+    },
+    {
+     "id": "c7_baliza1",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": -31.3,
+     "n": -16.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_baliza2",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": 22.7,
+     "n": 19.1,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_baliza3",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": -18.1,
+     "n": 22.7,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_amostra1",
+     "tipo": "registro",
+     "local": "deimos",
+     "l": 19.4,
+     "n": -10.6,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c7_amostra2",
+     "tipo": "registro",
+     "local": "deimos",
+     "l": -24.1,
+     "n": 7.1,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -1150,6 +1628,39 @@
       [
        "Noor",
        "Seja gentil com o botão grande."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c7_baliza1",
+      "c7_baliza2",
+      "c7_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c7_amostra1",
+      "c7_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
       ]
      ]
     },
@@ -1246,6 +1757,46 @@
      "l": 0,
      "n": 16,
      "rotulo": "Enviar a ordem"
+    },
+    {
+     "id": "c8_baliza1",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": -26.0,
+     "n": -27.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_baliza2",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": 26.6,
+     "n": 19.2,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_baliza3",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": -19.8,
+     "n": 18.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_amostra1",
+     "tipo": "registro",
+     "local": "estacao",
+     "l": 0.0,
+     "n": 37.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c8_amostra2",
+     "tipo": "registro",
+     "local": "estacao",
+     "l": -31.0,
+     "n": -3.6,
+     "rotulo": "Copiar os dados"
     }
    ],
    "zeladores": [
@@ -1337,6 +1888,39 @@
     {
      "tipo": "escolha",
      "texto": "Escolha a ordem a transmitir."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c8_baliza1",
+      "c8_baliza2",
+      "c8_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c8_amostra1",
+      "c8_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
     },
     {
      "tipo": "embarcar",
