@@ -49,6 +49,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
+import java.util.stream.Collectors;
 
 /** Junta as regras: quem controla o que, as missoes, os perigos e a camera. */
 public final class Jogo {
@@ -1770,7 +1771,7 @@ public final class Jogo {
         }, () -> jogador.parar());
         // Os passageiros sobem em fila atras do astronauta, um depois do outro.
         List<Tripulante> fila = equipe.comecarASubir();
-        List<Vetor3> partidas = fila.stream().map(t -> t.posicao.copia()).toList();
+        List<Vetor3> partidas = fila.stream().map(t -> t.posicao.copia()).collect(Collectors.toList());
         double total = 0.8 + SUBIDA_POR_PASSAGEIRO * fila.size() + (fila.isEmpty() ? 0 : 0.5);
         passo(total, k -> {
             double segundos = k * total;
@@ -1797,7 +1798,7 @@ public final class Jogo {
             List<Tripulante> subiram = equipe.embarcar();
             ocuparSala();
             if (!subiram.isEmpty()) {
-                avisar("Embarcou: " + String.join(", ", subiram.stream().map(t -> t.nome).toList()), 3);
+                avisar("Embarcou: " + String.join(", ", subiram.stream().map(t -> t.nome).collect(Collectors.toList())), 3);
             }
         });
     }
@@ -1908,6 +1909,9 @@ public final class Jogo {
                     executar("auto");
                 } else if (t >= Keys.NUM_1 && t <= Keys.NUM_3 && modo == Modo.FORA) {
                     escolherArma(Arsenal.Arma.values()[t - Keys.NUM_1]);
+                } else if (t == Keys.TAB && modo == Modo.FORA) {
+                    Arsenal.Arma[] armas = Arsenal.Arma.values();
+                    escolherArma(armas[(arsenal.atual().ordinal() + 1) % armas.length]);
                 } else if (t == Keys.Y) {
                     proximoClima();
                 } else if (t == Keys.T) {

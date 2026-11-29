@@ -17,7 +17,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class RankingLocalJson implements RankingRepository {
-    private static final Pattern OBJETO = Pattern.compile("\\{([^{}]*)}");
+    // Todas as chaves escapadas: o motor de expressões do Android recusa uma chave solta e o jogo fecha.
+    private static final Pattern OBJETO = Pattern.compile("\\{([^\\{\\}]*)\\}");
     private final Path arquivo;
 
     public RankingLocalJson(File arquivo) { this.arquivo = Objects.requireNonNull(arquivo).toPath(); }
@@ -27,7 +28,7 @@ public final class RankingLocalJson implements RankingRepository {
         return carregar().stream()
                 .sorted(Comparator.comparingInt(EntradaRanking::pontuacao).reversed()
                         .thenComparing(EntradaRanking::registradaEm, Comparator.reverseOrder()))
-                .limit(limite).toList();
+                .limit(limite).collect(java.util.stream.Collectors.toList());
     }
 
     @Override public synchronized void registrar(EntradaRanking entrada) {
@@ -39,7 +40,7 @@ public final class RankingLocalJson implements RankingRepository {
     private List<EntradaRanking> carregar() {
         if (!Files.exists(arquivo)) return new ArrayList<>();
         try {
-            String json = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String json = new String(Files.readAllBytes(arquivo), StandardCharsets.UTF_8);
             List<EntradaRanking> entradas = new ArrayList<>();
             Matcher matcher = OBJETO.matcher(json);
             while (matcher.find()) {
@@ -68,7 +69,7 @@ public final class RankingLocalJson implements RankingRepository {
         try {
             Path pasta = arquivo.toAbsolutePath().getParent();
             if (pasta != null) Files.createDirectories(pasta);
-            Files.writeString(arquivo, json, StandardCharsets.UTF_8);
+            Files.write(arquivo, json.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException("Não foi possível salvar o ranking local.", e);
         }

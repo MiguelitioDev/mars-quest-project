@@ -7,6 +7,13 @@ O jogador começa dentro da nave, recebe missões de transporte, resgate e evacu
 desviando de asteroides, pousa em regiões de Marte, luas e na Estação Orbital, resgata profissionais a pé, utiliza
 oficinas e melhorias e pode registrar pontuações no ranking local ou no ranking global via servidor REST.
 
+## Baixar e jogar
+
+Sem instalar Java nem usar o terminal: baixe na
+[versão "jogar"](https://github.com/MiguelitioDev/mars-quest-project/releases/tag/jogar) o `ResgateOrbital-PC.zip`
+(extraia e dê dois cliques em `Resgate Orbital.exe`) ou o `ResgateOrbital.apk` (Android). Passo a passo em
+[docs/COMO_JOGAR.md](docs/COMO_JOGAR.md).
+
 ## Equipe (Grupo 04 — 2026)
 
 | Integrante | GitHub | Foco principal |

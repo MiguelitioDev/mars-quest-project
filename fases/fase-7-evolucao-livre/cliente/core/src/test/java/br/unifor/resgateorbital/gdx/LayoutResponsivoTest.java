@@ -29,5 +29,14 @@ class LayoutResponsivoTest {
         String celular = AdaptadorDeSombreador.paraCelular("#version 120\nvoid main() {}");
         assertTrue(celular.startsWith("#version 100\nprecision highp float;"));
         assertTrue(celular.endsWith("void main() {}"));
+        assertTrue(!celular.contains("#extension"));
+    }
+
+    @Test
+    void deveLigarDerivadasNoCelularAntesDaPrecisao() {
+        String celular = AdaptadorDeSombreador.paraCelular(
+                "#version 120\nvarying vec3 v;\nvoid main() { gl_FragColor = vec4(fwidth(v), 1.0); }");
+        assertTrue(celular.startsWith(
+                "#version 100\n#extension GL_OES_standard_derivatives : enable\nprecision highp float;"));
     }
 }

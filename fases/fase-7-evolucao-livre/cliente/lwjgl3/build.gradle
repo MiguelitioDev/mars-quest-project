@@ -29,3 +29,23 @@ tasks.register('baixarBibliotecas') {
         configurations.runtimeClasspath.files.each { println it.name }
     }
 }
+
+// Os recursos vao dentro do jar: o jogo empacotado abre de qualquer pasta.
+sourceSets.main.resources.srcDirs += rootProject.file('core/assets')
+
+// Pasta "Resgate Orbital" com um executavel de dois cliques e o Java embutido (ferramenta jpackage do JDK 17).
+tasks.register('pacoteDePc', Exec) {
+    dependsOn 'installDist'
+    def entrada = layout.buildDirectory.dir('install/lwjgl3/lib')
+    def saida = layout.buildDirectory.dir('pacote')
+    def lancador = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    def sufixo = System.getProperty('os.name').toLowerCase().contains('windows') ? '.exe' : ''
+    doFirst {
+        delete saida.get().asFile
+        executable = lancador.get().metadata.installationPath.file('bin/jpackage' + sufixo).asFile
+        args '--type', 'app-image', '--name', 'Resgate Orbital', '--app-version', '1.0.0',
+                '--input', entrada.get().asFile, '--main-jar', 'lwjgl3.jar',
+                '--main-class', 'br.unifor.resgateorbital.desktop.Lwjgl3Launcher',
+                '--java-options', '-Dfile.encoding=UTF-8', '--dest', saida.get().asFile
+    }
+}
