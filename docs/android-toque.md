@@ -50,11 +50,14 @@ Cannot locate tasks that match ':android:assembleDebug' as project 'android' not
 BUILD FAILED
 ```
 
-O que foi verificado no computador:
+O que foi verificado:
 
-- `.\gradlew.bat build` sem SDK: compila e passa os testes.
+- `.\gradlew.bat build` sem SDK, no computador: compila e passa os testes.
 - `ControlesDeToqueTest` e `LayoutResponsivoTest`: alavanca, botões, vários dedos, escala e cabeçalho do sombreador.
 - Uma captura de tela com os controles ligados, em janela de computador.
+- No CI do GitHub, que tem Android SDK, o módulo `android` **compilou** nas variantes de depuração e de entrega
+  (`compileDebugJavaWithJavac` e `compileReleaseJavaWithJavac`, `BUILD SUCCESSFUL`):
+  [execução 46293560880](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46293560880).
 
-Riscos conhecidos para o primeiro build no celular: versão do plugin e das bibliotecas de compatibilidade,
-sombreadores em OpenGL ES, APIs de Java ausentes em Android antigo e desempenho.
+Ainda não verificado: empacotar o APK, instalar e jogar em aparelho ou emulador, sombreadores em OpenGL ES,
+APIs de Java em Android antigo e desempenho.
