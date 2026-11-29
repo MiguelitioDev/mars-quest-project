@@ -1,0 +1,4 @@
+newmtl c_pintado
+Kd 0.8 0.8 0.8
+newmtl e_luz
+Kd 0.8 0.8 0.8
