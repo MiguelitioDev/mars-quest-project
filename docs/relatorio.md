@@ -10,8 +10,8 @@
 ## 1. Arquitetura e decisões técnicas
 
 O projeto evoluiu o jogo **Missão Marte Unifor** para **Resgate Orbital** de forma incremental em 8 fases
-independentes (`fases/fase-0-console` a `fases/fase-7-evolucao-livre`), mantendo cada etapa compilável isoladamente
-em **Java 17**.
+independentes (`fases/fase-0-console` a `fases/fase-7-evolucao-livre`), todas integradas na branch `main`
+(`441eba8`) e compiláveis isoladamente em **Java 17**.
 
 A separação em camadas isola as regras puras (`domain` e `application`) de detalhes de interface (`console`, `gdx`,
 `lwjgl3`, `android`) e de persistência/rede (`infrastructure` e `servidor/`):
@@ -94,27 +94,30 @@ Com base nas decisões documentadas em [docs/decisoes.md](decisoes.md) e na evol
 
 ---
 
-## 3. Testes e resultados
+## 3. Fechamento, testes e resultados (29/11/2026)
 
-Os projetos Gradle executam JUnit 5 de forma determinística e sem abrir janela nem exigir rede real. Em 29/11/2026:
+No fechamento de 29/11/2026 foram integrados na branch `main` por `@LucasBandeiraa`:
+- **PR `#59`** (`ci/apk-debug`, `Closes #35`, commit `fd6af29`): workflow de CI gerando o APK de depuração
+  `android-debug.apk` (~22,1 MB / 23.181.106 bytes) com **CI SUCESSO** ([execução 46303292755](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46303292755)), artefato baixado e conferido localmente fora do Git.
+- **PR `#60`** (`docs/entrega-final`, `Closes #14, #40, #41, #42`, commit `4e567eb`): README final, créditos de áudio,
+  relatório técnico, roteiro de demonstração e checklist de QA.
+- **PR `#58`** (`feat/fase-07-melhorias`, `Closes #36, #37, #38`, commit `441eba8`): Fase 7 integrada na `main` (armas,
+  chefão, clima, oficina na pista e abertura), com CI verde na `main` ([execução 46305808114](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46305808114)).
 
-- **CI no GitHub Actions** ([execução 46303292755](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46303292755), PR `#59`):
-  `java tools/Verificar.java` passou (`OK`), todos os projetos Gradle em `fases/` executaram `./gradlew test` com
-  sucesso e o passo `./gradlew android:assembleDebug` gerou e publicou o artefato `apk-debug` com êxito.
-- **Execução local verificada em Windows (JDK 17):** `fases/fase-2-gradle` confirmou **87 testes** (`0` falhas, `0`
-  erros) e `fases/fase-5-servidor-ranking/servidor` confirmou **23 testes** (`0` falhas, `0` erros). *(Nota técnica:
-  em caminhos Windows com acentos/caracteres não-ASCII, o `TestWorker` do Gradle 8.7 em projetos multi-módulo libGDX
-  pode falhar ao carregar classes pelo `ClassLoader`; no Linux do CI todas as fases passam integralmente.)*
-
-| Módulo / Fase | Testes reportados (29/11) | Status no CI / verificação |
+| Módulo / Fase na `main` (`441eba8`) | Testes | Status verificado |
 |---|---:|---|
-| Fase 2 (`fases/fase-2-gradle`) | 87 | Passou (local + CI `46303292755`) |
-| Fase 3 (`fases/fase-3-libgdx`) | 90 | Passou no CI `46303292755` |
-| Fase 4 (`fases/fase-4-interface-3d`) | 195 | Passou no CI `46303292755` |
-| Fase 5 — Cliente (`fases/fase-5-servidor-ranking/cliente`) | 206 | Passou no CI `46303292755` |
-| Fase 5 — Servidor (`fases/fase-5-servidor-ranking/servidor`) | 23 | Passou (local + CI `46303292755`) |
-| Fase 6 — Android/Cliente (`fases/fase-6-android/cliente`) | 216 | Passou no CI `46303292755` + APK debug gerado |
-| Fase 7 — Evolução livre (`PR #58`, aberto em revisão) | 236 | CI verde no PR `#58` ([execução 46299152401](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46299152401)) |
+| Fase 2 (`fases/fase-2-gradle`) | 87 | Passou (local em Windows + CI `46305808114`) |
+| Fase 3 (`fases/fase-3-libgdx`) | 90 | Passou no CI `46305808114` |
+| Fase 4 (`fases/fase-4-interface-3d`) | 195 | Passou no CI `46305808114` |
+| Fase 5 — Cliente (`fases/fase-5-servidor-ranking/cliente`) | 206 | Passou no CI `46305808114` |
+| Fase 5 — Servidor (`fases/fase-5-servidor-ranking/servidor`) | 23 | Passou (local em Windows + CI `46305808114`) |
+| Fase 6 — Android/Cliente (`fases/fase-6-android/cliente`) | 216 | Passou no CI `46305808114` + `android-debug.apk` (~22,1 MB) |
+| Fase 7 — Evolução livre (`fases/fase-7-evolucao-livre/cliente`) | 236 | Passou no CI `46305808114` |
+| **Total na `main`** | **1.053** | **Todas as suítes verdes no CI `46305808114`** |
+
+*(Observação de honestidade técnica: localmente no Windows sob caminho com acento — `3º Semestre/último_jogo` — o
+`TestWorker` do Gradle 8.7 em módulos libGDX apresenta `ClassNotFoundException`; no Linux do GitHub Actions todas as
+fases de 2 a 7 e o build do APK passam sem falhas.)*
 
 No servidor Spring Boot, `JwtServiceTest`, `AuthControllerTest`, `PartidaControllerTest`, `RankingControllerTest` e
 `RespostaNaoVazaSenhaTest` cobrem cadastro, hash BCrypt, conflito (`409`), validação (`400`), autenticação JWT (`401`),
@@ -128,42 +131,39 @@ senhas ou hashes.
 ### Principais dificuldades enfrentadas
 - Integração paralela entre três frentes (domínio console, cliente 3D libGDX e servidor Spring Boot 4.1.2/Gradle 9.8.2)
   em prazo curto, exigindo contratos explícitos (`CONTRATO_DOMINIO.md` e `CONTRATO_API.md`).
-- Ajuste de padronização do repositório para 100% Java (conversão de scripts de verificação e geração de áudio para
-  `tools/Verificar.java` e `tools/audio/GeradorDeSons.java`, PR `#49`).
-- Ausência de Android SDK instalado nas máquinas locais, resolvida gerando o APK de depuração diretamente no CI do
-  GitHub Actions.
+- Ajuste do repositório para o padrão 100% Java (`tools/Verificar.java` e `tools/audio/GeradorDeSons.java`, PR `#49`)
+  e erro temporário `429` do Maven Central no CI do PR `#51` (resolvido via re-run).
+- Ausência de Android SDK instalado localmente, superada pela compilação do `android-debug.apk` no GitHub Actions.
 
 ### Limitações conhecidas
 1. **Desacoplamento parcial entre 3D e `SessaoDeJogo`:** o jogo 3D executa suas regras em `domain/{mundo,jogo,historia}`;
    as regras de `SessaoDeJogo` (console) permanecem no projeto e testadas, mas ainda não comandam a tela — a ligação
    entre as duas hoje acontece pelo ranking (`PonteDoRanking`).
-2. **APK não testado em celular:** o APK de depuração da Fase 6 foi compilado no CI (`apk-debug`), porém não foi
-   instalado nem testado em aparelho físico ou emulador Android (sombreadores OpenGL ES e desempenho real em mobile não
-   foram verificados).
+2. **APK não testado em celular:** o `android-debug.apk` (~22,1 MB) foi gerado no CI e baixado, porém não foi instalado
+   nem executado em aparelho físico ou emulador Android.
 3. **Sem validação anti-trapaça no servidor:** o servidor não executa a simulação do jogo, logo não valida se a
    pontuação enviada pelo cliente corresponde a uma partida legítima (valida apenas autenticação, enums e faixas).
 4. **Chefão e aliens sem animação de membros:** os modelos 3D usam pose de repouso com movimento de quique, balanço e
    escala aplicados por código.
-5. **Concentração de commits no fim:** grande parte dos commits e merges ocorreu nos dias 28 e 29/11/2026 devido ao
-   alinhamento tardio das integrações.
+5. **Concentração de commits no fim:** grande parte dos commits e merges ocorreu nos dias 28 e 29/11/2026.
 
 ### Melhorias futuras
 - Unificar o loop de jogabilidade 3D sobre `SessaoDeJogo` para eliminar regras duplicadas.
-- Testar e ajustar o APK em dispositivos Android físicos, incluindo seleção de armas e controles extras na Fase 7.
-- Adicionar animações esqueléticas aos aliens e ao chefão, e validação server-side de replay/telemetria básica.
+- Testar e ajustar o APK em dispositivos Android físicos, incluindo seleção de armas e clima da Fase 7.
+- Adicionar animações esqueléticas aos aliens e ao chefão, e cache de dependências Gradle no CI.
 
 ---
 
-## 5. Participação da equipe
+## 5. Participação da equipe e status das issues
 
-Dados extraídos diretamente de `git shortlog -sn --no-merges origin/main` (em 29/11/2026, commit `551e0b5`) e das
-issues/PRs do repositório:
+Dados extraídos diretamente de `git shortlog -sn --no-merges origin/main` (em 29/11/2026, commit `441eba8`) e das 42
+issues do repositório (**41 concluídas e fechadas** no GitHub Project `#1`; **1 em andamento**, `#39`):
 
 | Integrante | Commits (`--no-merges` na `main`) | Issues e entregas registradas |
 |---|---:|---|
-| **Miguel** (`Miguelitio` / `@MiguelitioDev`) | 34 | Assets 3D e retratos (`#15`, `#16`), Fase 3 libGDX (`#18`, `#19`), Fase 4 3D (`#20`–`#26`), Fase 5 cliente HTTP (`#32`), Fase 6 Android/toque (`#33`, `#34`) e Fase 7 evolução livre (`PR #58`: `#36`–`#38`). |
-| **Carlos Levir** (`Carlos Levir` / `@carloslevi00-lang`) | 21 | Gestão, Kanban, milestones e backlog (`#1`, `#2`), áudio sintetizado (`#17`), padronização 100% Java (`PR #49`), servidor Spring Boot + testes + docs da API (`#27`–`#31`), CI de APK debug (`PR #59`, `#35`) e documentação final (`#14`, `#40`–`#42`). |
-| **Lucas Bandeira** (`lucas bandeira` / `@LucasBandeiraa`) | 7 | Fase 0 núcleo e sistemas no console (`#3`–`#8`), Fase 1 refatoração em camadas, padrões e `docs/decisoes.md` (`#9`–`#11`) e Fase 2 Gradle Wrapper + 87 testes JUnit (`#12`, `#13`); auditoria final (`#39`) e revisão da Fase 7 em andamento. |
+| **Miguel** (`Miguelitio` / `@MiguelitioDev`) | 44 | Assets 3D e retratos (`#15`, `#16`), Fase 3 libGDX (`#18`, `#19`), Fase 4 3D (`#20`–`#26`), Fase 5 cliente HTTP (`#32`), Fase 6 Android/toque (`#33`, `#34`) e Fase 7 evolução livre (`#36`–`#38`, PR `#58`) — todas fechadas e na `main`. |
+| **Carlos Levir** (`Carlos Levir` / `@carloslevi00-lang`) | 26 | Gestão, Kanban, milestones e backlog (`#1`, `#2`), áudio sintetizado (`#17`), padronização 100% Java (`PR #49`), servidor Spring Boot + testes + docs da API (`#27`–`#31`), CI de APK debug (`#35`, PR `#59`) e documentação final (`#14`, `#40`–`#42`, PR `#60`) — todas fechadas e na `main`. |
+| **Lucas Bandeira** (`lucas bandeira` / `@LucasBandeiraa`) | 7 | Fase 0 núcleo e sistemas no console (`#3`–`#8`), Fase 1 refatoração em camadas, padrões e `docs/decisoes.md` (`#9`–`#11`) e Fase 2 Gradle Wrapper + 87 testes JUnit (`#12`, `#13`) — fechadas e na `main`; revisou e mergeou os PRs `#58`, `#59` e `#60`; issue `#39` (auditoria final) em andamento. |
 
 ## 6. Créditos de terceiros (CC BY 4.0)
 
