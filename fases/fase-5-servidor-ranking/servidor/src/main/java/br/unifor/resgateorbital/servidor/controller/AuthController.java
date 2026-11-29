@@ -1,5 +1,7 @@
 package br.unifor.resgateorbital.servidor.controller;
 
+import br.unifor.resgateorbital.servidor.dto.LoginRequest;
+import br.unifor.resgateorbital.servidor.dto.LoginResponse;
 import br.unifor.resgateorbital.servidor.dto.RegistroRequest;
 import br.unifor.resgateorbital.servidor.dto.RegistroResponse;
 import br.unifor.resgateorbital.servidor.service.AuthService;
@@ -25,5 +27,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegistroResponse registrar(@Valid @RequestBody RegistroRequest request) {
         return authService.registrar(request);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }
