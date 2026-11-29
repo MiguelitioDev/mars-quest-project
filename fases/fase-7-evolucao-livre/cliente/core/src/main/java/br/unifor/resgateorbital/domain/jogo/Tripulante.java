@@ -2,7 +2,8 @@ package br.unifor.resgateorbital.domain.jogo;
 
 /** Uma pessoa a resgatar. */
 public final class Tripulante extends Andarilho {
-    public enum Estado { ESPERANDO, SEGUINDO, EMBARCADO }
+    /** SUBINDO: na rampa, atras do astronauta, durante a cena de embarque. */
+    public enum Estado { ESPERANDO, SEGUINDO, SUBINDO, EMBARCADO }
 
     public final String id;
     public final String nome;

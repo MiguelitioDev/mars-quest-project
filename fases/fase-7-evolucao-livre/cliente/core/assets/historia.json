@@ -36,10 +36,10 @@
    "olho": "#7cf6ff",
    "tom": 1.9
   },
-  "Zelador": {
-   "fundo": "#08251a",
-   "robo": "#55605f",
-   "olho": "#41ffa0",
+  "Alien": {
+   "fundo": "#12260c",
+   "robo": "#4f8f32",
+   "olho": "#f4f7ee",
    "tom": 0.45
   },
   "Dra. Sato": {
@@ -302,7 +302,7 @@
      "tipo": "pulsar",
      "n": 1,
      "desperta": true,
-     "texto": "Um robô de olhos verdes acordou. Chegue perto e use o pulso (Q).",
+     "texto": "Um alien acordou. Derrube-o com as armas ou com o pulso (Q).",
      "falas": [
       [
        "Faísca",
@@ -537,7 +537,7 @@
     {
      "tipo": "pulsar",
      "n": 2,
-     "texto": "Dois Zeladores cercaram a pista. Desative-os com o pulso (Q).",
+     "texto": "Dois aliens cercaram a pista. Derrube-os com as armas ou com o pulso (Q).",
      "falas": [
       [
        "Ana",
@@ -971,7 +971,7 @@
      "falas": [
       [
        "Dra. Iara",
-       "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho no peito dos robôs."
+       "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho na testa dos aliens."
       ]
      ]
     },
@@ -1009,6 +1009,20 @@
      ]
     },
     {
+     "tipo": "chefao",
+     "texto": "Um chefão guarda o observatório. Derrote-o com as armas (1, 2 e 3).",
+     "falas": [
+      [
+       "Professor",
+       "É enorme. Quando ele inchar, saia de perto. O canhão é a tecla 3."
+      ],
+      [
+       "Faísca",
+       "Bip bip bip! (Esse não desliga com o meu pulso.)"
+      ]
+     ]
+    },
+    {
      "tipo": "embarcar",
      "fimPerigo": true,
      "texto": "Embarque antes do próximo tremor."
@@ -1022,7 +1036,7 @@
    "epilogo": [
     [
      "Dra. Iara",
-     "O broto é o símbolo da Missão Semente, de 2041. Robôs jardineiros, deixados para cuidar de um cofre de sementes no Polo Sul."
+     "O broto é o símbolo da Missão Semente, de 2041. Criaturas nativas que a equipe adestrou como jardineiros de um cofre de sementes no Polo Sul."
     ],
     [
      "Dra. Iara",
@@ -1048,7 +1062,7 @@
     "c3",
     "c4"
    ],
-   "sinopse": "Três pessoas sem aquecimento no Polo Sul. E a porta que os robôs protegem.",
+   "sinopse": "Três pessoas sem aquecimento no Polo Sul. E a porta que os aliens protegem.",
    "prologo": [
     "No Polo Sul a noite dura meses. A estação de gelo perdeu o aquecimento há seis horas.",
     "Ao lado dela há uma porta que não aparece em nenhum mapa atual."
@@ -1193,7 +1207,7 @@
      "falas": [
       [
        "Joana",
-       "Os dois robôs da porta nunca saíram do lugar. Não atiraram, não correram. Só esperam."
+       "Os dois aliens da porta nunca saíram do lugar. Não atiraram, não correram. Só esperam."
       ],
       [
        "Faísca",
@@ -1303,7 +1317,7 @@
    "sinopse": "Um minerador em Fobos, com o oxigênio no fim.",
    "prologo": [
     "Para enviar a ordem é preciso o rádio de longo alcance, e metade das peças dele foi parar nas luas.",
-    "Em Fobos o minerador Davi ficou preso quando os robôs levaram as baterias da mina."
+    "Em Fobos o minerador Davi ficou preso quando os aliens levaram as baterias da mina."
    ],
    "npcs": [
     {
@@ -1437,7 +1451,7 @@
     {
      "tipo": "pulsar",
      "n": 2,
-     "texto": "Desative os Zeladores que guardam as baterias."
+     "texto": "Derrube os aliens que guardam as baterias."
     },
     {
      "tipo": "usar",
@@ -1704,7 +1718,7 @@
    ],
    "sinopse": "Acople na estação, tire a tripulação e transmita a ordem que ficou quarenta anos esperando.",
    "prologo": [
-    "A Estação Marte I perdeu o controle quando os Zeladores chegaram atrás da maior bateria que existe perto de Marte.",
+    "A Estação Marte I perdeu o controle quando os aliens chegaram atrás da maior bateria que existe perto de Marte.",
     "Se a antena voltar, a ordem chega a todos eles de uma vez."
    ],
    "npcs": [
@@ -1870,10 +1884,10 @@
     {
      "tipo": "pulsar",
      "n": 3,
-     "texto": "Os Zeladores querem a bateria da antena. Segure-os com o pulso (Q).",
+     "texto": "Os aliens querem a bateria da antena. Segure-os com as armas ou com o pulso (Q).",
      "falas": [
       [
-       "Zelador",
+       "Alien",
        "ENERGIA. NECESSÁRIA. SEMENTES. AGUARDANDO."
       ]
      ]
@@ -1941,7 +1955,7 @@
  ],
  "escolha": {
   "titulo": "A ordem esperada há quarenta anos",
-  "texto": "Os Zeladores pararam diante de você. A antena está pronta. Que ordem a Jangada transmite?",
+  "texto": "Os aliens pararam diante de você. A antena está pronta. Que ordem a Jangada transmite?",
   "opcoes": [
    {
     "id": "descansar",
@@ -1949,7 +1963,7 @@
     "detalhe": "Desligar os jardineiros, como a doutora Sato pediu.",
     "falas": [
      [
-      "Zelador",
+      "Alien",
       "ORDEM RECEBIDA. DESCANSO. OBRIGADO."
      ],
      [
@@ -1964,7 +1978,7 @@
     "detalhe": "Trocar a tarefa: os jardineiros passam a reconstruir a colônia.",
     "falas": [
      [
-      "Zelador",
+      "Alien",
       "ORDEM RECEBIDA. NOVA TAREFA. PLANTAR. COM PESSOAS."
      ],
      [
@@ -1993,7 +2007,7 @@
   "plantar": [
    {
     "titulo": "Olhos azuis",
-    "texto": "Os Zeladores devolveram as baterias e passaram a varrer a poeira dos painéis. Nunca foram tão rápidos."
+    "texto": "Os aliens devolveram as baterias e passaram a varrer a poeira dos painéis. Nunca foram tão rápidos."
    },
    {
     "titulo": "A primeira estufa",

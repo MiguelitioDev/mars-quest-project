@@ -12,6 +12,9 @@ import br.unifor.resgateorbital.domain.jogo.Sala;
 import br.unifor.resgateorbital.domain.jogo.Servico;
 import br.unifor.resgateorbital.domain.jogo.Tripulante;
 import br.unifor.resgateorbital.domain.jogo.Arsenal;
+import br.unifor.resgateorbital.domain.jogo.Chefao;
+import br.unifor.resgateorbital.domain.jogo.Clima;
+import br.unifor.resgateorbital.domain.jogo.Fenomenos;
 import br.unifor.resgateorbital.domain.jogo.Veiculo;
 import br.unifor.resgateorbital.domain.jogo.Zelador;
 import br.unifor.resgateorbital.domain.mundo.Corpo;
@@ -395,6 +398,17 @@ public final class Cena3D implements Disposable {
                 brilhos.luz(olhos, 1.5, 0.8, Cor.de(z.aliado ? 0x59c8ff : 0x41ffa0), 0.75, Brilhos.REDONDO);
             }
         }
+        Chefao chefao = jogo.chefao;
+        if (chefao != null && chefao.posicao.distancia(v.posicao) < 450) {
+            bonecos.chefao(desenhista, chefao.posicao, chefao.orientacao(), chefao.preparandoGolpe(),
+                    chefao.rapidez > 0.2, t);
+            if (chefao.preparandoGolpe()) {
+                brilhos.anel(chefao.posicao, chefao.cima, Chefao.ALCANCE_DO_GOLPE, Cor.de(0xff2010), 0.3);
+            }
+            brilhos.luz(chefao.centro(), 2.4, 2.4,
+                    Cor.de(chefao.preparandoGolpe() || chefao.furioso() ? 0xff3b30 : 0xffa45c), 0.35,
+                    Brilhos.REDONDO);
+        }
         for (Interativo i : jogo.interativos) {
             if (i.posicao.distancia(v.posicao) > 380) {
                 continue;
@@ -434,6 +448,58 @@ public final class Cena3D implements Disposable {
         }
         if (jogo.brilhoDoDisparo > 0 && jogo.disparo != null) {
             desenharDisparo();
+        }
+        desenharClima(t);
+    }
+
+    /** Redemoinho, meteoros, particulas da tempestade solar e neve. */
+    private void desenharClima(double t) {
+        Vetor3 cima = jogo.jogador.cima;
+        Vetor3 leste = new Vetor3(1, 0, 0).noPlano(cima);
+        if (leste.tamanho() < 0.1) {
+            leste = new Vetor3(0, 0, 1).noPlano(cima);
+        }
+        leste.normalizar();
+        Vetor3 norte = leste.copia().vetorial(cima).normalizar();
+        Vetor3 centro = jogo.fenomenos.redemoinho();
+        if (centro != null) {
+            for (int i = 0; i < 110; i++) {
+                double alto = (i * 0.13 + t * 3.4) % 13;
+                double raio = 0.5 + alto * 0.27;
+                double a = t * 7 + i * 0.9;
+                Vetor3 p = centro.copia().somar(cima, alto).somar(leste, Math.cos(a) * raio)
+                        .somar(norte, Math.sin(a) * raio);
+                brilhos.luz(p, 1.5, 1.5, Cor.de(0xb06a3a), 0.5, Brilhos.POEIRA);
+            }
+        }
+        for (Fenomenos.Impacto m : jogo.fenomenos.impactos()) {
+            if (m.resta() > 0) {
+                double perto = 1 - m.resta() / Fenomenos.AVISO_DO_METEORO;
+                brilhos.anel(m.posicao, cima, Fenomenos.RAIO_DO_METEORO, Cor.de(0xff2010), 0.18 + perto * 0.3);
+                for (int i = 0; i < 6; i++) {
+                    Vetor3 p = m.posicao.copia().somar(cima, m.resta() * 28 + i * 0.9).somar(leste, m.resta() * 9);
+                    brilhos.luz(p, 1.6 - i * 0.2, 1.6 - i * 0.2, Cor.de(i == 0 ? 0xffe0a0 : 0xff7a2a),
+                            1 - i * 0.14, Brilhos.REDONDO);
+                }
+            } else {
+                brilhos.luz(m.posicao.copia().somar(cima, 0.8), 5, 3.5, Cor.de(0xff8020), 0.55 + m.resta() * 1.3,
+                        Brilhos.REDONDO);
+            }
+        }
+        Clima.Tipo tipo = jogo.clima.atual();
+        if (jogo.fenomenos == null || tipo != Clima.Tipo.NEVE && tipo != Clima.Tipo.RADIACAO
+                || jogo.modo() != Jogo.Modo.FORA && jogo.modo() != Jogo.Modo.CARRO) {
+            return;
+        }
+        boolean neve = tipo == Clima.Tipo.NEVE;
+        for (int i = 0; i < 160; i++) {
+            double giro = i * 2.399;
+            double raio = 2 + (i * 0.61) % 17;
+            double ciclo = (i * 0.37 + t * (neve ? 1.6 : 4.5)) % 9;
+            Vetor3 p = jogo.jogador.posicao.copia().somar(leste, Math.cos(giro) * raio)
+                    .somar(norte, Math.sin(giro) * raio).somar(cima, neve ? 9 - ciclo : ciclo);
+            double tamanho = neve ? 0.14 : 0.2;
+            brilhos.luz(p, tamanho, neve ? tamanho : 0.8, Cor.de(neve ? 0xeaf6ff : 0x9dff8a), 0.8, Brilhos.REDONDO);
         }
     }
 

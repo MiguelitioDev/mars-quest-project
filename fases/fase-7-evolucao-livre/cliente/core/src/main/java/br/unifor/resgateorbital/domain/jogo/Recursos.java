@@ -15,6 +15,20 @@ public final class Recursos {
         public boolean frio;
         public boolean vazamento;
         public boolean drenado;
+        /** Energia por segundo que o clima tira de quem esta ao ar livre. */
+        public double gastoDoClima;
+    }
+
+    public static final double VIDA_MAXIMA = 100;
+    private double vida = VIDA_MAXIMA;
+
+    public double vida() {
+        return vida;
+    }
+
+    /** Dano no corpo: golpes, quedas, meteoros e redemoinhos. */
+    public void machucar(double dano) {
+        vida = Math.max(0, vida - dano);
     }
 
     private final ToIntFunction<Melhoria> nivel;
@@ -62,7 +76,12 @@ public final class Recursos {
         if (s.drenado) {
             carga -= 7;
         }
+        if (s.foraDaNave) {
+            carga -= s.gastoDoClima;
+        }
         energia = Mat.limitar(energia + dt * carga, 0, ENERGIA_MAXIMA);
+        // Dentro da nave ou de um abrigo o corpo se recupera; um alien grudado machuca.
+        vida = Mat.limitar(vida + dt * (s.drenado ? -4 : s.foraDaNave ? 0.6 : 8), 0, VIDA_MAXIMA);
     }
 
     /** Dano no casco por impacto ou rocha, ja descontando o trem de pouso reforcado. */
@@ -83,6 +102,7 @@ public final class Recursos {
         combustivel = combustivelMaximo();
         casco = cascoMaximo();
         energia = ENERGIA_MAXIMA;
+        vida = VIDA_MAXIMA;
         encherOxigenio();
     }
 
@@ -120,6 +140,7 @@ public final class Recursos {
 
     /** Descanso na capsula: cuida do astronauta, nao da nave. */
     public void descansar() {
+        vida = VIDA_MAXIMA;
         encherOxigenio();
         recarregar();
     }

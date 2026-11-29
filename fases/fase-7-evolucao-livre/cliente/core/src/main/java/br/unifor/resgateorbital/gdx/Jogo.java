@@ -16,7 +16,11 @@ import br.unifor.resgateorbital.domain.jogo.Andarilho;
 import br.unifor.resgateorbital.domain.jogo.Caminhada;
 import br.unifor.resgateorbital.domain.jogo.Equipe;
 import br.unifor.resgateorbital.domain.jogo.Melhoria;
+import br.unifor.resgateorbital.domain.jogo.Alvo;
 import br.unifor.resgateorbital.domain.jogo.Arsenal;
+import br.unifor.resgateorbital.domain.jogo.Chefao;
+import br.unifor.resgateorbital.domain.jogo.Clima;
+import br.unifor.resgateorbital.domain.jogo.Fenomenos;
 import br.unifor.resgateorbital.domain.jogo.Nave;
 import br.unifor.resgateorbital.domain.jogo.PilotoAutomatico;
 import br.unifor.resgateorbital.domain.jogo.Recursos;
@@ -52,7 +56,7 @@ public final class Jogo {
     public enum Modo { PILOTO, DENTRO, FORA, CARRO, CENA }
 
     /** Painel aberto. Fora de JOGO o mundo fica parado. */
-    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING, CONTA, GLOBAL }
+    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING, CONTA, GLOBAL, ABERTURA }
 
     /** Conta e ranking do servidor; nulos quando o jogo roda sem rede. */
     TelaEntrada conta;
@@ -220,6 +224,12 @@ public final class Jogo {
     /** Anel do pulso se espalhando, de 0 a 1; negativo quando nao ha. */
     public double anelDoPulso = -1;
     public final Arsenal arsenal = new Arsenal();
+    public final Clima clima = new Clima(41);
+    public final Fenomenos fenomenos = new Fenomenos(97);
+    /** O chefao de Olympus Mons; nulo enquanto o astronauta nao chega perto. */
+    public Chefao chefao;
+    private boolean chefaoDerrotado;
+    private boolean chefaoAvisou;
     /** O ultimo disparo e por quanto tempo o feixe ainda aparece. */
     public Arsenal.Disparo disparo;
     public double brilhoDoDisparo;
@@ -533,6 +543,7 @@ public final class Jogo {
 
     /** Pula todas as paginas restantes. */
     public void pularPaginas() {
+        encerrarAbertura();
         while (tela == Tela.CARTOES) {
             avancarPagina();
         }
@@ -575,7 +586,11 @@ public final class Jogo {
         for (Historia.Cartao c : historia.prologo()) {
             lista.add(new Pagina("Prólogo: " + historia.titulo(), c.titulo(), c.texto(), "Continuar"));
         }
-        mostrar(lista, () -> iniciarCapitulo(historia.capitulo("c1")));
+        depoisDaAbertura = () -> mostrar(lista, () -> iniciarCapitulo(historia.capitulo("c1")));
+        linhaDaAbertura = 0;
+        tempoDaLinha = 0;
+        tela = Tela.ABERTURA;
+        entrada.soltarTudo();
     }
 
     public void continuarCampanha() {
@@ -616,6 +631,7 @@ public final class Jogo {
         equipe.limpar();
         zeladores.clear();
         meteoros.clear();
+        reiniciarCombate();
         poses.clear();
         pegadas.clear();
         girosDasPegadas.clear();
@@ -689,6 +705,7 @@ public final class Jogo {
 
     private void prepararCapitulo(Historia.Capitulo c) {
         inicioDoCapitulo = relogio;
+        reiniciarCombate();
         missao = null;
         auto = false;
         equipe.limpar();
@@ -778,6 +795,11 @@ public final class Jogo {
     }
 
     private final Missao.Mundo mundoDaMissao = new Missao.Mundo() {
+        @Override
+        public boolean chefaoDerrotado() {
+            return chefaoDerrotado;
+        }
+
         @Override
         public boolean pousadaEm(String local) {
             return nave.modo() == Nave.Modo.POUSADA && local.equals(nave.local());
@@ -1445,15 +1467,25 @@ public final class Jogo {
         for (Zelador z : zeladores) {
             if (z.posicao.distancia(jogador.posicao) < 8.5 && z.desativar() && missao != null) {
                 missao.roboDesativado();
-                avisar("Zelador desligado", 1.8);
+                avisar("Alien desligado", 1.8);
             }
         }
     }
 
     /** Dispara a arma atual na direcao em que a camera olha. */
     private void atirar() {
+        atirar(vista.posicao, vista.frente());
+    }
+
+    /** Dispara olhando de "olho" na direcao "olhar": o centro da tela. */
+    void atirar(Vetor3 olho, Vetor3 olhar) {
         Vetor3 origem = jogador.posicao.copia().somar(jogador.cima, 1.2);
-        Arsenal.Disparo feito = arsenal.disparar(origem, frenteDaCamera, jogador.cima, zeladores);
+        List<Alvo> alvos = new ArrayList<>(zeladores);
+        if (chefao != null) {
+            alvos.add(chefao);
+        }
+        Arsenal.Disparo feito = arsenal.disparar(origem, olho, olhar, alvos,
+                p -> mapa.corpoDe(p).altura(p) < 0.05);
         if (feito == null) {
             return;
         }
@@ -1462,12 +1494,102 @@ public final class Jogo {
         origemDoDisparo.set(origem);
         som.tocar(feito.arma() == Arsenal.Arma.CANHAO ? "lowFrequency_explosion_000" : "forceField_001", 0.45f,
                 feito.arma() == Arsenal.Arma.PISTOLA ? 1.8f : 1.1f);
-        for (int i = 0; i < feito.desligados(); i++) {
-            if (missao != null) {
-                missao.roboDesativado();
+        // O astronauta vira para onde atirou.
+        caminhada.orientar(jogador, 0.2, feito.fim().copia().subtrair(origem));
+        for (Alvo alvo : feito.neutralizados()) {
+            if (alvo == chefao) {
+                chefaoDerrotado = true;
+                tremor = 1;
+                som.tocar("explosionCrunch_000", 0.9f);
+                avisar("Chefão derrotado!", 3.5);
+            } else {
+                if (missao != null) {
+                    missao.roboDesativado();
+                }
+                avisar("Alien desligado", 1.6);
             }
-            avisar("Alienígena desligado", 1.6);
         }
+        if (chefaoDerrotado) {
+            chefao = null;
+        }
+    }
+
+    private void reiniciarCombate() {
+        chefao = null;
+        chefaoDerrotado = false;
+        chefaoAvisou = false;
+        fenomenos.limpar();
+        clima.comecar(Clima.Tipo.CALMO);
+    }
+
+    /** Ao ar livre, a pe ou no carro, e sem abrigo. */
+    private boolean exposto() {
+        return (modo == Modo.FORA || modo == Modo.CARRO) && abrigoDoJogador() == null;
+    }
+
+    /** Onde o chefao fica de guarda. */
+    public Vetor3 postoDoChefao() {
+        return mapa.local("olimpo").ponto(2, 34, 0);
+    }
+
+    private void atualizarChefao(double dt) {
+        if (chefao == null) {
+            if (!chefaoDerrotado && modo == Modo.FORA && jogador.posicao.distancia(postoDoChefao()) < 75) {
+                chefao = new Chefao(postoDoChefao());
+                avisar("Um chefão guarda Olympus Mons!", 3.5);
+                som.tocar("computerNoise_000", 0.9f, 0.6f);
+            }
+            return;
+        }
+        if (chefao.posicao.distancia(jogador.posicao) > 300) {
+            return;
+        }
+        double golpe = chefao.atualizar(dt, caminhada, jogador, modo == Modo.FORA && exposto());
+        if (chefao.preparandoGolpe() && !chefaoAvisou) {
+            avisar("O chefão vai golpear: afaste-se!", 1);
+            som.tocar("forceField_000", 0.8f, 0.6f);
+        }
+        chefaoAvisou = chefao.preparandoGolpe();
+        if (golpe > 0) {
+            recursos.machucar(golpe);
+            tremor = 1;
+            dano = 0.9;
+            som.tocar("impactPlate_light_001", 0.9f, 0.5f);
+        }
+    }
+
+    private void atualizarClima(double dt) {
+        Corpo corpo = mapa.corpoDe(jogador.posicao);
+        if (!exposto() || corpo == mapa.estacao()) {
+            fenomenos.limpar();
+            return;
+        }
+        boolean gelo = jogador.posicao.distancia(mapa.local("polo").origem) < 600;
+        Clima.Tipo novo = clima.atualizar(dt, gelo, corpo != mapa.marte());
+        if (novo != null) {
+            avisar(novo.aviso, 3);
+        }
+        Vetor3 cima = corpo.cima(jogador.posicao, new Vetor3());
+        double sofrido = fenomenos.atualizar(dt, clima.atual(), jogador.posicao, cima, true,
+                p -> corpo.colocar(p, 0));
+        if (fenomenos.dentroDoRedemoinho() && modo == Modo.FORA) {
+            jogador.velocidade.somar(cima, 14 * dt);
+            jogador.noChao = false;
+            tremor = Math.max(tremor, 0.4);
+        }
+        if (fenomenos.caiuAgora()) {
+            som.tocar("explosionCrunch_000", 0.45f, 1.2f);
+        }
+        if (sofrido > 0) {
+            recursos.machucar(sofrido);
+            dano = Math.max(dano, sofrido > 5 ? 0.8 : 0.3);
+        }
+    }
+
+    private void proximoClima() {
+        Clima.Tipo tipo = clima.proximo();
+        fenomenos.limpar();
+        avisar(tipo == Clima.Tipo.CALMO ? tipo.nome : tipo.aviso, 3);
     }
 
     private void escolherArma(Arsenal.Arma arma) {
@@ -1646,7 +1768,17 @@ public final class Jogo {
             caminhada.orientar(jogador, quadroDt, jogador.posicao.copia().subtrair(antes).escalar(60));
             animarJogador(quadroDt, 5);
         }, () -> jogador.parar());
-        passo(0.8, k -> andarNaRampa(Nave.PE_DA_RAMPA * (1 - k), -1), () -> { });
+        // Os passageiros sobem em fila atras do astronauta, um depois do outro.
+        List<Tripulante> fila = equipe.comecarASubir();
+        List<Vetor3> partidas = fila.stream().map(t -> t.posicao.copia()).toList();
+        double total = 0.8 + SUBIDA_POR_PASSAGEIRO * fila.size() + (fila.isEmpty() ? 0 : 0.5);
+        passo(total, k -> {
+            double segundos = k * total;
+            andarNaRampa(Nave.PE_DA_RAMPA * (1 - Math.min(1, segundos / 0.8)), -1);
+            for (int i = 0; i < fila.size(); i++) {
+                subirNaRampa(fila.get(i), partidas.get(i), pe, segundos - SUBIDA_POR_PASSAGEIRO * i);
+            }
+        }, () -> { });
         passo(0.3, k -> {
             nave.rampa = 1 - k;
             animarJogador(quadroDt, 0);
@@ -1670,11 +1802,79 @@ public final class Jogo {
         });
     }
 
+    private static final double SUBIDA_POR_PASSAGEIRO = 0.55;
+
+    /** Um passageiro: primeiro vai ao pe da rampa (0,5 s), depois sobe (0,8 s). */
+    private void subirNaRampa(Tripulante t, Vetor3 partida, Vetor3 pe, double segundos) {
+        if (segundos <= 0) {
+            t.rapidez = 0;
+            return;
+        }
+        Vetor3 antes = t.posicao.copia();
+        if (segundos < 0.5) {
+            t.posicao.set(partida).misturar(pe, segundos / 0.5);
+        } else {
+            t.posicao.set(nave.pontoDaRampa(Nave.PE_DA_RAMPA * (1 - Math.min(1, (segundos - 0.5) / 0.8))));
+        }
+        t.noChao = true;
+        t.rapidez = antes.distancia(t.posicao) > 0.001 ? 3.5 : 0;
+        caminhada.orientar(t, quadroDt, t.posicao.copia().subtrair(antes).escalar(60));
+    }
+
+    // ------------------------------------------------------------ abertura
+    /** A historia contada antes do prologo, ao comecar uma campanha nova. */
+    static final String[] ABERTURA = {
+            "Ninguém esperava outra tempestade. Esta já dura oito dias.",
+            "Primeiro os painéis apagaram. Depois, uma a uma, as bases pararam de responder.",
+            "Quem conseguiu falar antes do silêncio descreveu o mesmo: luzes na poeira, e coisas que comem bateria.",
+            "Na Base Ares, o Professor ainda tem um rádio, um mapa velho e uma nave remendada.",
+            "A nave se chama Jangada. Falta quem a pilote. Falta você."};
+    private int linhaDaAbertura;
+    private double tempoDaLinha;
+    private Runnable depoisDaAbertura = () -> { };
+
+    int linhaDaAbertura() {
+        return linhaDaAbertura;
+    }
+
+    double tempoDaLinha() {
+        return tempoDaLinha;
+    }
+
+    /** Completa a frase que esta sendo escrita ou passa para a seguinte. */
+    void avancarAbertura() {
+        if (tela != Tela.ABERTURA) {
+            return;
+        }
+        if (tempoDaLinha * 36 < ABERTURA[linhaDaAbertura].length()) {
+            tempoDaLinha = ABERTURA[linhaDaAbertura].length() / 36.0;
+        } else if (linhaDaAbertura + 1 < ABERTURA.length) {
+            linhaDaAbertura++;
+            tempoDaLinha = 0;
+        } else {
+            encerrarAbertura();
+        }
+    }
+
+    void encerrarAbertura() {
+        if (tela == Tela.ABERTURA) {
+            tela = Tela.JOGO;
+            entrada.soltarTudo();
+            depoisDaAbertura.run();
+        }
+    }
+
     // ------------------------------------------------------------ teclado
     public void teclas(List<Integer> apertadas) {
         for (int t : apertadas) {
             if (tela == Tela.CONTA) {
                 teclaDaConta(t);
+            } else if (tela == Tela.ABERTURA) {
+                if (t == Keys.ESCAPE) {
+                    encerrarAbertura();
+                } else if (t == Keys.ENTER || t == Keys.SPACE) {
+                    avancarAbertura();
+                }
             } else if (t == Keys.ESCAPE) {
                 if (tela == Tela.JOGO) {
                     abrir(Tela.PAUSA);
@@ -1708,6 +1908,8 @@ public final class Jogo {
                     executar("auto");
                 } else if (t >= Keys.NUM_1 && t <= Keys.NUM_3 && modo == Modo.FORA) {
                     escolherArma(Arsenal.Arma.values()[t - Keys.NUM_1]);
+                } else if (t == Keys.Y) {
+                    proximoClima();
                 } else if (t == Keys.T) {
                     alternarTempestade();
                 } else if (t == Keys.N) {
@@ -1754,9 +1956,15 @@ public final class Jogo {
         if (tela == Tela.CONTA) {
             conta.digitar(digitado);
         }
+        if (tela == Tela.ABERTURA) {
+            tempoDaLinha += dt;
+            if (tempoDaLinha > ABERTURA[linhaDaAbertura].length() / 36.0 + 3.2) {
+                avancarAbertura();
+            }
+        }
         if (tela != Tela.JOGO) {
-            // Na tela inicial a camera continua viva.
-            if (tela == Tela.INICIO) {
+            // Na tela inicial e na abertura a camera continua viva.
+            if (tela == Tela.INICIO || tela == Tela.ABERTURA) {
                 relogio += dt;
                 atualizarCamera(dt);
                 atualizarAmbiente(dt);
@@ -1844,6 +2052,8 @@ public final class Jogo {
             }
         }
         atualizarAbrigos(dt);
+        atualizarChefao(dt);
+        atualizarClima(dt);
         atualizarFaisca(dt);
         atualizarInteracao(dt);
         for (Interativo i : interativos) {
@@ -1885,6 +2095,8 @@ public final class Jogo {
         s.frio = missao != null && "frio".equals(missao.perigo());
         s.vazamento = missao != null && "vazamento".equals(missao.perigo());
         s.drenado = drenado;
+        // Numa missao de frio extremo o frio ja cobra: o clima nao soma outra conta.
+        s.gastoDoClima = exposto() && !s.frio ? clima.energiaPorSegundo() : 0;
         recursos.atualizar(dt, s);
         Recursos.AvisoDeAr ar = recursos.avisoDeAr();
         if (ar != null && tela == Tela.JOGO) {
@@ -1907,7 +2119,7 @@ public final class Jogo {
         Vetor3 cima = corpo.cima(jogador.posicao, new Vetor3());
         Giro.eixo(cima, -arrasto[0] * 0.006).girar(frenteDaCamera);
         frenteDaCamera.noPlano(cima).normalizar();
-        foraAlto = Mat.limitar(foraAlto + arrasto[1] * 0.004, -0.45, 1.1);
+        foraAlto = Mat.limitar(foraAlto + arrasto[1] * 0.004, -0.85, 1.1);
         double[] p = entrada.passo();
         Vetor3 direita = frenteDaCamera.copia().vetorial(cima).normalizar();
         Vetor3 desejo = frenteDaCamera.copia().escalar(p[1]).somar(direita, p[0])
@@ -1919,6 +2131,7 @@ public final class Jogo {
             tremor = 0.8;
             dano = 0.6;
             recursos.ferir(5);
+            recursos.machucar(8);
             som.tocar("impactPlate_light_001", 0.8f, 0.7f);
             avisar("Queda forte: use o jato para frear", 2.2);
         }
@@ -2178,15 +2391,20 @@ public final class Jogo {
     private void verificarLimites() {
         boolean semAr = recursos.oxigenio() <= 0;
         boolean semCasco = recursos.casco() <= 0;
-        if (!semAr && !semCasco) {
+        boolean caido = recursos.vida() <= 0;
+        if (!semAr && !semCasco && !caido) {
             return;
         }
         if (missao != null) {
-            fracassar(semAr ? "O oxigênio do traje acabou." : "O casco da Jangada não resistiu.");
+            fracassar(caido ? "Você foi derrubado." : semAr ? "O oxigênio do traje acabou."
+                    : "O casco da Jangada não resistiu.");
             return;
         }
         recursos.recuperar();
-        if (semAr) {
+        if (semAr || caido) {
+            chefao = null;
+            fenomenos.limpar();
+            clima.comecar(Clima.Tipo.CALMO);
             voltarAoAssento();
             nave.rampa = 0;
             nave.porta = 0;
@@ -2418,7 +2636,7 @@ public final class Jogo {
                         .forEach(i -> lista.add(new Marca(i.rotulo, i.posicao.copia()
                                 .somar(mapa.corpoDe(i.posicao).cima(i.posicao, new Vetor3()), 2.6), true)));
                 case PULSAR -> zeladores.stream().filter(z -> z.desligado == 0 && z.acordado)
-                        .forEach(z -> lista.add(new Marca("Zelador", z.posicao.copia().somar(z.cima, 2.4), true)));
+                        .forEach(z -> lista.add(new Marca("Alien", z.posicao.copia().somar(z.cima, 2.4), true)));
                 default -> {
                 }
             }

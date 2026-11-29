@@ -3,19 +3,19 @@ package br.unifor.resgateorbital.domain.jogo;
 import br.unifor.resgateorbital.domain.geo.Vetor3;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
- * As armas de energia do astronauta. Elas desligam os alienígenas por um tempo; guardiões e aliados não são
- * alvo. Tempo entra por parâmetro, sem relógio real.
+ * As armas de energia do astronauta. O tiro vai para onde a mira aponta: a linha que sai do olho (a câmera)
+ * e passa pelo centro da tela decide o ponto; o feixe sai do astronauta até ele. Tempo entra por parâmetro.
  */
 public final class Arsenal {
     /** Alcance em metros, intervalo em segundos, dano, meio ângulo em graus, carga gasta e raio da explosão. */
     public enum Arma {
-        PISTOLA("Pistola de pulso", 26, 0.3, 1, 9, 6, 0),
-        ESPALHADOR("Espalhador", 11, 0.75, 2, 32, 16, 0),
-        CANHAO("Canhão de íons", 34, 1.4, 4, 6, 34, 5);
+        PISTOLA("Pistola de pulso", 34, 0.28, 1, 0, 5, 0),
+        ESPALHADOR("Espalhador", 14, 0.75, 2, 20, 15, 0),
+        CANHAO("Canhão de íons", 45, 1.4, 6, 0, 32, 5);
 
         public final String nome;
         public final double alcance;
@@ -37,12 +37,15 @@ public final class Arsenal {
         }
     }
 
-    /** O que um disparo fez: onde o feixe termina, quem foi atingido e quantos acabaram de desligar. */
-    public record Disparo(Arma arma, Vetor3 fim, List<Zelador> atingidos, int desligados) {
+    /** O que um disparo fez: onde o feixe termina, quem foi atingido e quem acabou de ser neutralizado. */
+    public record Disparo(Arma arma, Vetor3 fim, List<Alvo> atingidos, List<Alvo> neutralizados) {
     }
 
     public static final double CARGA_MAXIMA = 100;
-    private static final double RECARGA_POR_SEGUNDO = 14;
+    private static final double RECARGA_POR_SEGUNDO = 16;
+    /** Folga da mira, que cresce um pouco com a distância para acertar o que parece estar sob a cruz. */
+    private static final double FOLGA = 0.25;
+    private static final double FOLGA_POR_METRO = 0.012;
 
     private Arma atual = Arma.PISTOLA;
     private double carga = CARGA_MAXIMA;
@@ -66,53 +69,79 @@ public final class Arsenal {
     }
 
     /**
-     * Atira para a frente.
-     *
-     * @param direcao para onde mirar, de qualquer tamanho
+     * @param origem de onde sai o feixe, junto ao astronauta
+     * @param olho posição da câmera
+     * @param olhar para onde a câmera aponta (o centro da tela)
+     * @param solido verdadeiro nos pontos que param o tiro, como o chão
      * @return nulo enquanto a arma recarrega ou sem carga
      */
-    public Disparo disparar(Vetor3 origem, Vetor3 direcao, Vetor3 cima, List<Zelador> alvos) {
+    public Disparo disparar(Vetor3 origem, Vetor3 olho, Vetor3 olhar, List<? extends Alvo> alvos,
+            Predicate<Vetor3> solido) {
         if (espera > 0 || carga < atual.carga) {
             return null;
         }
         espera = atual.intervalo;
         carga -= atual.carga;
-        Vetor3 mira = direcao.copia().noPlano(cima).normalizar();
-        double limite = Math.cos(Math.toRadians(atual.abertura));
-        List<Zelador> naMira = new ArrayList<>(alvos.stream().filter(z -> podeAtingir(z)
-                && z.posicao.distancia(origem) <= atual.alcance && alinhamento(z, origem, mira, cima) >= limite)
-                .sorted(Comparator.comparingDouble((Zelador z) -> z.posicao.distancia(origem))).toList());
-        List<Zelador> atingidos = new ArrayList<>();
+        Vetor3 mira = olhar.copia().normalizar();
+        // O que fica entre a câmera e o astronauta não conta.
+        double inicio = Math.max(0, origem.copia().subtrair(olho).ponto(mira));
+        Alvo mirado = null;
+        double maisPerto = Double.MAX_VALUE;
+        for (Alvo alvo : alvos) {
+            if (!alvo.podeSerAtingido() || alvo.centro().distancia(origem) > atual.alcance + alvo.raio()) {
+                continue;
+            }
+            Vetor3 ate = alvo.centro().subtrair(olho);
+            double ao = ate.ponto(mira);
+            double fora = ate.somar(mira, -ao).tamanho();
+            if (ao > inicio && ao < maisPerto && fora <= alvo.raio() + FOLGA + ao * FOLGA_POR_METRO) {
+                mirado = alvo;
+                maisPerto = ao;
+            }
+        }
+        Vetor3 fim = mirado != null ? mirado.centro() : pontoDaMira(origem, olho, mira, inicio, solido);
+        List<Alvo> atingidos = new ArrayList<>();
         if (atual == Arma.ESPALHADOR) {
-            atingidos.addAll(naMira);
-        } else if (!naMira.isEmpty()) {
-            Zelador primeiro = naMira.get(0);
-            atingidos.add(primeiro);
+            Vetor3 rumo = fim.copia().subtrair(origem).normalizar();
+            double limite = Math.cos(Math.toRadians(atual.abertura));
+            for (Alvo alvo : alvos) {
+                Vetor3 ate = alvo.centro().subtrair(origem);
+                if (alvo.podeSerAtingido() && ate.tamanho() <= atual.alcance + alvo.raio()
+                        && (alvo == mirado || ate.normalizar().ponto(rumo) >= limite)) {
+                    atingidos.add(alvo);
+                }
+            }
+        } else {
+            if (mirado != null) {
+                atingidos.add(mirado);
+            }
             if (atual.explosao > 0) {
-                for (Zelador z : alvos) {
-                    if (z != primeiro && podeAtingir(z) && z.posicao.distancia(primeiro.posicao) <= atual.explosao) {
-                        atingidos.add(z);
+                for (Alvo alvo : alvos) {
+                    if (alvo != mirado && alvo.podeSerAtingido()
+                            && alvo.centro().distancia(fim) <= atual.explosao + alvo.raio()) {
+                        atingidos.add(alvo);
                     }
                 }
             }
         }
-        Vetor3 fim = atingidos.isEmpty() ? origem.copia().somar(mira, atual.alcance)
-                : atingidos.get(0).posicao.copia().somar(cima, 0.7);
-        int desligados = 0;
-        for (Zelador z : atingidos) {
-            if (z.atingir(atual.dano)) {
-                desligados++;
+        List<Alvo> neutralizados = new ArrayList<>();
+        for (Alvo alvo : atingidos) {
+            if (alvo.atingir(atual.dano)) {
+                neutralizados.add(alvo);
             }
         }
-        return new Disparo(atual, fim, List.copyOf(atingidos), desligados);
+        return new Disparo(atual, fim, List.copyOf(atingidos), List.copyOf(neutralizados));
     }
 
-    private static boolean podeAtingir(Zelador z) {
-        return z.acordado && !z.aliado && !z.guarda() && z.desligado == 0;
-    }
-
-    private static double alinhamento(Zelador z, Vetor3 origem, Vetor3 mira, Vetor3 cima) {
-        Vetor3 ate = z.posicao.copia().subtrair(origem).noPlano(cima);
-        return ate.tamanho() < 0.5 ? 1 : ate.normalizar().ponto(mira);
+    /** Segue a linha da mira até o chão ou até o alcance da arma. */
+    private Vetor3 pontoDaMira(Vetor3 origem, Vetor3 olho, Vetor3 mira, double inicio, Predicate<Vetor3> solido) {
+        Vetor3 ponto = olho.copia().somar(mira, inicio + 0.5);
+        for (double d = inicio + 0.5; d < inicio + atual.alcance + 2; d += 0.4) {
+            ponto = olho.copia().somar(mira, d);
+            if (ponto.distancia(origem) >= atual.alcance || solido.test(ponto)) {
+                break;
+            }
+        }
+        return ponto;
     }
 }

@@ -65,6 +65,22 @@ final class RoteiroDeTeste {
         String[] p = linha.split("\\s+");
         switch (p[0]) {
             case "esperar" -> avancar(Float.parseFloat(p[1]));
+            case "seguir" -> {
+                int fila = 0;
+                for (Tripulante t : jogo.equipe.membros()) {
+                    t.estado = Tripulante.Estado.SEGUINDO;
+                    t.posicao.set(jogo.jogador.posicao).somar(jogo.jogador.rumo, -2.5 - 1.6 * fila++);
+                }
+                avancar(0.3f);
+            }
+            case "olharChefao" -> {
+                jogo.olharPara(jogo.chefao.centro());
+                avancar(Float.parseFloat(p[1]));
+            }
+            case "clima" -> {
+                jogo.clima.comecar(br.unifor.resgateorbital.domain.jogo.Clima.Tipo.valueOf(p[1]));
+                avancar(0.1f);
+            }
             case "campo" -> jogo.conta.focar(TelaEntrada.Campo.valueOf(p[1]));
             case "digitar" -> jogo.conta.digitar(p[1]);
             case "cadastrar" -> jogo.conta.cadastrar();
@@ -397,13 +413,35 @@ final class RoteiroDeTeste {
         println("ABRIGO " + a.id + (jogo.abrigoDoJogador() == a ? " entrou" : " NAO ENTROU " + entrou));
     }
 
+    /** Combate automatico: chega perto e atira com o canhao. Recupera o corpo para o teste nao depender de esquiva. */
+    private void combater() {
+        var chefao = jogo.chefao;
+        Vetor3 alvo = chefao == null ? jogo.postoDoChefao() : chefao.posicao;
+        if (jogo.jogador.posicao.distancia(alvo) > 30) {
+            caminhar(alvo.copia(), 24, 60, false);
+        }
+        if (chefao != null) {
+            jogo.arsenal.escolher(br.unifor.resgateorbital.domain.jogo.Arsenal.Arma.CANHAO);
+            Vetor3 olho = jogo.jogador.posicao.copia().somar(jogo.jogador.cima, 3);
+            jogo.atirar(olho, chefao.centro().subtrair(olho));
+            if (jogo.recursos.vida() < 40) {
+                jogo.recursos.descansar();
+                println("COMBATE vida recuperada pelo roteiro");
+            }
+            printf("COMBATE chefao %d de vida a %.0f m%n", chefao.vida(),
+                    jogo.jogador.posicao.distancia(chefao.posicao));
+        }
+        avancar(0.7f);
+    }
+
     private void executarPasso(Historia.Passo p) {
         Jogo.Modo modo = jogo.modo();
         if (modo == Jogo.Modo.CENA) {
             return;
         }
         boolean precisaSair = p.tipo() == Historia.TipoPasso.DESCER || p.tipo() == Historia.TipoPasso.RESGATAR
-                || p.tipo() == Historia.TipoPasso.USAR || p.tipo() == Historia.TipoPasso.PULSAR;
+                || p.tipo() == Historia.TipoPasso.USAR || p.tipo() == Historia.TipoPasso.PULSAR
+                || p.tipo() == Historia.TipoPasso.CHEFAO;
         boolean precisaVoar = p.tipo() == Historia.TipoPasso.POUSAR || p.tipo() == Historia.TipoPasso.ENTREGAR
                 || p.tipo() == Historia.TipoPasso.ORBITA;
         if (precisaSair && modo != Jogo.Modo.FORA) {
@@ -441,6 +479,7 @@ final class RoteiroDeTeste {
             return;
         }
         switch (p.tipo()) {
+            case CHEFAO -> combater();
             case RESGATAR -> {
                 for (String npc : p.npcs()) {
                     Tripulante t = jogo.equipe.buscar(npc);

@@ -170,6 +170,15 @@ public final class Bonecos implements Disposable {
         parte(d, malha("alien", Map.of(), "alien"), raiz, g, new Vetor3(), null, aliado ? 1.1 : 1.4, tempo);
     }
 
+    /** O chefao: balanca ao andar e incha antes de golpear. */
+    public void chefao(Desenhista d, Vetor3 posicao, Giro giro, boolean preparando, boolean andando,
+            double tempo) {
+        double passo = andando ? Math.abs(Math.sin(tempo * 6)) * 0.25 : Math.sin(tempo * 2) * 0.06;
+        double escala = preparando ? 1.32 + Math.sin(tempo * 30) * 0.05 : 1.25;
+        parte(d, malha("chefao", Map.of(), "chefao"), posicao.copia().somar(giro.cima(), passo), giro,
+                new Vetor3(), null, escala, tempo);
+    }
+
     @Override
     public void dispose() {
         for (Construtor.Malha m : malhas.values()) {

@@ -20,6 +20,11 @@ public final class Missao {
 
         boolean aBordo();
 
+        /** O chefao do capitulo ja caiu. */
+        default boolean chefaoDerrotado() {
+            return false;
+        }
+
         boolean emOrbita();
     }
 
@@ -107,6 +112,8 @@ public final class Missao {
                 return m.emOrbita();
             case ESCOLHA:
                 return escolheu;
+            case CHEFAO:
+                return m.chefaoDerrotado();
             default:
                 return false;
         }

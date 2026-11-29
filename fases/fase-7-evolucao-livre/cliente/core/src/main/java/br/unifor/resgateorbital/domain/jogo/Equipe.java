@@ -43,7 +43,7 @@ public final class Equipe {
         List<Tripulante> encontrados = new ArrayList<>();
         int fila = 0;
         for (Tripulante t : membros) {
-            if (t.estado == Tripulante.Estado.EMBARCADO) {
+            if (t.estado == Tripulante.Estado.EMBARCADO || t.estado == Tripulante.Estado.SUBINDO) {
                 continue;
             }
             double distancia = t.posicao.distancia(jogador.posicao);
@@ -89,11 +89,24 @@ public final class Equipe {
         }
     }
 
+    /** Quem esta seguindo comeca a subir a rampa; devolve a fila, na ordem em que vai subir. */
+    public List<Tripulante> comecarASubir() {
+        List<Tripulante> fila = new ArrayList<>();
+        for (Tripulante t : membros) {
+            if (t.estado == Tripulante.Estado.SEGUINDO) {
+                t.estado = Tripulante.Estado.SUBINDO;
+                t.parar();
+                fila.add(t);
+            }
+        }
+        return fila;
+    }
+
     /** Todos os que estao seguindo sobem juntos. */
     public List<Tripulante> embarcar() {
         List<Tripulante> subiram = new ArrayList<>();
         for (Tripulante t : membros) {
-            if (t.estado == Tripulante.Estado.SEGUINDO) {
+            if (t.estado == Tripulante.Estado.SEGUINDO || t.estado == Tripulante.Estado.SUBINDO) {
                 t.estado = Tripulante.Estado.EMBARCADO;
                 t.parar();
                 subiram.add(t);

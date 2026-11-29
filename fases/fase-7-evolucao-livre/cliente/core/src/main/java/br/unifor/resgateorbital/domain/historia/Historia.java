@@ -33,7 +33,7 @@ public record Historia(String titulo, Map<String, Personagem> personagens, List<
     }
 
     public enum TipoPasso {
-        POUSAR, ANCORAR, DESCER, USAR, RESGATAR, PULSAR, EMBARCAR, ORBITA, ENTREGAR, ESCOLHA
+        POUSAR, ANCORAR, DESCER, USAR, RESGATAR, PULSAR, EMBARCAR, ORBITA, ENTREGAR, ESCOLHA, CHEFAO
     }
 
     public record Passo(TipoPasso tipo, String texto, String local, List<String> objetos, List<String> npcs,

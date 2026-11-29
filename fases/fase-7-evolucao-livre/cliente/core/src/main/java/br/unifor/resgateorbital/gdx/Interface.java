@@ -9,6 +9,9 @@ import br.unifor.resgateorbital.domain.historia.Historia;
 import br.unifor.resgateorbital.domain.historia.Missao;
 import br.unifor.resgateorbital.domain.jogo.Melhoria;
 import br.unifor.resgateorbital.domain.jogo.Arsenal;
+import br.unifor.resgateorbital.domain.jogo.Chefao;
+import br.unifor.resgateorbital.domain.jogo.Clima;
+import br.unifor.resgateorbital.domain.jogo.Zelador;
 import br.unifor.resgateorbital.domain.jogo.Nave;
 
 import com.badlogic.gdx.Gdx;
@@ -221,6 +224,7 @@ public final class Interface implements Disposable {
             case RANKING -> ranking();
             case CONTA -> conta();
             case GLOBAL -> rankingGlobal();
+            case ABERTURA -> abertura();
         }
         desenharControles();
         if (controles != null) {
@@ -275,12 +279,62 @@ public final class Interface implements Disposable {
         caixa(x, y + 15, w * (float) Mat.limitar(valor / maximo, 0, 1), 7, c);
     }
 
+    /** Vida sobre cada alien por perto e a barra grande do chefao. */
+    private void barrasDosInimigos() {
+        if (jogo.modo() != Jogo.Modo.FORA && jogo.modo() != Jogo.Modo.CARRO) {
+            return;
+        }
+        for (Zelador z : jogo.zeladores) {
+            if (!z.podeSerAtingido() || z.posicao.distancia(jogo.jogador.posicao) > 45) {
+                continue;
+            }
+            double[] tela = jogo.vista.projetar(z.posicao.copia().somar(z.cima, 2.4));
+            if (tela[2] <= 0) {
+                continue;
+            }
+            float x = (float) tela[0] / escala;
+            float y = (float) tela[1] / escala;
+            caixa(x - 26, y, 52, 6, new Color(0, 0, 0, 0.65f));
+            caixa(x - 25, y + 1, 50 * (float) z.fracaoDeVida(), 4, Color.valueOf("7fd65a"));
+        }
+        Chefao chefao = jogo.chefao;
+        if (chefao != null && chefao.posicao.distancia(jogo.jogador.posicao) < 70) {
+            float w = Math.min(420, largura - 640);
+            float x = (largura - w) / 2;
+            centrado(fontes.titulo, "CHEFÃO", largura / 2, 14, Color.valueOf("ff5a5f"));
+            caixa(x, 46, w, 14, new Color(0, 0, 0, 0.7f));
+            caixa(x + 2, 48, (w - 4) * (float) chefao.fracaoDeVida(), 10, Color.valueOf("ff3b30"));
+        }
+    }
+
+    /** Faixas de cinema e a historia escrita aos poucos sobre o planeta. */
+    private void abertura() {
+        float faixa = altura * 0.16f;
+        caixa(0, 0, largura, faixa, Color.BLACK);
+        caixa(0, altura - faixa * 1.6f, largura, faixa * 1.6f, new Color(0, 0, 0, 0.9f));
+        centrado(fontes.titulo, "Marte, 2087", largura / 2, faixa / 2 - 12, LARANJA);
+        String frase = Jogo.ABERTURA[jogo.linhaDaAbertura()];
+        int letras = (int) Math.min(frase.length(), jogo.tempoDaLinha() * 36);
+        float w = Math.min(760, largura - 80);
+        paragrafo(fontes.texto, frase.substring(0, letras), (largura - w) / 2, altura - faixa * 1.35f, w, TEXTO,
+                Align.center);
+        botao(largura - 400, altura - 58, 180, 40, "Avançar", "Enter", true, false, jogo::avancarAbertura);
+        botao(largura - 210, altura - 58, 180, 40, "Pular", "Esc", true, false, jogo::encerrarAbertura);
+    }
+
     private void hud(String medidor) {
         marcadores();
         texto(fontes.grande, "Resgate Orbital", 20, 16, TEXTO);
         texto(fontes.media, jogo.nomeDoLugar(), 20, 58, SUAVE);
         float y = 86;
-        caixa(12, y - 8, 226, 160, new Color(0.02f, 0.05f, 0.09f, 0.6f));
+        if (jogo.clima.atual() == Clima.Tipo.RADIACAO && jogo.modo() != Jogo.Modo.DENTRO) {
+            caixa(0, 0, largura, altura, new Color(0.3f, 1f, 0.35f,
+                    0.07f + 0.04f * (float) Math.sin(jogo.relogio * 5)));
+        }
+        barrasDosInimigos();
+        caixa(12, y - 8, 226, 224, new Color(0.02f, 0.05f, 0.09f, 0.6f));
+        barra(20, y + 128, 210, "Vida", jogo.recursos.vida(), Recursos.VIDA_MAXIMA, Color.valueOf("ff5a5f"));
+        texto(fontes.pequena, "Clima: " + jogo.clima.atual().nome + "  (Y)", 20, y + 194, AZUL);
         barra(20, y, 210, "Combustível", jogo.recursos.combustivel(), jogo.recursos.combustivelMaximo(), LARANJA);
         barra(20, y + 32, 210, "Casco", jogo.recursos.casco(), jogo.recursos.cascoMaximo(), Color.valueOf("dfe8f2"));
         boolean semAr = jogo.recursos.oxigenio() <= Recursos.AR_BAIXO;
@@ -288,7 +342,7 @@ public final class Interface implements Disposable {
                 semAr && (int) (jogo.relogio * 3) % 2 == 0 ? Color.valueOf("ff3b30") : semAr ? LARANJA : AZUL);
         barra(20, y + 96, 210, "Energia", jogo.recursos.energia(), Recursos.ENERGIA_MAXIMA, AMARELO);
         texto(fontes.pequena, "Créditos: " + jogo.campanha.creditos() + "    Segredos: "
-                + jogo.campanha.quantidadeDeSegredos() + "/" + jogo.historia.segredos().size(), 20, y + 138, SUAVE);
+                + jogo.campanha.quantidadeDeSegredos() + "/" + jogo.historia.segredos().size(), 20, y + 170, SUAVE);
 
         missaoNaTela();
         botao(largura - 330, altura < 600 ? 150 : 176, 150, 36, "Missões", "M", true,
@@ -621,7 +675,9 @@ public final class Interface implements Disposable {
                 {"A pé", "WASD anda, Shift corre, Espaço liga o jato. O mouse gira a câmera."},
                 {"E", "Pousar, ancorar, decolar ou interagir."}, {"F", "Andar na nave ou voltar a pilotar."},
                 {"G", "Descer da nave ou embarcar."}, {"V", "Chamar, dirigir ou sair do carro de Marte."},
-                {"Q", "Pulso da Faísca (desliga Zeladores)."},
+                {"Q", "Pulso da Faísca (desliga aliens)."},
+                {"Clique ou R", "Atira onde a cruz aponta; 1, 2 e 3 trocam a arma."},
+                {"Y", "Muda o clima."},
                 {"P", "Piloto automático até o objetivo."}, {"M", "Diário de missões."},
                 {"N e T", "Noite e tempestade."}, {"Enter", "Avançar falas."},
                 {"Na nave", "Mesa holográfica, oficina, trajes e cápsula médica respondem ao E."}};
