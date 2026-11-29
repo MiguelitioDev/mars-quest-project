@@ -31,7 +31,7 @@ public final class Sombreadores {
             varying vec3 vRel; varying vec3 vN; varying vec4 vCor; varying vec3 vLocal;
             void main() {
                 vec4 w = u_modelo * vec4(a_pos, 1.0);
-                vRel = w.xyz; vN = mat3(u_modelo) * a_nor; vCor = a_cor; vLocal = a_pos;
+                vRel = w.xyz; vN = (u_modelo * vec4(a_nor, 0.0)).xyz; vCor = a_cor; vLocal = a_pos;
                 gl_Position = u_projVista * w;
             }
             """;
@@ -382,7 +382,7 @@ public final class Sombreadores {
                 vec3 posado = vec3(dot(x, p), dot(y, p), dot(z, p));
                 vec3 normal = vec3(dot(x.xyz, a_nor), dot(y.xyz, a_nor), dot(z.xyz, a_nor));
                 vec4 w = u_modelo * vec4(posado, 1.0);
-                vRel = w.xyz; vN = mat3(u_modelo) * normal; vCor = vec4(0.0); vLocal = a_pos; vUv = a_uv;
+                vRel = w.xyz; vN = (u_modelo * vec4(normal, 0.0)).xyz; vCor = vec4(0.0); vLocal = a_pos; vUv = a_uv;
                 gl_Position = u_projVista * w;
             }
             """;
@@ -397,8 +397,8 @@ public final class Sombreadores {
             }
             """;
 
-    /* Arestas acesas, faces quase transparentes e linhas de varredura. No Android (GLES2) o fwidth pede a
-       extensao GL_OES_standard_derivatives. */
+    /* Arestas acesas, faces quase transparentes e linhas de varredura. No celular o AdaptadorDeSombreador
+       liga a extensao que o fwidth pede. */
     private static final String HOLOGRAMA_F = """
             #version 120
             varying vec3 vBar; varying vec3 vLocal; varying float vPerto;

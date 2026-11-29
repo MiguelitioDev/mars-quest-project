@@ -34,7 +34,7 @@ final class RoteiroDeTeste {
     }
 
     private static void printf(String formato, Object... valores) {
-        println(String.format(formato, valores).replaceAll("\s+$", ""));
+        println(String.format(formato, valores).replaceAll("\\s+$", ""));
     }
 
     private static final float PASSO = 1 / 30f;
