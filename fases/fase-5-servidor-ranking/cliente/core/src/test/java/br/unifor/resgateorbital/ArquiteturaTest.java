@@ -13,6 +13,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class ArquiteturaTest {
     private static final Path FONTES=Path.of("src/main/java");
 
+    /** Procura o contrato subindo as pastas: cada fase fica em uma profundidade diferente. */
+    private static Path contrato() {
+        Path pasta=Path.of("").toAbsolutePath();
+        while(pasta!=null && !Files.exists(pasta.resolve("docs/CONTRATO_DOMINIO.md"))) pasta=pasta.getParent();
+        assertNotNull(pasta,"docs/CONTRATO_DOMINIO.md não encontrado");
+        return pasta.resolve("docs/CONTRATO_DOMINIO.md");
+    }
+
 
     @Test void dominioEAplicacaoNaoDependemDeApresentacaoOuInfraestrutura() throws Exception {
         try(var arquivos=Files.walk(FONTES)) {
@@ -33,7 +41,7 @@ class ArquiteturaTest {
     }
 
     @Test void todosOsTiposPublicosDoContratoExistemNoPacoteExato() throws Exception {
-        String contrato=Files.readString(Path.of("../../../docs/CONTRATO_DOMINIO.md"));
+        String contrato=Files.readString(contrato());
         String cerca=String.valueOf((char)96).repeat(3);
         int quantidade=0;
         for(String pacote:List.of("domain","application")) {
