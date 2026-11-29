@@ -4,10 +4,12 @@ import br.unifor.resgateorbital.servidor.dominio.Partida;
 import br.unifor.resgateorbital.servidor.dominio.Usuario;
 import br.unifor.resgateorbital.servidor.dto.PartidaRequest;
 import br.unifor.resgateorbital.servidor.dto.PartidaResponse;
+import br.unifor.resgateorbital.servidor.dto.PartidaResumo;
 import br.unifor.resgateorbital.servidor.erro.ErroApiException;
 import br.unifor.resgateorbital.servidor.repository.PartidaRepository;
 import br.unifor.resgateorbital.servidor.repository.UsuarioRepository;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,5 +45,22 @@ public class PartidaService {
         );
         Partida salva = partidaRepository.save(partida);
         return new PartidaResponse(salva.getId(), salva.getPontuacao(), salva.getRegistradaEm());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PartidaResumo> listarMinhas(String nomeUsuario) {
+        return partidaRepository.findByUsuarioUsuarioOrderByRegistradaEmDescIdDesc(nomeUsuario)
+                .stream()
+                .map(p -> new PartidaResumo(
+                        p.getId(),
+                        p.getDificuldade(),
+                        p.getLocal(),
+                        p.getTipoMissao(),
+                        p.getPontuacao(),
+                        p.getPassageirosResgatados(),
+                        p.getDuracaoSegundos(),
+                        p.getRegistradaEm()
+                ))
+                .toList();
     }
 }

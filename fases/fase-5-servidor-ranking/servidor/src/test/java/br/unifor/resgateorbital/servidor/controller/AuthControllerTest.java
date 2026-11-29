@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.unifor.resgateorbital.servidor.dominio.Usuario;
+import br.unifor.resgateorbital.servidor.repository.PartidaRepository;
 import br.unifor.resgateorbital.servidor.repository.UsuarioRepository;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,10 +42,14 @@ class AuthControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
+    private PartidaRepository partidaRepository;
+
+    @Autowired
     private UsuarioRepository usuarioRepository;
 
     @BeforeEach
     void limparBanco() {
+        partidaRepository.deleteAll();
         usuarioRepository.deleteAll();
     }
 
@@ -184,7 +189,7 @@ class AuthControllerTest {
 
         mockMvc.perform(get("/api/partidas/minhas")
                         .header("Authorization", "Bearer " + token))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("NAO_ENCONTRADO"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
     }
 }
