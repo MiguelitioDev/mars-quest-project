@@ -13,8 +13,17 @@ public final class Veiculo {
     private static final double TURBO = 27;
     private static final double RE = 7;
     private static final double RAIO = 2.2;
-    /** Rampa mais ingreme que se sobe (altura por metro). */
-    private static final double SUBIDA_MAXIMA = 0.85;
+    /** Acima desta subida (altura por metro, cerca de 57 graus) e um paredao: o carro para. */
+    private static final double PAREDAO = 1.55;
+    /** Quanto a subida freia, em metros por segundo ao quadrado para cada metro de altura por metro. */
+    private static final double PESO_NA_SUBIDA = 5;
+    public static final double RAIO_DA_RODA = 0.6;
+    /** Acima desta velocidade o olho ja nao acompanha a roda: ela e desenhada borrada. */
+    public static final double VELOCIDADE_DE_BORRAO = 7;
+    /** Giro mais rapido mostrado, em radianos por segundo; mais que isso pareceria girar ao contrario. */
+    private static final double GIRO_VISIVEL_MAXIMO = 11;
+    private double giroDasRodas;
+    private double estercamento;
 
     private final Mapa mapa;
     /** A nave pousada tambem e obstaculo; nula nos testes que so usam o mapa. */
@@ -39,6 +48,20 @@ public final class Veiculo {
     /** Metros por segundo; negativa em marcha a re. */
     public double velocidade() {
         return velocidade;
+    }
+
+    /** Angulo atual das rodas, em radianos; cresce andando para a frente. */
+    public double giroDasRodas() {
+        return giroDasRodas;
+    }
+
+    /** Angulo das rodas da frente, em radianos; positivo para a direita. */
+    public double estercamento() {
+        return estercamento;
+    }
+
+    public boolean rodasBorradas() {
+        return Math.abs(velocidade) > VELOCIDADE_DE_BORRAO;
     }
 
     /** A forma solida do carro, no espaco do modelo. */
@@ -79,6 +102,7 @@ public final class Veiculo {
         rumo.set(frente).noPlano(vertical).normalizar();
         cima.set(vertical);
         velocidade = 0;
+        estercamento = 0;
         assentar(1);
     }
 
@@ -129,12 +153,17 @@ public final class Veiculo {
         posicao.somar(rumo, velocidade * dt);
         double andou = Math.abs(velocidade * dt);
         boolean bateu = false;
-        // Paredao: nao sobe.
-        Vetor3 sonda = posicao.copia().somar(rumo, Math.signum(velocidade) * 1.6);
-        if (andou > 1e-5 && (corpo.altura(antes) - corpo.altura(sonda)) / 1.6 > SUBIDA_MAXIMA) {
+        // Subida: freia conforme a inclinacao e so para num paredao. Os dois pontos medidos estao no mesmo
+        // plano, para a velocidade nao inventar paredes.
+        double sentido = Math.signum(velocidade);
+        Vetor3 sonda = posicao.copia().somar(rumo, sentido * 1.6);
+        double subida = andou > 1e-5 ? (corpo.altura(posicao) - corpo.altura(sonda)) / 1.6 : 0;
+        if (subida > PAREDAO) {
             posicao.set(antes);
-            velocidade *= -0.2;
+            velocidade = 0;
             bateu = true;
+        } else if (subida > 0) {
+            velocidade -= sentido * Math.min(Math.abs(velocidade), subida * PESO_NA_SUBIDA * dt);
         }
         Vetor3 livre = posicao.copia();
         corpo.colocar(posicao, 0);
@@ -155,6 +184,9 @@ public final class Veiculo {
             }
         }
         assentar(Mat.suave(8, dt));
+        double giroDaRoda = Mat.limitar(velocidade / RAIO_DA_RODA, -GIRO_VISIVEL_MAXIMO, GIRO_VISIVEL_MAXIMO);
+        giroDasRodas = (giroDasRodas + giroDaRoda * dt) % (2 * Math.PI);
+        estercamento += (Mat.limitar(volante, -1, 1) * 0.45 - estercamento) * Mat.suave(10, dt);
         return bateu;
     }
 

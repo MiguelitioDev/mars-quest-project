@@ -144,6 +144,51 @@ class VeiculoTest {
         assertTrue(lado > 2.2, "atravessou o carro, ficou a " + lado);
     }
 
+    /** Procura no relevo um trecho de subida entre as duas inclinacoes e deixa o carro virado para cima. */
+    private void estacionarNumaSubida(double minima, double maxima) {
+        for (int l = -4000; l <= 4000; l += 40) {
+            for (int n = -4000; n <= 4000; n += 40) {
+                Vetor3 p = base.ponto(l, n, 0);
+                for (Vetor3 direcao : new Vetor3[] {base.norte, base.leste}) {
+                    boolean constante = true;
+                    for (int d = 0; d < 40 && constante; d += 2) {
+                        Vetor3 a = p.copia().somar(direcao, d);
+                        mapa.marte().colocar(a, 0);
+                        double subida = -mapa.marte().altura(a.copia().somar(direcao, 1.6)) / 1.6;
+                        constante = subida > minima && subida < maxima
+                                && !mapa.dentroDeSolido(a.copia().somar(base.cima, 1), 3);
+                    }
+                    if (constante) {
+                        carro.estacionar(p, direcao);
+                        return;
+                    }
+                }
+            }
+        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(false, "relevo sem subida desse tipo perto da base");
+    }
+
+    @Test
+    void sobeLadeiraEmAltaVelocidadeSemParedeInvisivel() {
+        estacionarNumaSubida(0.35, 0.8);
+        for (int i = 0; i < 24; i++) {
+            assertFalse(carro.mover(0.05, 1, 0, true), "bateu em parede invisivel no passo " + i);
+        }
+        assertTrue(carro.velocidade() > 3, "velocidade " + carro.velocidade());
+    }
+
+    @Test
+    void rodasGiramComOCarroEBorramEmAltaVelocidade() {
+        carro.mover(DT, 1, 1, false);
+        assertFalse(carro.rodasBorradas());
+        assertTrue(carro.estercamento() > 0);
+        double antes = carro.giroDasRodas();
+        dirigir(0.2, 1, 0, false);
+        assertTrue(carro.giroDasRodas() != antes);
+        dirigir(3, 1, 0, true);
+        assertTrue(carro.rodasBorradas());
+    }
+
     @Test
     void quadroLongoNaoFazOCarroPular() {
         dirigir(3, 1, 0, true);
