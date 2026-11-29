@@ -40,6 +40,7 @@ public final class ResgateOrbital extends ApplicationAdapter {
     }
 
     private boolean toque;
+    private int quadrosDesenhados;
     private ControlesDeToque controles;
 
     /** Usado pelo celular: liga a alavanca, os botoes na tela e a escala maior. */
@@ -113,6 +114,10 @@ public final class ResgateOrbital extends ApplicationAdapter {
         }
         if (!toque) {
             teclasDaJanela();
+        }
+        if (quadrosDesenhados < 60 && ++quadrosDesenhados == 60) {
+            // Usado pelo teste automatico do APK: prova que o jogo abriu e esta desenhando.
+            Gdx.app.log("RESGATE", "jogo desenhando");
         }
         float real = Gdx.graphics.getDeltaTime();
         // Um engasgo nunca faz o jogo dar um salto.

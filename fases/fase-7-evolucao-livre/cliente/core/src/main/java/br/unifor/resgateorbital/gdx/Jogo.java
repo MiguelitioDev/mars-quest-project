@@ -1908,6 +1908,9 @@ public final class Jogo {
                     executar("auto");
                 } else if (t >= Keys.NUM_1 && t <= Keys.NUM_3 && modo == Modo.FORA) {
                     escolherArma(Arsenal.Arma.values()[t - Keys.NUM_1]);
+                } else if (t == Keys.TAB && modo == Modo.FORA) {
+                    Arsenal.Arma[] armas = Arsenal.Arma.values();
+                    escolherArma(armas[(arsenal.atual().ordinal() + 1) % armas.length]);
                 } else if (t == Keys.Y) {
                     proximoClima();
                 } else if (t == Keys.T) {
