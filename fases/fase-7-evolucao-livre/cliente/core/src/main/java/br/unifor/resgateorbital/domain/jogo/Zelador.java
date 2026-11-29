@@ -16,6 +16,27 @@ public final class Zelador extends Andarilho {
     public double desligado;
     private double ronda;
 
+    /** Dano de arma que o desliga. */
+    public static final int RESISTENCIA = 4;
+    private int dano;
+
+    public boolean guarda() {
+        return guarda;
+    }
+
+    /** Tiro de arma. Devolve verdadeiro quando o dano acumulado acaba de desligar o alienigena. */
+    public boolean atingir(int pontos) {
+        if (!acordado || aliado || desligado > 0) {
+            return false;
+        }
+        dano += pontos;
+        if (dano < RESISTENCIA) {
+            return false;
+        }
+        dano = 0;
+        return desativar();
+    }
+
     public Zelador(Vetor3 posto, boolean guarda) {
         this.posto.set(posto);
         this.posicao.set(posto);
