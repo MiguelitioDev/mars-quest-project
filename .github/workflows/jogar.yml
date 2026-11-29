@@ -1,0 +1,116 @@
+name: jogar
+
+# Monta o jogo pronto para baixar (executável de PC e APK de celular), abre o APK em um emulador
+# e publica os dois na versão "jogar" do repositório.
+on:
+  push:
+    branches: [main, 'jogar/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jogar
+  cancel-in-progress: true
+
+jobs:
+  pc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pasta de PC com executável
+        working-directory: fases/fase-7-evolucao-livre/cliente
+        run: .\gradlew.bat lwjgl3:pacoteDePc --console=plain
+      - name: Compactar com os créditos
+        shell: pwsh
+        run: |
+          $pasta = "fases/fase-7-evolucao-livre/cliente/lwjgl3/build/pacote/Resgate Orbital"
+          Copy-Item docs/COMO_JOGAR.md "$pasta/LEIA-ME.txt"
+          Compress-Archive -Path $pasta -DestinationPath ResgateOrbital-PC.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc
+          path: ResgateOrbital-PC.zip
+
+  celular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: APK de depuração
+        working-directory: fases/fase-7-evolucao-livre/cliente
+        run: |
+          chmod +x gradlew
+          ./gradlew android:assembleDebug --console=plain
+          cp android/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/ResgateOrbital.apk"
+      - name: Liberar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir o jogo em um emulador de celular
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          # Cada linha roda em um shell separado.
+          script: |
+            adb install -r ResgateOrbital.apk
+            adb logcat -c
+            adb shell am start -W -n br.unifor.resgateorbital/br.unifor.resgateorbital.android.AndroidLauncher
+            sleep 90
+            adb logcat -d > logcat.txt
+            adb exec-out screencap -p > celular.png
+            grep -E "RESGATE|FATAL|AndroidRuntime|Sombreador|GdxRuntimeException|UnsatisfiedLink" logcat.txt | head -60 || true
+            ! grep -q "FATAL EXCEPTION" logcat.txt
+            grep -q "jogo desenhando" logcat.txt
+            adb shell pidof br.unifor.resgateorbital
+      - uses: actions/upload-artifact@v4
+        with:
+          name: celular
+          path: ResgateOrbital.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-do-emulador
+          path: |
+            celular.png
+            logcat.txt
+          if-no-files-found: ignore
+
+  publicar:
+    needs: [pc, celular]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc
+          path: pacotes
+      - uses: actions/download-artifact@v4
+        with:
+          name: celular
+          path: pacotes
+      - name: Publicar a versão "jogar"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view jogar > /dev/null 2>&1; then
+            gh release create jogar --target "$GITHUB_SHA" \
+              --title "Resgate Orbital: baixar e jogar" --notes-file docs/COMO_JOGAR.md
+          fi
+          gh release edit jogar --notes-file docs/COMO_JOGAR.md
+          gh release upload jogar pacotes/ResgateOrbital-PC.zip pacotes/ResgateOrbital.apk --clobber
