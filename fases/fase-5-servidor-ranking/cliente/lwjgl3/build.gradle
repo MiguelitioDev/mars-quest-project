@@ -1,0 +1,30 @@
+apply plugin: 'application'
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+application {
+    mainClass = 'br.unifor.resgateorbital.desktop.Lwjgl3Launcher'
+}
+
+run {
+    workingDir = rootProject.file('core/assets')
+    standardInput = System.in
+    // Para conferencia automatica: -Proteiro=arquivo.txt -Pcapturas=pasta
+    if (project.hasProperty('roteiro')) {
+        systemProperty 'roteiro', project.property('roteiro')
+    }
+    if (project.hasProperty('capturas')) {
+        systemProperty 'capturas', project.property('capturas')
+    }
+}
+
+tasks.register('baixarBibliotecas') {
+    doLast {
+        configurations.runtimeClasspath.files.each { println it.name }
+    }
+}
