@@ -40,6 +40,21 @@ public final class Entrada extends InputAdapter {
         return true;
     }
 
+    private final StringBuilder digitado = new StringBuilder();
+
+    @Override
+    public boolean keyTyped(char caractere) {
+        digitado.append(caractere);
+        return true;
+    }
+
+    /** O que foi digitado desde a ultima leitura. */
+    public String textoDigitado() {
+        String texto = digitado.toString();
+        digitado.setLength(0);
+        return texto;
+    }
+
     @Override
     public boolean keyUp(int tecla) {
         seguradas.remove(tecla);
@@ -85,6 +100,7 @@ public final class Entrada extends InputAdapter {
         seguradas.clear();
         apertadas.clear();
         cliques.clear();
+        digitado.setLength(0);
         arrastando = false;
         arrastoX = 0;
         arrastoY = 0;

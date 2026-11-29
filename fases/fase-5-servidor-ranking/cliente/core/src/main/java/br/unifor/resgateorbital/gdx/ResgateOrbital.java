@@ -1,7 +1,9 @@
 package br.unifor.resgateorbital.gdx;
 
 import br.unifor.resgateorbital.application.PonteDoRanking;
+import br.unifor.resgateorbital.infrastructure.RankingGlobalHttp;
 import br.unifor.resgateorbital.infrastructure.RankingLocalJson;
+import br.unifor.resgateorbital.infrastructure.SessaoDeUsuario;
 import br.unifor.resgateorbital.domain.anim.Biblioteca;
 import br.unifor.resgateorbital.domain.historia.Campanha;
 import br.unifor.resgateorbital.domain.historia.Historia;
@@ -56,6 +58,10 @@ public final class ResgateOrbital extends ApplicationAdapter {
                 new Opcoes(preferencias + "-opcoes"));
         jogo.ranking = new PonteDoRanking(new RankingLocalJson(
                 Gdx.files.external(".resgate-orbital/" + preferencias + "-ranking.json").file()));
+        // Cada endereco ganha uma sessao propria: o token de um servidor nunca vai para outro.
+        jogo.conta = new TelaEntrada(System.getProperty("resgate.servidor", "http://localhost:8080"),
+                endereco -> new RankingGlobalHttp(endereco, new SessaoDeUsuario(), 4000), Gdx.app::postRunnable);
+        jogo.global = new TelaRankingGlobal(Gdx.app::postRunnable);
         jogo.vista.largura = Gdx.graphics.getWidth();
         jogo.vista.altura = Gdx.graphics.getHeight();
         cena = new Cena3D(jogo, astronauta);

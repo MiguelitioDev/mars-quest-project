@@ -50,11 +50,15 @@ public final class Jogo {
     public enum Modo { PILOTO, DENTRO, FORA, CARRO, CENA }
 
     /** Painel aberto. Fora de JOGO o mundo fica parado. */
-    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING }
+    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING, CONTA, GLOBAL }
+
+    /** Conta e ranking do servidor; nulos quando o jogo roda sem rede. */
+    TelaEntrada conta;
+    TelaRankingGlobal global;
 
     /** Ranking local do contrato; nulo quando o jogo roda sem armazenamento. */
     PonteDoRanking ranking;
-    String nomeDoJogador = "Convidado";
+
     private List<EntradaRanking> topDoRanking = List.of();
     private double inicioDoCapitulo;
 
@@ -513,7 +517,7 @@ public final class Jogo {
     }
 
     public void abrir(Tela nova) {
-        if (nova == Tela.DIARIO || nova == Tela.PAUSA || nova == Tela.RANKING) {
+        if (painel(nova)) {
             if (tela == Tela.JOGO || tela == Tela.INICIO) {
                 telaAnterior = tela;
             }
@@ -524,10 +528,17 @@ public final class Jogo {
         tela = nova;
         entrada.soltarTudo();
         som.tocar("select_001", 0.4f);
+        if (nova == Tela.GLOBAL && global != null) {
+            global.atualizar(conta::conexao);
+        }
+    }
+
+    private static boolean painel(Tela t) {
+        return t == Tela.DIARIO || t == Tela.PAUSA || t == Tela.RANKING || t == Tela.CONTA || t == Tela.GLOBAL;
     }
 
     public void fecharPainel() {
-        if (tela == Tela.DIARIO || tela == Tela.PAUSA || tela == Tela.RANKING) {
+        if (painel(tela)) {
             tela = telaAnterior;
             entrada.soltarTudo();
         }
@@ -821,8 +832,13 @@ public final class Jogo {
         Historia.Capitulo c = missao.capitulo();
         int ganho = campanha.concluir(c);
         if (ranking != null && !campanha.emApresentacao()) {
-            ranking.registrar(nomeDoJogador, c.local(), c.tipo(), c.npcs().size(), recursos.combustivel(),
-                    relogio - inicioDoCapitulo, Instant.now());
+            double segundos = relogio - inicioDoCapitulo;
+            EntradaRanking entradaNoRanking = ranking.registrar(conta == null ? "Convidado" : conta.jogador(),
+                    c.local(), c.tipo(), c.npcs().size(), recursos.combustivel(), segundos, Instant.now());
+            if (conta != null) {
+                conta.publicar(entradaNoRanking, c.npcs().size(), (int) Math.round(segundos),
+                        aviso -> avisar(aviso, 4));
+            }
         }
         falar(c.epilogo(), true);
         StringBuilder texto = new StringBuilder();
@@ -1595,7 +1611,9 @@ public final class Jogo {
     // ------------------------------------------------------------ teclado
     public void teclas(List<Integer> apertadas) {
         for (int t : apertadas) {
-            if (t == Keys.ESCAPE) {
+            if (tela == Tela.CONTA) {
+                teclaDaConta(t);
+            } else if (t == Keys.ESCAPE) {
                 if (tela == Tela.JOGO) {
                     abrir(Tela.PAUSA);
                 } else {
@@ -1635,6 +1653,17 @@ public final class Jogo {
         }
     }
 
+    /** Na tela de conta o teclado escreve; so as teclas de navegacao viram comando. */
+    private void teclaDaConta(int t) {
+        if (t == Keys.ESCAPE) {
+            fecharPainel();
+        } else if (t == Keys.ENTER) {
+            conta.entrar();
+        } else if (t == Keys.TAB) {
+            conta.proximoCampo();
+        }
+    }
+
     public void alternarTempestade() {
         ambiente.forcada = !ambiente.forcada;
         som.tocar("select_001", 0.5f);
@@ -1652,6 +1681,10 @@ public final class Jogo {
     /** Avanca o jogo. Com um painel aberto o mundo fica parado. */
     public void atualizar(double dt) {
         teclas(entrada.teclasApertadas());
+        String digitado = entrada.textoDigitado();
+        if (tela == Tela.CONTA) {
+            conta.digitar(digitado);
+        }
         if (tela != Tela.JOGO) {
             // Na tela inicial a camera continua viva.
             if (tela == Tela.INICIO) {

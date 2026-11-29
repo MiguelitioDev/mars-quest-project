@@ -14,6 +14,7 @@ application {
 run {
     workingDir = rootProject.file('core/assets')
     standardInput = System.in
+if (System.getProperty('resgate.servidor')) {        systemProperty 'resgate.servidor', System.getProperty('resgate.servidor')    }
     // Para conferencia automatica: -Proteiro=arquivo.txt -Pcapturas=pasta
     if (project.hasProperty('roteiro')) {
         systemProperty 'roteiro', project.property('roteiro')

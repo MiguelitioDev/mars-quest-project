@@ -20,6 +20,14 @@ import java.util.Deque;
  * acoes, caminhar ate alvos, jogar uma missao inteira e salvar imagens.
  */
 final class RoteiroDeTeste {
+    private static void dormir(int milissegundos) {
+        try {
+            Thread.sleep(milissegundos);
+        } catch (InterruptedException erro) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     /** Saída do roteiro pelo registro da libGDX. */
     private static void println(Object texto) {
         Gdx.app.log("ROTEIRO", String.valueOf(texto));
@@ -57,6 +65,16 @@ final class RoteiroDeTeste {
         String[] p = linha.split("\\s+");
         switch (p[0]) {
             case "esperar" -> avancar(Float.parseFloat(p[1]));
+            case "campo" -> jogo.conta.focar(TelaEntrada.Campo.valueOf(p[1]));
+            case "digitar" -> jogo.conta.digitar(p[1]);
+            case "cadastrar" -> jogo.conta.cadastrar();
+            case "rede" -> {
+                dormir(Integer.parseInt(p[1]));
+                println("CONTA " + jogo.conta.aviso() + " | GLOBAL " + jogo.global.aviso() + " "
+                        + jogo.global.posicoes());
+            }
+            case "registrarCapitulo" -> jogo.conta.publicar(jogo.ranking.registrar(jogo.conta.jogador(), p[1],
+                    "Resgate", 2, 80, 95, java.time.Instant.now()), 2, 95, RoteiroDeTeste::println);
             case "nova" -> jogo.novaCampanha();
             case "continuar" -> jogo.continuarCampanha();
             case "apresentacao" -> jogo.apresentacao();

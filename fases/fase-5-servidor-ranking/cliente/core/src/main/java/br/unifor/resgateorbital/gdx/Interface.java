@@ -1,6 +1,7 @@
 package br.unifor.resgateorbital.gdx;
 
 import br.unifor.resgateorbital.application.EntradaRanking;
+import br.unifor.resgateorbital.application.PosicaoGlobal;
 import br.unifor.resgateorbital.domain.jogo.Recursos;
 import br.unifor.resgateorbital.domain.geo.Mat;
 import br.unifor.resgateorbital.domain.geo.Vetor3;
@@ -190,6 +191,8 @@ public final class Interface implements Disposable {
             case ESCOLHA -> escolha();
             case FRACASSO -> fracasso();
             case RANKING -> ranking();
+            case CONTA -> conta();
+            case GLOBAL -> rankingGlobal();
         }
         lote.end();
     }
@@ -448,11 +451,56 @@ public final class Interface implements Disposable {
         botao(x, y + 116, 340, 50, "Exploração livre", null, true, false, jogo::explorarLivre);
         botao(x, y + 174, 166, 50, "Ranking", null, true, false, () -> jogo.abrir(Jogo.Tela.RANKING));
         botao(x + 174, y + 174, 166, 50, "Sair", null, true, false, sair);
+        botao(largura - 250, 28, 220, 40, "Conta e servidor", null, true, false,
+                () -> jogo.abrir(Jogo.Tela.CONTA));
         texto(fontes.pequena, "Versão em Java 17 + libGDX 1.12.1", x, altura - 34, SUAVE);
+    }
+
+    private void conta() {
+        fundoDePainel("Conta e servidor");
+        TelaEntrada t = jogo.conta;
+        String[] rotulos = {"Endereço do servidor", "Usuário (3 a 20: letras, números e _)",
+                "Senha (mínimo de 8 caracteres)"};
+        float y = 96;
+        for (TelaEntrada.Campo campo : TelaEntrada.Campo.values()) {
+            texto(fontes.pequena, rotulos[campo.ordinal()], 40, y, SUAVE);
+            boolean foco = t.foco() == campo;
+            botao(40, y + 20, 460, 40, t.valor(campo) + (foco ? "_" : ""), null, true, false, () -> t.focar(campo));
+            if (foco) {
+                moldura(40, y + 20, 460, 40, LARANJA, 2);
+            }
+            y += 78;
+        }
+        botao(40, y, 150, 44, "Entrar", "Enter", !t.ocupado(), true, t::entrar);
+        botao(198, y, 150, 44, "Criar conta", null, !t.ocupado(), false, t::cadastrar);
+        botao(356, y, 144, 44, "Sair da conta", null, t.conectado(), false, t::sairDaConta);
+        botao(40, y + 54, 224, 44, "Jogar como convidado", null, true, false, jogo::fecharPainel);
+        botao(276, y + 54, 224, 44, "Ranking global", null, true, false, () -> jogo.abrir(Jogo.Tela.GLOBAL));
+        paragrafo(fontes.media, t.aviso(), 40, y + 112, 460, AMARELO, Align.left);
+    }
+
+    private void rankingGlobal() {
+        fundoDePainel("Ranking global");
+        TelaRankingGlobal t = jogo.global;
+        botao(largura - 370, 28, 170, 40, "Atualizar", null, true, false,
+                () -> t.atualizar(jogo.conta::conexao));
+        float y = 100;
+        if (!t.aviso().isEmpty()) {
+            y += paragrafo(fontes.media, t.aviso(), 40, y, largura - 80, AMARELO, Align.left) + 18;
+        }
+        for (PosicaoGlobal p : t.posicoes()) {
+            texto(fontes.media, p.posicao() + ". " + p.usuario(), 40, y, p.posicao() == 1 ? AMARELO : TEXTO);
+            texto(fontes.media, p.local().nomeExibicao(), 280, y, SUAVE);
+            texto(fontes.media, p.pontuacao() + " pontos", 580, y, TEXTO);
+            y += 32;
+        }
+        botao(40, altura - 70, 220, 44, "Ranking local", null, true, false, () -> jogo.abrir(Jogo.Tela.RANKING));
     }
 
     private void ranking() {
         fundoDePainel("Ranking local");
+        botao(largura - 370, 28, 170, 40, "Ranking global", null, true, false,
+                () -> jogo.abrir(Jogo.Tela.GLOBAL));
         float y = 110;
         if (jogo.topDoRanking().isEmpty()) {
             texto(fontes.media, "Conclua um capítulo para entrar no ranking.", 40, y, SUAVE);
