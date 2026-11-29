@@ -1,0 +1,65 @@
+// Incluido pelo settings.gradle somente quando o computador tem o Android SDK.
+plugins {
+    id 'com.android.application' version '8.6.1'
+}
+
+android {
+    namespace 'br.unifor.resgateorbital.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.unifor.resgateorbital'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            // Os mesmos recursos do computador, sem copia.
+            assets.srcDirs = [rootProject.file('core/assets')]
+            jniLibs.srcDirs = [layout.buildDirectory.dir('nativos').get().asFile]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+}
+
+configurations { nativos }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    // Permite usar no Android as APIs de Java mais novas que o nucleo do jogo usa.
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+    ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'].each { abi ->
+        nativos "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-$abi"
+    }
+}
+
+tasks.register('copiarNativos') {
+    def destino = layout.buildDirectory.dir('nativos')
+    def pacotes = configurations.nativos
+    inputs.files(pacotes)
+    outputs.dir(destino)
+    doLast {
+        pacotes.files.each { pacote ->
+            def abi = pacote.name.replaceAll(/.*natives-(.*)\.jar/, '$1')
+            copy {
+                from zipTree(pacote)
+                into destino.get().dir(abi)
+                include '*.so'
+            }
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('JniLibFolders') }.configureEach {
+    dependsOn 'copiarNativos'
+}
