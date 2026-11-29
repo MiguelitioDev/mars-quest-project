@@ -65,14 +65,24 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           # Cada linha roda em um shell separado.
+          # O primeiro bloco joga duas missões (uma com o chefão) e usa o ranking; o segundo abre como o jogador.
           script: |
             adb install -r ResgateOrbital.apk
             adb logcat -c
-            adb shell am start -W -n br.unifor.resgateorbital/br.unifor.resgateorbital.android.AndroidLauncher
-            sleep 90
+            adb shell "am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher --es roteiro 'nova;esperar 1;pular;apresentacao;pular;fechar;capitulo c1;pular;jogar 900;pular;registrarCapitulo fobos;abrir RANKING;esperar 0.2;fechar;capitulo c4;pular;jogar 900;pular;abrir CONTA;esperar 0.2;abrir GLOBAL;esperar 0.2;sair'"
+            sleep 150
+            adb logcat -d > roteiro.txt
+            grep -E "ROTEIRO.*(JOGAR|FRACASSO)|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException" roteiro.txt | head -60 || true
+            ! grep -q "FATAL EXCEPTION" roteiro.txt
+            grep -q "JOGAR c1 -> CONCLUIDA" roteiro.txt
+            grep -q "JOGAR c4 -> CONCLUIDA" roteiro.txt
+            adb shell am force-stop br.unifor.resgateorbital
+            adb logcat -c
+            adb shell am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher
+            sleep 60
             adb logcat -d > logcat.txt
             adb exec-out screencap -p > celular.png
-            grep -E "RESGATE|FATAL|AndroidRuntime|Sombreador|GdxRuntimeException|UnsatisfiedLink" logcat.txt | head -60 || true
+            grep -E "RESGATE|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException|UnsatisfiedLink" logcat.txt | head -60 || true
             ! grep -q "FATAL EXCEPTION" logcat.txt
             grep -q "jogo desenhando" logcat.txt
             adb shell pidof br.unifor.resgateorbital
@@ -87,6 +97,7 @@ jobs:
           path: |
             celular.png
             logcat.txt
+            roteiro.txt
           if-no-files-found: ignore
 
   publicar:
