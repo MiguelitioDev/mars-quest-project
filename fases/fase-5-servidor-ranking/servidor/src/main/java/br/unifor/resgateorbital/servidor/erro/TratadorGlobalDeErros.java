@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -29,6 +30,17 @@ public class TratadorGlobalDeErros {
     public ResponseEntity<ErroPadrao> tratarCorpoInvalido(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ErroPadrao.simples("VALIDACAO", "Corpo da requisição inválido"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroPadrao> tratarParametroInvalido(MethodArgumentTypeMismatchException ex) {
+        String campo = ex.getName() != null ? ex.getName() : "parametro";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErroPadrao(
+                        "VALIDACAO",
+                        "Parâmetro inválido",
+                        List.of(new ErroPadrao.CampoErro(campo, "valor inválido"))
+                ));
     }
 
     @ExceptionHandler(ErroApiException.class)
