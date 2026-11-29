@@ -1,0 +1,5 @@
+jogar 2
+roteiro
+comprar TANQUE
+jogar 1
+roteiro

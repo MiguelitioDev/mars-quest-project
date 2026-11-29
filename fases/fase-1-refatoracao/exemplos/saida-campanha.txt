@@ -1,0 +1,86 @@
+Campanha | créditos: 100 | falhas: 0/3
+1) TRANSPORTE em Base Ares — recompensa base 100 créditos
+2) RESGATE em Base Ares — recompensa base 150 créditos
+3) EVACUACAO em Base Ares — recompensa base 200 créditos
+Comandos: jogar ID, comprar MELHORIA, ofertas, status, fim
+Comando:
+Missão: RESGATE em Base Ares
+Imprevistos ativos no início: [FALHA_NO_MOTOR]
+Comandos: status, mapa, objetos, ranking, roteiro, andar FRENTE LADO, virar GRAUS, correr on|off, pular,
+          decolar, pousar, sair, entrar, resgatar, atacar, interagir, ancorar,
+          impulso 0..1, avancar SEGUNDOS, ajuda, fim
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=DESLOCAMENTO]
+- NaveDanificada[dano=10, casco=90]
+- ImprevistoEncerrado[imprevisto=FALHA_NO_MOTOR]
+- NaveDanificada[dano=10, casco=80]
+- NaveDanificada[dano=10, casco=70]
+- EtapaMudou[etapa=ATERRISSAGEM]
+- ImprevistoIniciado[imprevisto=TEMPESTADE_DE_POEIRA]
+- EstadoMudou[de=PILOTANDO, para=POUSADO]
+- NavePousou[dano=0]
+- EtapaMudou[etapa=EMBARQUE]
+- ImprevistoIniciado[imprevisto=PASSAGEIRO_FERIDO]
+- EstadoMudou[de=POUSADO, para=A_PE]
+- PassageiroResgatado[id=1, tipo=PROFESSOR]
+- PassageiroResgatado[id=2, tipo=ENGENHEIRO]
+- PassageiroResgatado[id=3, tipo=CIENTISTA]
+- EstadoMudou[de=A_PE, para=NA_NAVE]
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=RETORNO]
+- ImprevistoIniciado[imprevisto=FALHA_NO_MOTOR]
+- ImprevistoEncerrado[imprevisto=FALHA_NO_MOTOR]
+- ImprevistoEncerrado[imprevisto=TEMPESTADE_DE_POEIRA]
+- MissaoConcluida[pontuacao=257, creditos=255]
+Resultado: VITORIA
+Passageiros resgatados: 3
+Etapas: DECOLAGEM -> DESLOCAMENTO -> ATERRISSAGEM -> EMBARQUE -> RETORNO
+Campanha: EM_ANDAMENTO | créditos: 355
+Campanha | créditos: 355 | falhas: 0/3
+1) TRANSPORTE em Olympus Mons — recompensa base 100 créditos
+2) RESGATE em Olympus Mons — recompensa base 150 créditos
+3) EVACUACAO em Olympus Mons — recompensa base 200 créditos
+Comandos: jogar ID, comprar MELHORIA, ofertas, status, fim
+Comando:
+Melhoria comprada.
+Campanha | créditos: 205 | falhas: 0/3
+1) TRANSPORTE em Olympus Mons — recompensa base 100 créditos
+2) RESGATE em Olympus Mons — recompensa base 150 créditos
+3) EVACUACAO em Olympus Mons — recompensa base 200 créditos
+Comandos: jogar ID, comprar MELHORIA, ofertas, status, fim
+Comando:
+Missão: TRANSPORTE em Olympus Mons
+Imprevistos ativos no início: [FALHA_NO_MOTOR]
+Comandos: status, mapa, objetos, ranking, roteiro, andar FRENTE LADO, virar GRAUS, correr on|off, pular,
+          decolar, pousar, sair, entrar, resgatar, atacar, interagir, ancorar,
+          impulso 0..1, avancar SEGUNDOS, ajuda, fim
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=DESLOCAMENTO]
+- ImprevistoIniciado[imprevisto=CHUVA_DE_ASTEROIDES]
+- NaveDanificada[dano=10, casco=90]
+- NaveDanificada[dano=10, casco=80]
+- NaveDanificada[dano=10, casco=70]
+- ImprevistoEncerrado[imprevisto=FALHA_NO_MOTOR]
+- NaveDanificada[dano=10, casco=60]
+- ImprevistoEncerrado[imprevisto=CHUVA_DE_ASTEROIDES]
+- NaveDanificada[dano=10, casco=50]
+- NaveDanificada[dano=10, casco=40]
+- EtapaMudou[etapa=ATERRISSAGEM]
+- EstadoMudou[de=PILOTANDO, para=POUSADO]
+- NavePousou[dano=0]
+- EtapaMudou[etapa=EMBARQUE]
+- EstadoMudou[de=POUSADO, para=A_PE]
+- PassageiroResgatado[id=1, tipo=ASTRONAUTA]
+- PassageiroResgatado[id=2, tipo=ENGENHEIRO]
+- EstadoMudou[de=A_PE, para=NA_NAVE]
+- EstadoMudou[de=NA_NAVE, para=PILOTANDO]
+- NaveDecolou[]
+- EtapaMudou[etapa=RETORNO]
+- MissaoConcluida[pontuacao=129, creditos=140]
+Resultado: VITORIA
+Passageiros resgatados: 2
+Etapas: DECOLAGEM -> DESLOCAMENTO -> ATERRISSAGEM -> EMBARQUE -> RETORNO
+Campanha: EM_ANDAMENTO | créditos: 345
