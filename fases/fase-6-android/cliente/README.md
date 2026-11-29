@@ -1,4 +1,4 @@
-# Fase 5: cliente integrado ao servidor
+# Fase 6: cliente de computador e celular
 
 O jogo da Fase 4 com cadastro, login, envio de partidas e ranking global.
 
