@@ -1,6 +1,38 @@
-# Fase 4: interface 3D
+# Fase 5: cliente integrado ao servidor
 
-Resgate Orbital jogável no computador, em Java 17 e libGDX 1.12.1.
+O jogo da Fase 4 com cadastro, login, envio de partidas e ranking global.
+
+## Rodar cliente e servidor
+
+1. Em um PowerShell, na pasta `fases/fase-5-servidor-ranking/servidor`, defina o segredo (veja o README da fase) e
+   inicie o servidor:
+
+```powershell
+$env:MISSAOMARTE_JWT_SEGREDO="segredo-ficticio-para-sessao-local-32chars"; .\gradlew.bat bootRun
+```
+
+2. Em outro PowerShell, nesta pasta:
+
+```powershell
+.\gradlew.bat lwjgl3:run
+```
+
+Para outro endereço: `.\gradlew.bat lwjgl3:run "-Dresgate.servidor=http://192.168.0.10:8080"`, ou edite o campo na
+tela "Conta e servidor".
+
+## Fluxo
+
+Tela inicial → **Conta e servidor** → criar conta ou entrar → concluir um capítulo → **Ranking** → **Ranking global**.
+Sem conta, o jogo segue como convidado e grava só o ranking local. Com o servidor fora do ar, aparece um aviso e o
+ranking local continua funcionando.
+
+## Rede
+
+- Porta `application/RankingGlobal`; adaptador `infrastructure/RankingGlobalHttp` com `HttpURLConnection`.
+- Chamadas em uma thread própria, com espera máxima de 4 s; a resposta volta por `Gdx.app.postRunnable`.
+- O token fica só na memória e cada endereço de servidor tem a sua sessão. A senha é apagada da tela após o login.
+- O endereço padrão usa HTTP, próprio para a rede local. Em servidor publicado, use `https://`.
+- O servidor não executa o jogo, então não confere se a pontuação enviada é legítima.
 
 ## Requisitos
 
