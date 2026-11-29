@@ -28,7 +28,7 @@ nave ao longo da campanha.
 ├─ README.md                       visão geral do projeto e instruções
 ├─ docs/                           design do jogo, contratos (domínio e API), decisões e relatórios
 ├─ assets/                         modelos 3D, retratos e áudios gerados pela equipe
-├─ tools/                          scripts de verificação e geração de assets
+├─ tools/                          programas Java de verificação e geração de assets
 ├─ .github/                        workflow de CI e template de pull request
 └─ fases/                          cada fase é um projeto independente que compila sozinho
    ├─ fase-0-console/              jogo inicial em console Java
@@ -49,9 +49,13 @@ nave ao longo da campanha.
 
 ## Verificações rápidas
 
+Na raiz do repositório, com JDK 17:
+
 ```bash
-bash tools/verificar.sh
+java tools/Verificar.java
 ```
+
+Os sons são gerados por `java tools/audio/GeradorDeSons.java`.
 
 As instruções detalhadas de build e execução de cada etapa ficam no `README.md` de cada pasta em `fases/` conforme
 forem entregues.

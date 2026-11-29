@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Verificações estáticas
-        run: bash tools/verificar.sh
+        run: java tools/Verificar.java
       - name: Testes Gradle de cada projeto
         run: |
           set -e

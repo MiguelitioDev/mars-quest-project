@@ -10,11 +10,11 @@ Closes #
 
 ## Como testar
 ```bash
-bash tools/verificar.sh
+java tools/Verificar.java
 ```
 
 ## Saída real das verificações
-Cole aqui a saída real dos comandos da Ficha, `bash tools/verificar.sh` e `bash tools/verificar-propriedade.sh <autor>`.
+Cole aqui a saída real dos comandos da Ficha, `java tools/Verificar.java` e `java tools/Verificar.java propriedade <autor>`.
 
 ```text
 
@@ -25,8 +25,8 @@ Liste tudo o que não pôde ser executado neste ambiente (ou escreva "Nada").
 
 ## Checklist
 - [ ] Testes passam e a fase compila sozinha
-- [ ] `bash tools/verificar.sh` passou
-- [ ] `bash tools/verificar-propriedade.sh <autor>` passou
+- [ ] `java tools/Verificar.java` passou
+- [ ] `java tools/Verificar.java propriedade <autor>` passou
 - [ ] Sem senhas, tokens ou chaves no código, no histórico ou em logs
 - [ ] Sem `com.badlogic` em domínio/aplicação
 - [ ] README/docs atualizados se mudou comando ou configuração
