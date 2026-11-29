@@ -68,9 +68,11 @@ jobs:
           # O primeiro bloco joga duas missões (uma com o chefão) e usa o ranking; o segundo abre como o jogador.
           script: |
             adb install -r ResgateOrbital.apk
+            adb logcat -G 16M
             adb logcat -c
             adb shell "am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher --es roteiro 'nova;esperar 1;pular;apresentacao;pular;fechar;capitulo c1;pular;jogar 900;pular;registrarCapitulo fobos;abrir RANKING;esperar 0.2;fechar;capitulo c4;pular;jogar 900;pular;abrir CONTA;esperar 0.2;abrir GLOBAL;esperar 0.2;sair'"
-            sleep 150
+            for i in $(seq 72); do sleep 5; adb logcat -d | grep -qE "JOGAR c4 ->|FATAL EXCEPTION" && break; done
+            sleep 20
             adb logcat -d > roteiro.txt
             grep -E "ROTEIRO.*(JOGAR|FRACASSO)|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException" roteiro.txt | head -60 || true
             ! grep -q "FATAL EXCEPTION" roteiro.txt
@@ -79,7 +81,8 @@ jobs:
             adb shell am force-stop br.unifor.resgateorbital
             adb logcat -c
             adb shell am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher
-            sleep 60
+            for i in $(seq 48); do sleep 5; adb logcat -d | grep -qE "jogo desenhando|FATAL EXCEPTION" && break; done
+            sleep 10
             adb logcat -d > logcat.txt
             adb exec-out screencap -p > celular.png
             grep -E "RESGATE|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException|UnsatisfiedLink" logcat.txt | head -60 || true
