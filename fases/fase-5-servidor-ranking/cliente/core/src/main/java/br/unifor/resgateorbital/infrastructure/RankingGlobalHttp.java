@@ -8,6 +8,7 @@ import br.unifor.resgateorbital.domain.Dificuldade;
 import br.unifor.resgateorbital.domain.Local;
 import br.unifor.resgateorbital.domain.TipoMissao;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -168,9 +169,15 @@ public final class RankingGlobalHttp implements RankingGlobal, AutoCloseable {
         if (entrada == null) {
             return "";
         }
+        // Sem InputStream.readNBytes, que nao existe nas versoes antigas do Android.
         try (entrada) {
-            byte[] bytes = entrada.readNBytes(1_000_000);
-            return new String(bytes, StandardCharsets.UTF_8);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] bloco = new byte[4096];
+            int lidos;
+            while ((lidos = entrada.read(bloco)) > 0 && bytes.size() < 1_000_000) {
+                bytes.write(bloco, 0, lidos);
+            }
+            return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 
