@@ -148,7 +148,7 @@ public final class RankingGlobalHttp implements RankingGlobal, AutoCloseable {
             int status = conexao.getResponseCode();
             String resposta = ler(status >= 400 ? conexao.getErrorStream() : conexao.getInputStream());
             if (status >= 200 && status < 300) {
-                return resposta.isBlank() ? null : interpretar(resposta);
+                return resposta.trim().isEmpty() ? null : interpretar(resposta);
             }
             if (status == 401) {
                 sessao.fechar();

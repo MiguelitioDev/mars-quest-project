@@ -29,7 +29,7 @@ public final class ProgressoLocalJson implements ProgressoRepository {
     public ProgressoDaCampanha carregar() {
         if (!Files.exists(arquivo)) return new ProgressoDaCampanha(100, Map.of(), Set.of(), 0);
         try {
-            String json = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String json = new String(Files.readAllBytes(arquivo), StandardCharsets.UTF_8);
             int creditos = inteiro(json, "creditos");
             int fracassadas = inteiro(json, "missoesFracassadas");
             EnumMap<Melhoria, Integer> melhorias = new EnumMap<>(Melhoria.class);
@@ -72,7 +72,7 @@ public final class ProgressoLocalJson implements ProgressoRepository {
             Path parent = arquivo.toAbsolutePath().getParent();
             Files.createDirectories(parent);
             Path temporario = Files.createTempFile(parent, "progresso-", ".json.tmp");
-            Files.writeString(temporario, json, StandardCharsets.UTF_8);
+            Files.write(temporario, json.toString().getBytes(StandardCharsets.UTF_8));
             try {
                 Files.move(temporario, arquivo, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException semMovimentoAtomico) {

@@ -42,7 +42,7 @@ public final class TelaEntrada {
 
     public String valor(Campo campo) {
         String texto = valores.get(campo).toString();
-        return campo == Campo.SENHA ? "*".repeat(texto.length()) : texto;
+        return campo == Campo.SENHA ? new String(new char[texto.length()]).replace((char) 0, (char) 42) : texto;
     }
 
     public Campo foco() {
