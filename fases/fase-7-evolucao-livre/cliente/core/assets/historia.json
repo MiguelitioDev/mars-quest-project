@@ -1,0 +1,2163 @@
+{
+ "titulo": "O Sinal Verde",
+ "personagens": {
+  "Professor": {
+   "fundo": "#1d3557",
+   "traje": "#c9d4e0",
+   "pele": "#d9a07a",
+   "cabelo": "#8d8f96",
+   "tom": 0.72,
+   "oculos": true
+  },
+  "Miguel": {
+   "fundo": "#40220f",
+   "traje": "#e0701f",
+   "pele": "#c98e68",
+   "cabelo": "#2a1a12",
+   "tom": 1
+  },
+  "Carlos": {
+   "fundo": "#0f2a45",
+   "traje": "#2f7fd6",
+   "pele": "#b97d58",
+   "cabelo": "#17100c",
+   "tom": 0.86
+  },
+  "Lucas": {
+   "fundo": "#0f3524",
+   "traje": "#35a366",
+   "pele": "#d6a07c",
+   "cabelo": "#4a2f1c",
+   "tom": 1.18
+  },
+  "Faísca": {
+   "fundo": "#33280a",
+   "robo": "#e8b23a",
+   "olho": "#7cf6ff",
+   "tom": 1.9
+  },
+  "Alien": {
+   "fundo": "#12260c",
+   "robo": "#4f8f32",
+   "olho": "#f4f7ee",
+   "tom": 0.45
+  },
+  "Dra. Sato": {
+   "fundo": "#2d1b3d",
+   "traje": "#8a6fb0",
+   "pele": "#d8a98a",
+   "cabelo": "#26232b",
+   "tom": 1.4,
+   "oculos": true
+  },
+  "Ana": {
+   "fundo": "#3d3410",
+   "traje": "#d9c23a",
+   "pele": "#c08560",
+   "cabelo": "#1c0f0a",
+   "tom": 1.35
+  },
+  "Bento": {
+   "fundo": "#3a1f1f",
+   "traje": "#c0554a",
+   "pele": "#a8704c",
+   "cabelo": "#20140e",
+   "tom": 0.64
+  },
+  "Rafa": {
+   "fundo": "#12303a",
+   "traje": "#3fb7c4",
+   "pele": "#d29b76",
+   "cabelo": "#6b4322",
+   "tom": 1.05
+  },
+  "Dra. Iara": {
+   "fundo": "#2a1634",
+   "traje": "#a46bd0",
+   "pele": "#9a6343",
+   "cabelo": "#120a07",
+   "tom": 1.28
+  },
+  "Joana": {
+   "fundo": "#2e2a2a",
+   "traje": "#e6e6e6",
+   "pele": "#c78d6a",
+   "cabelo": "#5a2a14",
+   "tom": 1.22
+  },
+  "Davi": {
+   "fundo": "#2b2410",
+   "traje": "#b08a2e",
+   "pele": "#b07a55",
+   "cabelo": "#2b1a10",
+   "tom": 0.8
+  },
+  "Noor": {
+   "fundo": "#102a2a",
+   "traje": "#2fa58f",
+   "pele": "#b98262",
+   "cabelo": "#100b08",
+   "tom": 1.32
+  },
+  "Elisa": {
+   "fundo": "#2a1218",
+   "traje": "#d0506a",
+   "pele": "#d7a583",
+   "cabelo": "#3a2416",
+   "tom": 1.12
+  }
+ },
+ "prologo": [
+  {
+   "titulo": "Marte, 2087",
+   "texto": "Há oito dias uma tempestade saiu do fundo da Planície de Hellas. Hoje ela cobre meio planeta."
+  },
+  {
+   "titulo": "Oito equipes",
+   "texto": "Os painéis solares apagaram e as antenas ficaram mudas. Antes de cada rádio falhar, alguém contou ter visto a mesma coisa: duas luzes verdes na poeira."
+  },
+  {
+   "titulo": "A Jangada",
+   "texto": "Só uma nave ainda voa. A Jangada era um cargueiro velho. Agora é a única ambulância de Marte, e o comando é seu."
+  },
+  {
+   "titulo": "O primeiro chamado",
+   "texto": "“Miguel, aqui é o Professor. A Base Ares parou de responder há três dias. Carlos e Lucas estavam lá.”"
+  }
+ ],
+ "atos": [
+  "Ato I: o chamado",
+  "Ato II: a poeira",
+  "Ato III: o sinal"
+ ],
+ "capitulos": [
+  {
+   "id": "c1",
+   "numero": 1,
+   "ato": 0,
+   "titulo": "Primeiro chamado",
+   "local": "ares",
+   "tipo": "Resgate",
+   "recompensa": 150,
+   "imprevisto": "Poeira nos sensores",
+   "requer": [],
+   "sinopse": "A Base Ares está calada há três dias. Descubra o que aconteceu com a equipe.",
+   "prologo": [
+    "A Base Ares é o coração da colônia: abastece naves, conserta trajes e retransmite o rádio de todo mundo.",
+    "Há três dias ela transmitiu uma única frase, cortada no meio: “o gerador está piscando e tem alguma coisa a”."
+   ],
+   "npcs": [
+    {
+     "id": "carlos",
+     "nome": "Carlos",
+     "cor": 3112918,
+     "local": "ares",
+     "l": -7,
+     "n": 27
+    },
+    {
+     "id": "lucas",
+     "nome": "Lucas",
+     "cor": 3515238,
+     "local": "ares",
+     "l": 9,
+     "n": 20
+    }
+   ],
+   "objetos": [
+    {
+     "id": "faisca",
+     "tipo": "faisca",
+     "local": "ares",
+     "l": -29,
+     "n": 6,
+     "rotulo": "Consertar o robô"
+    },
+    {
+     "id": "c1_baliza1",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": 44.0,
+     "n": -7.5,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_baliza2",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": -28.0,
+     "n": -3.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_baliza3",
+     "tipo": "terminal",
+     "local": "ares",
+     "l": 7.8,
+     "n": 17.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c1_amostra1",
+     "tipo": "registro",
+     "local": "ares",
+     "l": 27.1,
+     "n": 6.3,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c1_amostra2",
+     "tipo": "registro",
+     "local": "ares",
+     "l": -6.2,
+     "n": 24.1,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "ares",
+     "l": 36,
+     "n": 16,
+     "desperta": 5
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "ares",
+     "texto": "Atravesse o cinturão e pouse na Base Ares.",
+     "falas": [
+      [
+       "Professor",
+       "Jangada, desça até a Base Ares. Se precisar, o piloto automático conhece o caminho."
+      ],
+      [
+       "Miguel",
+       "Entendido. Vou passar pelo meio das pedras."
+      ]
+     ]
+    },
+    {
+     "tipo": "descer",
+     "texto": "Levante do assento e desça pela rampa.",
+     "falas": [
+      [
+       "Professor",
+       "Pouso confirmado. Cuidado lá fora: o ar do traje não dura para sempre."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "sensores"
+     ],
+     "perigo": "sensores",
+     "texto": "A poeira de ferro cegou os sensores. Limpe o casco da nave.",
+     "falas": [
+      [
+       "Miguel",
+       "O mapa apagou. A poeira de ferro grudou nos sensores."
+      ],
+      [
+       "Professor",
+       "Chegue perto da Jangada e limpe. Sem isso você não acha ninguém."
+      ]
+     ]
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "carlos",
+      "lucas"
+     ],
+     "fimPerigo": true,
+     "texto": "Encontre Carlos e Lucas perto dos hangares.",
+     "falas": [
+      [
+       "Miguel",
+       "Sensores limpos. Duas assinaturas perto dos hangares."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "faisca"
+     ],
+     "texto": "Conserte o robô de manutenção caído ao lado da antena.",
+     "falas": [
+      [
+       "Carlos",
+       "Espera. O nosso robô viu tudo, mas apagou. Ele está caído perto da antena."
+      ],
+      [
+       "Lucas",
+       "Se alguém sabe o que são as luzes, é ele."
+      ]
+     ]
+    },
+    {
+     "tipo": "pulsar",
+     "n": 1,
+     "desperta": true,
+     "texto": "Um alien acordou. Derrube-o com as armas ou com o pulso (Q).",
+     "falas": [
+      [
+       "Faísca",
+       "Bip! Bip bip! (Cuidado. Ele veio buscar a minha bateria.)"
+      ],
+      [
+       "Professor",
+       "Faísca tem um pulso de reparo. Chegue perto e dispare. Ele só vai desligar por alguns segundos."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c1_baliza1",
+      "c1_baliza2",
+      "c1_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c1_amostra1",
+      "c1_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Leve a equipe de volta à Jangada.",
+     "falas": [
+      [
+       "Lucas",
+       "Ele caiu. Vamos embora antes que levante."
+      ]
+     ]
+    },
+    {
+     "tipo": "orbita",
+     "texto": "Decole e volte à órbita."
+    }
+   ],
+   "epilogo": [
+    [
+     "Carlos",
+     "Aquilo não é equipamento nosso. A peça mais nova ali tem uns quarenta anos."
+    ],
+    [
+     "Faísca",
+     "Bip. (Eu vou com vocês.)"
+    ],
+    [
+     "Professor",
+     "Olhos verdes… Já vi essas luzes uma vez. Faz muito tempo. Descansem, tem mais gente esperando."
+    ]
+   ]
+  },
+  {
+   "id": "c2",
+   "numero": 2,
+   "ato": 1,
+   "titulo": "O olho da tempestade",
+   "local": "hellas",
+   "tipo": "Resgate",
+   "recompensa": 150,
+   "imprevisto": "Tempestade de poeira",
+   "requer": [
+    "c1"
+   ],
+   "sinopse": "Uma técnica ficou sozinha no ponto onde a tempestade nasceu.",
+   "prologo": [
+    "A Estação Hellas mede o clima de Marte. Foi ela que avisou da tempestade, e foi a primeira a ser engolida.",
+    "Ana ficou para manter a antena de pé. A última mensagem dela foi um som metálico, como passos."
+   ],
+   "npcs": [
+    {
+     "id": "ana",
+     "nome": "Ana",
+     "cor": 14271034,
+     "local": "hellas",
+     "l": 19,
+     "n": 23
+    }
+   ],
+   "objetos": [
+    {
+     "id": "antena_h",
+     "tipo": "antena",
+     "local": "hellas",
+     "l": -31,
+     "n": -4,
+     "rotulo": "Religar a antena"
+    },
+    {
+     "id": "registro_h",
+     "tipo": "abrigo:registro",
+     "local": "hellas",
+     "l": -9,
+     "n": 25,
+     "rotulo": "Ler o diário da estação"
+    },
+    {
+     "id": "c2_baliza1",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": 31.9,
+     "n": 31.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_baliza2",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": -28.0,
+     "n": -3.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_baliza3",
+     "tipo": "terminal",
+     "local": "hellas",
+     "l": 24.2,
+     "n": -9.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c2_amostra1",
+     "tipo": "registro",
+     "local": "hellas",
+     "l": -8.0,
+     "n": 22.2,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c2_amostra2",
+     "tipo": "registro",
+     "local": "hellas",
+     "l": 8.5,
+     "n": 5.4,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "hellas",
+     "l": 26,
+     "n": -6
+    },
+    {
+     "local": "hellas",
+     "l": -22,
+     "n": 28
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "hellas",
+     "perigo": "tempestade",
+     "texto": "Pouse na Estação Hellas, dentro da tempestade.",
+     "falas": [
+      [
+       "Professor",
+       "Lá embaixo a visão é de poucos metros. Confiem nas luzes da pista."
+      ]
+     ]
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça e acenda a lanterna do capacete."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "antena_h"
+     ],
+     "texto": "Religue a antena para localizar a Ana.",
+     "falas": [
+      [
+       "Miguel",
+       "Não dá para ver um palmo. Preciso do sinal dela."
+      ],
+      [
+       "Faísca",
+       "Bip bip. (A antena está a oeste.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "ana"
+     ],
+     "texto": "Siga o sinal e encontre a Ana.",
+     "falas": [
+      [
+       "Ana",
+       "Estou ouvindo vocês! Fiquei parada, de traje no mínimo. Eles passaram direto."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "registro_h"
+     ],
+     "texto": "Recupere o diário guardado dentro do abrigo da estação.",
+     "falas": [
+      [
+       "Ana",
+       "Antes de sair, peguem o diário. Eu anotei tudo."
+      ]
+     ]
+    },
+    {
+     "tipo": "pulsar",
+     "n": 2,
+     "texto": "Dois aliens cercaram a pista. Derrube-os com as armas ou com o pulso (Q).",
+     "falas": [
+      [
+       "Ana",
+       "Eles voltaram. É a energia de vocês que chama."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c2_baliza1",
+      "c2_baliza2",
+      "c2_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c2_amostra1",
+      "c2_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Embarque com a Ana."
+    },
+    {
+     "tipo": "entregar",
+     "local": "ares",
+     "fimPerigo": true,
+     "texto": "Leve a Ana em segurança até a Base Ares."
+    }
+   ],
+   "epilogo": [
+    [
+     "Ana",
+     "No diário está claro: eles não perseguem gente. Perseguem bateria."
+    ],
+    [
+     "Faísca",
+     "Bip… (Eles têm fome.)"
+    ],
+    [
+     "Professor",
+     "Fome não é defeito. Alguém mandou que eles continuassem ligados."
+    ]
+   ]
+  },
+  {
+   "id": "c3",
+   "numero": 3,
+   "ato": 1,
+   "titulo": "Entre paredões",
+   "local": "marineris",
+   "tipo": "Resgate",
+   "recompensa": 150,
+   "imprevisto": "Queda de rochas e vazamento",
+   "requer": [
+    "c1"
+   ],
+   "sinopse": "Um engenheiro ferido espera no fundo do maior cânion de Marte.",
+   "prologo": [
+    "Em Valles Marineris o rádio ricocheteia nas paredes e some. Só existe um ponto onde uma nave cabe.",
+    "Bento desceu para consertar um gerador. A parede cedeu atrás dele e a perna ficou presa."
+   ],
+   "npcs": [
+    {
+     "id": "bento",
+     "nome": "Bento",
+     "cor": 12604746,
+     "local": "marineris",
+     "l": 26,
+     "n": 6,
+     "ferido": true
+    }
+   ],
+   "objetos": [
+    {
+     "id": "peca_vedacao",
+     "tipo": "abrigo:peca",
+     "local": "marineris",
+     "l": 0,
+     "n": 0,
+     "rotulo": "Pegar a placa de vedação"
+    },
+    {
+     "id": "gerador_v",
+     "tipo": "gerador",
+     "local": "marineris",
+     "l": -20,
+     "n": -8,
+     "rotulo": "Coletar combustível"
+    },
+    {
+     "id": "c3_baliza1",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": -31.2,
+     "n": 11.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_baliza2",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": 23.1,
+     "n": 5.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_baliza3",
+     "tipo": "terminal",
+     "local": "marineris",
+     "l": -17.2,
+     "n": -6.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c3_amostra1",
+     "tipo": "registro",
+     "local": "marineris",
+     "l": -37.2,
+     "n": 11.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c3_amostra2",
+     "tipo": "registro",
+     "local": "marineris",
+     "l": -25.2,
+     "n": 11.0,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "marineris",
+     "texto": "Desça no cânion e pouse na única pista.",
+     "falas": [
+      [
+       "Professor",
+       "Entrem devagar. As paredes estão soltando pedra."
+      ]
+     ]
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça da nave."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "gerador_v"
+     ],
+     "perigo": "rochas",
+     "texto": "Colete combustível no gerador de CO₂.",
+     "falas": [
+      [
+       "Bento",
+       "Alguém aí? Levem o combustível do meu gerador, vocês vão precisar."
+      ],
+      [
+       "Miguel",
+       "Pedras caindo! Fico de olho no chão: a sombra avisa."
+      ]
+     ]
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "bento"
+     ],
+     "perigo": "sinal",
+     "texto": "Encontre o Bento. Ele está ferido e anda devagar.",
+     "falas": [
+      [
+       "Professor",
+       "Estou perdendo vocês… as paredes… sigam sem…"
+      ],
+      [
+       "Faísca",
+       "Bip! (Sem rádio. Eu guio.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "peca_vedacao"
+     ],
+     "perigo": "vazamento",
+     "texto": "Uma pedra furou o tanque. Pegue a placa de vedação no abrigo do cânion.",
+     "falas": [
+      [
+       "Bento",
+       "Esse cheiro não é bom: furou o tanque. Tem placa de vedação no armário do abrigo."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "vazamento"
+     ],
+     "texto": "Com a placa em mãos, conserte o tanque da nave.",
+     "falas": [
+      [
+       "Bento",
+       "Agora fecha o rombo antes de decolar."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c3_baliza1",
+      "c3_baliza2",
+      "c3_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c3_amostra1",
+      "c3_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "fimPerigo": true,
+     "texto": "Leve o Bento para dentro."
+    },
+    {
+     "tipo": "orbita",
+     "texto": "Suba para fora do cânion e volte à órbita."
+    }
+   ],
+   "epilogo": [
+    [
+     "Bento",
+     "O gerador não quebrou. Alguém arrancou a bateria dele, com cuidado, parafuso por parafuso."
+    ],
+    [
+     "Bento",
+     "Quem rouba não aperta os parafusos de volta."
+    ]
+   ]
+  },
+  {
+   "id": "c4",
+   "numero": 4,
+   "ato": 1,
+   "titulo": "A encosta que anda",
+   "local": "olimpo",
+   "tipo": "Transporte",
+   "recompensa": 100,
+   "imprevisto": "Deslizamento",
+   "requer": [
+    "c1"
+   ],
+   "sinopse": "Leve duas pessoas do observatório do Olympus Mons até a base.",
+   "prologo": [
+    "O Olympus Mons é o maior vulcão do Sistema Solar. O observatório fica na encosta, onde o chão nunca assenta.",
+    "Rafa e a doutora Iara têm os registros de quarenta anos de céu. E um desenho que não deveria estar ali."
+   ],
+   "npcs": [
+    {
+     "id": "rafa",
+     "nome": "Rafa",
+     "cor": 4175812,
+     "local": "olimpo",
+     "l": -18,
+     "n": 20
+    },
+    {
+     "id": "iara",
+     "nome": "Dra. Iara",
+     "cor": 10775504,
+     "local": "olimpo",
+     "l": 15,
+     "n": 25
+    }
+   ],
+   "objetos": [
+    {
+     "id": "rover_o",
+     "tipo": "rover",
+     "local": "olimpo",
+     "l": 29,
+     "n": -10,
+     "rotulo": "Recuperar o rover"
+    },
+    {
+     "id": "marca_o",
+     "tipo": "registro",
+     "local": "olimpo",
+     "l": -30,
+     "n": 6,
+     "rotulo": "Fotografar a marca na rocha"
+    },
+    {
+     "id": "c4_baliza1",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": -3.7,
+     "n": -37.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_baliza2",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": 17.4,
+     "n": 26.5,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_baliza3",
+     "tipo": "terminal",
+     "local": "olimpo",
+     "l": -27.1,
+     "n": 5.4,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c4_amostra1",
+     "tipo": "registro",
+     "local": "olimpo",
+     "l": 26.2,
+     "n": -9.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c4_amostra2",
+     "tipo": "registro",
+     "local": "olimpo",
+     "l": -16.0,
+     "n": 17.8,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "olimpo",
+     "l": 2,
+     "n": 36
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "olimpo",
+     "texto": "Pouse no observatório, na encosta do Olympus Mons."
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça da nave."
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "rafa",
+      "iara"
+     ],
+     "perigo": "deslizamento",
+     "texto": "Reúna Rafa e a doutora Iara.",
+     "falas": [
+      [
+       "Rafa",
+       "Chegaram na hora. A montanha está se mexendo desde cedo."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "rover_o"
+     ],
+     "texto": "Recupere o rover: ele guarda os mapas do observatório.",
+     "falas": [
+      [
+       "Dra. Iara",
+       "Não posso ir sem o rover. Os mapas estão nele."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "marca_o"
+     ],
+     "texto": "Registre a marca gravada na rocha.",
+     "falas": [
+      [
+       "Dra. Iara",
+       "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho na testa dos aliens."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c4_baliza1",
+      "c4_baliza2",
+      "c4_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c4_amostra1",
+      "c4_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "chefao",
+     "texto": "Um chefão guarda o observatório. Derrote-o com as armas (1, 2 e 3).",
+     "falas": [
+      [
+       "Professor",
+       "É enorme. Quando ele inchar, saia de perto. O canhão é a tecla 3."
+      ],
+      [
+       "Faísca",
+       "Bip bip bip! (Esse não desliga com o meu pulso.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "fimPerigo": true,
+     "texto": "Embarque antes do próximo tremor."
+    },
+    {
+     "tipo": "entregar",
+     "local": "ares",
+     "texto": "Transporte os dois até a Base Ares."
+    }
+   ],
+   "epilogo": [
+    [
+     "Dra. Iara",
+     "O broto é o símbolo da Missão Semente, de 2041. Criaturas nativas que a equipe adestrou como jardineiros de um cofre de sementes no Polo Sul."
+    ],
+    [
+     "Dra. Iara",
+     "A missão foi cancelada. Nos arquivos, ninguém registrou a ordem de desligar."
+    ],
+    [
+     "Professor",
+     "…Preparem roupa de frio. Vamos ao polo."
+    ]
+   ]
+  },
+  {
+   "id": "c5",
+   "numero": 5,
+   "ato": 1,
+   "titulo": "Noite no gelo",
+   "local": "polo",
+   "tipo": "Evacuação",
+   "recompensa": 200,
+   "imprevisto": "Frio extremo e falha de motor",
+   "requer": [
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "sinopse": "Três pessoas sem aquecimento no Polo Sul. E a porta que os aliens protegem.",
+   "prologo": [
+    "No Polo Sul a noite dura meses. A estação de gelo perdeu o aquecimento há seis horas.",
+    "Ao lado dela há uma porta que não aparece em nenhum mapa atual."
+   ],
+   "npcs": [
+    {
+     "id": "joana",
+     "nome": "Joana",
+     "cor": 15132390,
+     "local": "polo",
+     "l": -24,
+     "n": 14
+    },
+    {
+     "id": "marcos",
+     "nome": "Marcos",
+     "cor": 9198126,
+     "local": "polo",
+     "l": 21,
+     "n": 22
+    },
+    {
+     "id": "lia",
+     "nome": "Lia",
+     "cor": 14715568,
+     "local": "polo",
+     "l": 31,
+     "n": -9
+    }
+   ],
+   "objetos": [
+    {
+     "id": "peca_aquecedor",
+     "tipo": "abrigo:peca",
+     "local": "polo",
+     "l": 0,
+     "n": 0,
+     "rotulo": "Pegar a resistência do motor"
+    },
+    {
+     "id": "cofre",
+     "tipo": "cofre",
+     "local": "polo",
+     "l": 0,
+     "n": 40,
+     "rotulo": "Abrir o Cofre de Sementes"
+    },
+    {
+     "id": "c5_baliza1",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": 0.0,
+     "n": 37.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_baliza2",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": -33.2,
+     "n": -12.9,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_baliza3",
+     "tipo": "terminal",
+     "local": "polo",
+     "l": 28.1,
+     "n": -8.2,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c5_amostra1",
+     "tipo": "registro",
+     "local": "polo",
+     "l": -21.4,
+     "n": 12.5,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c5_amostra2",
+     "tipo": "registro",
+     "local": "polo",
+     "l": 18.9,
+     "n": 19.8,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "polo",
+     "l": -9,
+     "n": 33,
+     "guarda": true
+    },
+    {
+     "local": "polo",
+     "l": 9,
+     "n": 33,
+     "guarda": true
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "polo",
+     "texto": "Voe até o Polo Sul e pouse na estação de gelo.",
+     "falas": [
+      [
+       "Professor",
+       "É noite lá embaixo. O frio vai comer a energia dos trajes."
+      ]
+     ]
+    },
+    {
+     "tipo": "descer",
+     "perigo": "frio",
+     "texto": "Desça. A energia agora cai depressa."
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "joana",
+      "marcos",
+      "lia"
+     ],
+     "tempo": 240,
+     "texto": "Reúna as três pessoas antes que a hipotermia chegue.",
+     "falas": [
+      [
+       "Joana",
+       "Estamos espalhados. Meus dedos já não respondem. Rápido."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "cofre"
+     ],
+     "texto": "Descubra o que os dois guardiões protegem.",
+     "falas": [
+      [
+       "Joana",
+       "Os dois aliens da porta nunca saíram do lugar. Não atiraram, não correram. Só esperam."
+      ],
+      [
+       "Faísca",
+       "Bip bip. (Eles não vão atacar. Vá em frente.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "peca_aquecedor"
+     ],
+     "texto": "O motor vai congelar na volta. Pegue a resistência no abrigo do gelo.",
+     "falas": [
+      [
+       "Joana",
+       "Sem a resistência, o motor não aguenta a noite. Está no armário do abrigo."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c5_baliza1",
+      "c5_baliza2",
+      "c5_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c5_amostra1",
+      "c5_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Leve todos para o calor da nave.",
+     "falas": [
+      [
+       "Dra. Sato",
+       "Gravação de 2041. Se alguém abriu esta porta, obrigada por voltar. Cuidem das sementes. E digam aos jardineiros que já podem descansar."
+      ],
+      [
+       "Professor",
+       "Essa voz é da doutora Helena Sato. Ela foi minha professora."
+      ],
+      [
+       "Professor",
+       "Eu era o estagiário da Missão Semente. O envio da ordem de descanso era meu."
+      ]
+     ]
+    },
+    {
+     "tipo": "entregar",
+     "local": "ares",
+     "perigo": "motor",
+     "fimPerigo": false,
+     "texto": "O motor congelou. Leve todos à Base Ares mesmo assim."
+    }
+   ],
+   "epilogo": [
+    [
+     "Professor",
+     "A missão fechou numa sexta-feira. Cortaram o rádio de longo alcance antes de eu transmitir. Eu achei que eles iam desligar sozinhos."
+    ],
+    [
+     "Professor",
+     "Durante quarenta anos eles cuidaram das sementes. Sem sol, por causa da tempestade, começaram a pegar a energia de quem estava perto."
+    ],
+    [
+     "Miguel",
+     "Então a gente termina o que ficou faltando."
+    ]
+   ]
+  },
+  {
+   "id": "c6",
+   "numero": 6,
+   "ato": 2,
+   "titulo": "Pedra que cai",
+   "local": "fobos",
+   "tipo": "Resgate",
+   "recompensa": 150,
+   "imprevisto": "Chuva de asteroides e ar contado",
+   "requer": [
+    "c5"
+   ],
+   "sinopse": "Um minerador em Fobos, com o oxigênio no fim.",
+   "prologo": [
+    "Para enviar a ordem é preciso o rádio de longo alcance, e metade das peças dele foi parar nas luas.",
+    "Em Fobos o minerador Davi ficou preso quando os aliens levaram as baterias da mina."
+   ],
+   "npcs": [
+    {
+     "id": "davi",
+     "nome": "Davi",
+     "cor": 11569710,
+     "local": "fobos",
+     "l": 22,
+     "n": 24
+    }
+   ],
+   "objetos": [
+    {
+     "id": "terminal_f",
+     "tipo": "registro",
+     "local": "fobos",
+     "l": -24,
+     "n": 17,
+     "rotulo": "Baixar o registro da mina"
+    },
+    {
+     "id": "gerador_f",
+     "tipo": "gerador",
+     "local": "fobos",
+     "l": -18,
+     "n": -16,
+     "rotulo": "Coletar combustível"
+    },
+    {
+     "id": "c6_baliza1",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": 33.3,
+     "n": -14.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_baliza2",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": -21.6,
+     "n": 15.3,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_baliza3",
+     "tipo": "terminal",
+     "local": "fobos",
+     "l": 20.0,
+     "n": 21.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c6_amostra1",
+     "tipo": "registro",
+     "local": "fobos",
+     "l": -15.8,
+     "n": -14.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c6_amostra2",
+     "tipo": "registro",
+     "local": "fobos",
+     "l": 22.1,
+     "n": 6.2,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "fobos",
+     "l": -28,
+     "n": 30
+    },
+    {
+     "local": "fobos",
+     "l": 8,
+     "n": 34
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "fobos",
+     "perigo": "asteroides",
+     "texto": "Atravesse a chuva de rochas e pouse em Fobos.",
+     "falas": [
+      [
+       "Professor",
+       "Chuva de rochas na rota. E o Davi tem poucos minutos de ar."
+      ]
+     ]
+    },
+    {
+     "tipo": "ancorar",
+     "fimPerigo": true,
+     "texto": "Ancore a nave: aqui quase não há gravidade.",
+     "falas": [
+      [
+       "Miguel",
+       "Se eu abrir a rampa sem ancorar, a Jangada sai boiando."
+      ]
+     ]
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça. Os pulos aqui são longos."
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "davi"
+     ],
+     "tempo": 200,
+     "texto": "Encontre o Davi antes que o ar acabe.",
+     "falas": [
+      [
+       "Davi",
+       "Tô economizando ar. Vem de mansinho, mas vem logo."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "terminal_f"
+     ],
+     "texto": "Baixe o registro da mina."
+    },
+    {
+     "tipo": "pulsar",
+     "n": 2,
+     "texto": "Derrube os aliens que guardam as baterias."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c6_baliza1",
+      "c6_baliza2",
+      "c6_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c6_amostra1",
+      "c6_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Embarque com o Davi."
+    },
+    {
+     "tipo": "orbita",
+     "texto": "Solte as âncoras e afaste-se de Fobos."
+    }
+   ],
+   "epilogo": [
+    [
+     "Davi",
+     "No registro eles repetem uma palavra no rádio, o tempo todo: “aguardando”."
+    ],
+    [
+     "Professor",
+     "Aguardando a ordem. Os cientistas de Deimos têm o único receptor que entende o código antigo."
+    ]
+   ]
+  },
+  {
+   "id": "c7",
+   "numero": 7,
+   "ato": 2,
+   "titulo": "O ponto mais distante",
+   "local": "deimos",
+   "tipo": "Transporte",
+   "recompensa": 100,
+   "imprevisto": "Combustível contado",
+   "requer": [
+    "c5"
+   ],
+   "sinopse": "Traga a cientista de Deimos e o código antigo.",
+   "prologo": [
+    "Deimos é o posto mais afastado de Marte. Quem vai até lá confere o tanque duas vezes.",
+    "A cientista Noor passou o mês decifrando o código da Missão Semente. Falta uma peça."
+   ],
+   "npcs": [
+    {
+     "id": "noor",
+     "nome": "Noor",
+     "cor": 3122575,
+     "local": "deimos",
+     "l": -20,
+     "n": 25
+    }
+   ],
+   "objetos": [
+    {
+     "id": "gerador_d",
+     "tipo": "gerador",
+     "local": "deimos",
+     "l": 22,
+     "n": -12,
+     "rotulo": "Coletar combustível"
+    },
+    {
+     "id": "receptor",
+     "tipo": "antena",
+     "local": "deimos",
+     "l": 25,
+     "n": 21,
+     "rotulo": "Decifrar o código"
+    },
+    {
+     "id": "c7_baliza1",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": -31.3,
+     "n": -16.6,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_baliza2",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": 22.7,
+     "n": 19.1,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_baliza3",
+     "tipo": "terminal",
+     "local": "deimos",
+     "l": -18.1,
+     "n": 22.7,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c7_amostra1",
+     "tipo": "registro",
+     "local": "deimos",
+     "l": 19.4,
+     "n": -10.6,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c7_amostra2",
+     "tipo": "registro",
+     "local": "deimos",
+     "l": -24.1,
+     "n": 7.1,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "deimos",
+     "l": -6,
+     "n": 36
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "deimos",
+     "texto": "Voe até Deimos e pouse no posto."
+    },
+    {
+     "tipo": "ancorar",
+     "texto": "Ancore a nave."
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça da nave."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "gerador_d"
+     ],
+     "texto": "Colete combustível para a volta."
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "noor"
+     ],
+     "texto": "Encontre a Noor.",
+     "falas": [
+      [
+       "Noor",
+       "Eu tenho nove décimos do código. O resto está no receptor, ali fora."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "receptor"
+     ],
+     "texto": "Termine de decifrar o código no receptor.",
+     "falas": [
+      [
+       "Noor",
+       "Seja gentil com o botão grande."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c7_baliza1",
+      "c7_baliza2",
+      "c7_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c7_amostra1",
+      "c7_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Embarque com a Noor."
+    },
+    {
+     "tipo": "entregar",
+     "local": "ares",
+     "texto": "Transporte a Noor até a Base Ares."
+    }
+   ],
+   "epilogo": [
+    [
+     "Noor",
+     "O código permite duas ordens. Uma manda desligar. A outra troca a tarefa deles."
+    ],
+    [
+     "Noor",
+     "Qualquer uma precisa sair pela antena da Estação Marte I, que está à deriva."
+    ],
+    [
+     "Professor",
+     "Eu vou ficar no rádio. Quem decide é quem esteve lá embaixo."
+    ]
+   ]
+  },
+  {
+   "id": "c8",
+   "numero": 8,
+   "ato": 2,
+   "titulo": "Sinal para casa",
+   "local": "estacao",
+   "tipo": "Evacuação",
+   "recompensa": 200,
+   "imprevisto": "Estação à deriva",
+   "requer": [
+    "c6",
+    "c7"
+   ],
+   "sinopse": "Acople na estação, tire a tripulação e transmita a ordem que ficou quarenta anos esperando.",
+   "prologo": [
+    "A Estação Marte I perdeu o controle quando os aliens chegaram atrás da maior bateria que existe perto de Marte.",
+    "Se a antena voltar, a ordem chega a todos eles de uma vez."
+   ],
+   "npcs": [
+    {
+     "id": "elisa",
+     "nome": "Elisa",
+     "cor": 13652074,
+     "local": "estacao",
+     "l": -22,
+     "n": 20
+    },
+    {
+     "id": "pedro",
+     "nome": "Pedro",
+     "cor": 4874944,
+     "local": "estacao",
+     "l": 24,
+     "n": 17
+    }
+   ],
+   "objetos": [
+    {
+     "id": "ant_1",
+     "tipo": "antena",
+     "local": "estacao",
+     "l": -34,
+     "n": -4,
+     "rotulo": "Alinhar antena oeste"
+    },
+    {
+     "id": "ant_2",
+     "tipo": "antena",
+     "local": "estacao",
+     "l": 34,
+     "n": -4,
+     "rotulo": "Alinhar antena leste"
+    },
+    {
+     "id": "ant_3",
+     "tipo": "antena",
+     "local": "estacao",
+     "l": 0,
+     "n": 40,
+     "rotulo": "Alinhar antena norte"
+    },
+    {
+     "id": "console",
+     "tipo": "console",
+     "local": "estacao",
+     "l": 0,
+     "n": 16,
+     "rotulo": "Enviar a ordem"
+    },
+    {
+     "id": "c8_baliza1",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": -26.0,
+     "n": -27.8,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_baliza2",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": 26.6,
+     "n": 19.2,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_baliza3",
+     "tipo": "terminal",
+     "local": "estacao",
+     "l": -19.8,
+     "n": 18.0,
+     "rotulo": "Instalar baliza"
+    },
+    {
+     "id": "c8_amostra1",
+     "tipo": "registro",
+     "local": "estacao",
+     "l": 0.0,
+     "n": 37.0,
+     "rotulo": "Copiar os dados"
+    },
+    {
+     "id": "c8_amostra2",
+     "tipo": "registro",
+     "local": "estacao",
+     "l": -31.0,
+     "n": -3.6,
+     "rotulo": "Copiar os dados"
+    }
+   ],
+   "zeladores": [
+    {
+     "local": "estacao",
+     "l": -14,
+     "n": 30
+    },
+    {
+     "local": "estacao",
+     "l": 14,
+     "n": 30
+    },
+    {
+     "local": "estacao",
+     "l": 0,
+     "n": 6
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "pousar",
+     "local": "estacao",
+     "perigo": "asteroides",
+     "texto": "Acople na doca da Estação Marte I.",
+     "falas": [
+      [
+       "Professor",
+       "A estação está no meio de um campo de destroços. Mirem na doca."
+      ]
+     ]
+    },
+    {
+     "tipo": "ancorar",
+     "fimPerigo": true,
+     "texto": "Trave a nave na doca."
+    },
+    {
+     "tipo": "descer",
+     "texto": "Desça no convés."
+    },
+    {
+     "tipo": "resgatar",
+     "npcs": [
+      "elisa",
+      "pedro"
+     ],
+     "texto": "Encontre Elisa e Pedro.",
+     "falas": [
+      [
+       "Elisa",
+       "Comandante Elisa. Estávamos contando os minutos."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "ant_1",
+      "ant_2",
+      "ant_3"
+     ],
+     "texto": "Alinhe as três antenas.",
+     "falas": [
+      [
+       "Elisa",
+       "São três antenas. Uma de cada lado do convés."
+      ]
+     ]
+    },
+    {
+     "tipo": "pulsar",
+     "n": 3,
+     "texto": "Os aliens querem a bateria da antena. Segure-os com as armas ou com o pulso (Q).",
+     "falas": [
+      [
+       "Alien",
+       "ENERGIA. NECESSÁRIA. SEMENTES. AGUARDANDO."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "console"
+     ],
+     "texto": "Vá ao console central e envie a ordem."
+    },
+    {
+     "tipo": "escolha",
+     "texto": "Escolha a ordem a transmitir."
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c8_baliza1",
+      "c8_baliza2",
+      "c8_baliza3"
+     ],
+     "texto": "Instale três balizas de socorro. Cada uma recarrega o ar do traje.",
+     "falas": [
+      [
+       "Professor",
+       "Antes de sair, marquem o local. Três balizas bastam para a próxima nave."
+      ]
+     ]
+    },
+    {
+     "tipo": "usar",
+     "objetos": [
+      "c8_amostra1",
+      "c8_amostra2"
+     ],
+     "texto": "Copie os dados dos dois registros espalhados pela área.",
+     "falas": [
+      [
+       "Professor",
+       "Os registros contam o que aconteceu aqui. Tragam uma cópia dos dois."
+      ],
+      [
+       "Faísca",
+       "Bip bip! (Eu aviso se vier alguém.)"
+      ]
+     ]
+    },
+    {
+     "tipo": "embarcar",
+     "texto": "Leve a tripulação para a Jangada."
+    },
+    {
+     "tipo": "orbita",
+     "texto": "Solte as âncoras e volte para casa."
+    }
+   ],
+   "epilogo": [
+    [
+     "Professor",
+     "Sinal recebido na Terra. Marte está no ar de novo."
+    ]
+   ]
+  }
+ ],
+ "escolha": {
+  "titulo": "A ordem esperada há quarenta anos",
+  "texto": "Os aliens pararam diante de você. A antena está pronta. Que ordem a Jangada transmite?",
+  "opcoes": [
+   {
+    "id": "descansar",
+    "rotulo": "Podem descansar",
+    "detalhe": "Desligar os jardineiros, como a doutora Sato pediu.",
+    "falas": [
+     [
+      "Alien",
+      "ORDEM RECEBIDA. DESCANSO. OBRIGADO."
+     ],
+     [
+      "Faísca",
+      "Bip… (Boa noite.)"
+     ]
+    ]
+   },
+   {
+    "id": "plantar",
+    "rotulo": "Plantem conosco",
+    "detalhe": "Trocar a tarefa: os jardineiros passam a reconstruir a colônia.",
+    "falas": [
+     [
+      "Alien",
+      "ORDEM RECEBIDA. NOVA TAREFA. PLANTAR. COM PESSOAS."
+     ],
+     [
+      "Faísca",
+      "Bip bip! (Eles ficaram azuis!)"
+     ]
+    ]
+   }
+  ]
+ },
+ "finais": {
+  "descansar": [
+   {
+    "titulo": "Luzes apagadas",
+    "texto": "Um a um, os olhos verdes se apagaram. As baterias roubadas voltaram para as bases, empilhadas e etiquetadas por quem nunca soube deixar bagunça."
+   },
+   {
+    "titulo": "O céu limpa",
+    "texto": "A tempestade acabou onze dias depois. O Cofre de Sementes agora tem guardas humanos, em turnos. Carlos pegou o primeiro. Lucas reclamou do segundo."
+   },
+   {
+    "titulo": "Fim",
+    "texto": "O Professor foi até o polo e ficou um bom tempo diante da porta. Na volta, disse apenas: “Entregue, professora.”"
+   }
+  ],
+  "plantar": [
+   {
+    "titulo": "Olhos azuis",
+    "texto": "Os aliens devolveram as baterias e passaram a varrer a poeira dos painéis. Nunca foram tão rápidos."
+   },
+   {
+    "titulo": "A primeira estufa",
+    "texto": "Seis meses depois, a Base Ares colheu o primeiro tomate plantado em solo de Marte. Faísca se recusa a sair de perto dele."
+   },
+   {
+    "titulo": "Fim",
+    "texto": "O Professor agora dá aula de manhã e cuida da estufa à tarde. Os jardineiros prestam mais atenção que os alunos."
+   }
+  ],
+  "secreto": [
+   {
+    "titulo": "A fita inteira",
+    "texto": "Com os oito fragmentos, Faísca reconstruiu a última gravação da doutora Helena Sato."
+   },
+   {
+    "titulo": "Dra. Sato, 2041",
+    "texto": "“Vão cortar nosso rádio hoje. Se o menino não conseguir transmitir, ninguém ponha a culpa nele. Fui eu que deixei a ordem para a última hora.”"
+   },
+   {
+    "titulo": "Para o estagiário",
+    "texto": "“E você, se um dia ouvir isto: ensine alguém. É assim que a gente conserta o que não deu tempo.” O Professor ouviu duas vezes."
+   }
+  ]
+ },
+ "derrota": [
+  {
+   "titulo": "Programa encerrado",
+   "texto": "Três missões fracassadas. O conselho da colônia recolheu a Jangada. Em algum lugar na poeira, as luzes verdes continuam esperando."
+  }
+ ],
+ "segredos": [
+  {
+   "id": "s_ares",
+   "local": "ares",
+   "l": 47,
+   "n": -8,
+   "modelo": "placa",
+   "titulo": "A placa dos pioneiros",
+   "texto": "Uma placa riscada pela areia: “Missão Marte Unifor. Foi aqui que três estudantes juraram que o código ia compilar.” Atrás dela, um chip de memória com um broto desenhado."
+  },
+  {
+   "id": "s_hellas",
+   "local": "hellas",
+   "l": 34,
+   "n": 34,
+   "modelo": "rover",
+   "titulo": "O rover avô",
+   "texto": "Um rover coberto de poeira, parado há décadas. Ao tocar nele, uma luz fraca acende e ele grava a sua foto. Na memória há um fragmento da fita de Sato."
+  },
+  {
+   "id": "s_marineris",
+   "local": "marineris",
+   "l": -34,
+   "n": 12,
+   "modelo": "pato",
+   "titulo": "O primeiro depurador",
+   "texto": "Um pato de borracha com crachá: “Explique o erro para ele antes de chamar o Professor.” Dentro dele chacoalha um chip."
+  },
+  {
+   "id": "s_olimpo",
+   "local": "olimpo",
+   "l": -4,
+   "n": -40,
+   "modelo": "capsula",
+   "titulo": "Cápsula do tempo",
+   "texto": "Uma cápsula de 2041 com uma foto da equipe Semente. Na ponta, um rapaz magro de óculos segura um rádio. Você reconhece os óculos."
+  },
+  {
+   "id": "s_polo",
+   "local": "polo",
+   "l": -36,
+   "n": -14,
+   "modelo": "boneco",
+   "titulo": "Boneco de neve",
+   "texto": "Três bolas de gelo com dois olhos verdes feitos de cristal. Alguém, ou alguma coisa, brincou aqui. No lugar do nariz há um chip."
+  },
+  {
+   "id": "s_fobos",
+   "local": "fobos",
+   "l": 36,
+   "n": -16,
+   "modelo": "ossos",
+   "titulo": "Os ossos de Fobos",
+   "texto": "Um esqueleto enorme. Na etiqueta: “Cenário do filme Terror em Fobos, não remover.” Embaixo da costela, um chip."
+  },
+  {
+   "id": "s_deimos",
+   "local": "deimos",
+   "l": -34,
+   "n": -18,
+   "modelo": "visitante",
+   "titulo": "O visitante",
+   "texto": "Uma criatura sentada numa caixa acena, entrega um chip e coloca um dedo na frente da boca. Ninguém acreditaria no seu relatório."
+  },
+  {
+   "id": "s_estacao",
+   "local": "estacao",
+   "l": -28,
+   "n": -30,
+   "modelo": "caixapreta",
+   "titulo": "A caixa-preta",
+   "texto": "A caixa-preta da Missão Semente. A etiqueta tem a letra de Sato: “Oitava parte. Juntem tudo antes de julgar alguém.”"
+  }
+ ],
+ "geradores": [
+  {
+   "id": "g_ares",
+   "local": "ares",
+   "l": 30,
+   "n": 7
+  },
+  {
+   "id": "g_polo",
+   "local": "polo",
+   "l": -16,
+   "n": -18
+  },
+  {
+   "id": "g_olimpo",
+   "local": "olimpo",
+   "l": 18,
+   "n": -24
+  }
+ ],
+ "melhorias": [
+  {
+   "id": "tanque",
+   "nome": "Tanque",
+   "efeito": "+25 de combustível máximo por nível"
+  },
+  {
+   "id": "casco",
+   "nome": "Casco",
+   "efeito": "+25 de casco máximo por nível"
+  },
+  {
+   "id": "trem",
+   "nome": "Trem de pouso",
+   "efeito": "Rochas e impactos causam menos dano"
+  },
+  {
+   "id": "aquecedor",
+   "nome": "Aquecedor",
+   "efeito": "O frio gasta menos energia"
+  },
+  {
+   "id": "motor",
+   "nome": "Motor",
+   "efeito": "+20% de velocidade máxima por nível no voo manual"
+  }
+ ]
+}
