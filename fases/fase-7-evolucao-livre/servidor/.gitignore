@@ -1,0 +1,10 @@
+build/
+.gradle/
+out/
+dados/
+*.mv.db
+*.trace.db
+*.db
+.env
+local.properties
+ranking.json

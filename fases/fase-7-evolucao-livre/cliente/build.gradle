@@ -1,0 +1,20 @@
+// Versoes fixas do projeto (equipe/REGRAS_COMUNS.md, secao 3).
+ext {
+    gdxVersion = '1.12.1'
+    junitVersion = '5.10.2'
+}
+
+// O modulo android tem plugin proprio e fica fora da configuracao de bibliotecas Java.
+configure(subprojects.findAll { it.name != "android" }) {
+    apply plugin: 'java-library'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}
