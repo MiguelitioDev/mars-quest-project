@@ -24,3 +24,10 @@ jobs:
             echo "=== $dir ==="
             (cd "$dir" && chmod +x gradlew && ./gradlew test --console=plain)
           done
+      - name: APK de depuração
+        working-directory: fases/fase-6-android/cliente
+        run: ./gradlew android:assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: fases/fase-6-android/cliente/android/build/outputs/apk/debug/*.apk
