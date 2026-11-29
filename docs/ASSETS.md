@@ -17,7 +17,8 @@ Estes dois créditos precisam aparecer no README, no relatório e na tela de cr�
 |---|---|---|
 | [Space Kit 2.0](https://kenney.nl/assets/space-kit) | Kenney | peças de base, máquinas, rochas com cristal, meteoro, rover e alienígena do cenário |
 | [Particle Pack](https://kenney.nl/assets/particle-pack) | Kenney | `efeitos/particulas.png` (chamas, fumaça e pedriscos, montados em uma folha) |
-| [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) | Quaternius | quatro cascos de nave, rochas e carro de Marte |
+| [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) | Quaternius | quatro cascos de nave, rochas, carro de Marte e o alien (cópia obtida no OpenGameArt) |
+| Animated Mech Pack (março de 2021, cópia do OpenGameArt) | Quaternius | chefão (robô "Leela") |
 | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) | Quaternius | movimentos do astronauta (`personagem/clipes.bin`), adaptados ao esqueleto do jogo |
 | [Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0) | Kay Lousberg | construções das bases |
 | [ambientCG](https://ambientcg.com): Ground054 e Rock030 | ambientCG | `texturas/terreno.jpg` (detalhe do terreno) |
@@ -37,7 +38,10 @@ Os gráficos vêm do protótipo jogável da própria equipe ("jogo espelho") e f
 | `obj/casco_{falcao,arraia,libelula,besouro}` | Ultimate Space Kit | cascos alternativos, convertidos para cor por vértice e reescalados |
 | `obj/q_pedra1` a `q_pedra5`, `obj/q_rover` | Ultimate Space Kit | convertidos para cor por vértice |
 | `obj/k_*` (12) | Space Base Bits | convertidos para cor por vértice; pás da turbina separadas |
-| `obj/{alien,bones,craft_cargoA,craft_miner,craterLarge,gate_complex}` | Space Kit | cópia; o jogo troca as cores pela paleta própria |
+| `obj/alien` | Ultimate Space Kit, "Enemy Small" | pose de repouso, 1,2 m de altura, cor da textura gravada por vértice |
+| `obj/chefao` | Animated Mech Pack, "Leela" | pose de repouso, 3,2 m de altura, textura gravada por vértice |
+| `obj/alien_visitante` | Space Kit, `alien` | só renomeado, para o nome `alien` ficar com o inimigo |
+| `obj/{bones,craft_cargoA,craft_miner,craterLarge,gate_complex}` | Space Kit | cópia; o jogo troca as cores pela paleta própria |
 | `obj/{hangar_largeA,hangar_roundGlass,machine_barrelLarge,machine_generator}` | Space Kit | idem |
 | `obj/{machine_generatorLarge,machine_wireless,meteor_detailed,monorail_trackSupport}` | Space Kit | idem |
 | `obj/{rock_crystalsLargeA,rock_crystalsLargeB,rocket_fuelA,rover}` | Space Kit | idem |
@@ -65,7 +69,9 @@ Os gráficos vêm do protótipo jogável da própria equipe ("jogo espelho") e f
 
 ## Pendências
 
-- **Alien e chefão:** aguardam o resumo do que ainda será adicionado. O pacote Animated Mech Pack (Quaternius, CC0) já foi baixado e **não** está no repositório.
+- **Animação do alien e do chefão:** os modelos estão parados; os movimentos dos pacotes ainda serão convertidos.
+- **Regras do chefão:** não estão no design; pertencem à Fase 7.
+- **Outros inimigos baixados e sem uso:** "Enemy Large", "Enemy Flying" e os robôs George, Mike e Stan.
 - **Sons e músicas** do jogo espelho (Kenney CC0 e Scott Buckley CC BY 4.0): entram em `assets/audio/`, que é área do Carlos.
 
 ## Decisão da equipe (27/11/2026)
