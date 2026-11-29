@@ -31,6 +31,7 @@ Cópia da Fase 6 (`cliente/`) e do servidor da Fase 5 (`servidor/`, sem alteraç
 | Alt (segurar) | soltar o cursor para clicar nos botões |
 | Botão esquerdo ou R | atirar, a pé |
 | 1, 2, 3 | escolher a arma |
+| Y | mudar o clima (demonstraÃ§Ã£o) |
 | F11 | alternar entre tela cheia e janela |
 
 ## Limitações
