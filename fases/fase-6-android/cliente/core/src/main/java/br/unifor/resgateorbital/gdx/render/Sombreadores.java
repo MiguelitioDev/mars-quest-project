@@ -1,5 +1,7 @@
 package br.unifor.resgateorbital.gdx.render;
 
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
 /** Todos os programas GLSL do jogo. */
@@ -504,6 +506,10 @@ public final class Sombreadores {
 
     private static ShaderProgram compilar(String nome, String vertice, String fragmento) {
         ShaderProgram.pedantic = false;
+        if (Gdx.app.getType() == Application.ApplicationType.Android) {
+            vertice = AdaptadorDeSombreador.paraCelular(vertice);
+            fragmento = AdaptadorDeSombreador.paraCelular(fragmento);
+        }
         ShaderProgram p = new ShaderProgram(vertice, fragmento);
         if (!p.isCompiled()) {
             throw new IllegalStateException("Sombreador " + nome + " nao compilou:\n" + p.getLog());

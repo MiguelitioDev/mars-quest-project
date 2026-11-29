@@ -168,11 +168,38 @@ public final class Interface implements Disposable {
         paineis.add(new float[] {x, y, w, h});
     }
 
+    private ControlesDeToque controles;
+
+    /** Passa a desenhar os controles do celular. */
+    void usarToque(ControlesDeToque novos) {
+        controles = novos;
+    }
+
+    /** Alavanca e botoes redondos, desenhados como quadros; as posicoes vem em pixels. */
+    private void desenharControles() {
+        if (controles == null || !controles.visivel()) {
+            return;
+        }
+        float r = controles.raioDaAlavanca() / escala;
+        float x = controles.alavancaX() / escala;
+        float y = controles.alavancaY() / escala;
+        moldura(x - r, y - r, 2 * r, 2 * r, LINHA, 3);
+        caixa(x - r * 0.25f, y - r * 0.25f, r * 0.5f, r * 0.5f, PAINEL);
+        for (ControlesDeToque.Botao b : controles.botoes()) {
+            float lado = b.raio() / escala;
+            float bx = b.x() / escala;
+            float by = b.y() / escala;
+            caixa(bx - lado, by - lado, 2 * lado, 2 * lado, PAINEL);
+            moldura(bx - lado, by - lado, 2 * lado, 2 * lado, LINHA, 2);
+            centrado(fontes.media, b.rotulo(), bx, by - 8, TEXTO);
+        }
+    }
+
     // ------------------------------------------------------------ quadro
     public void desenhar(String medidor) {
         int w = Gdx.graphics.getWidth();
         int h = Gdx.graphics.getHeight();
-        escala = (float) Mat.limitar(Math.min(h / 760.0, w / 1080.0), 0.62, 2.0);
+        escala = LayoutResponsivo.escala(w, h, controles != null);
         largura = w / escala;
         altura = h / escala;
         boolean estavaSobre = sobre(jogo.entrada.mouseX() / escala, jogo.entrada.mouseY() / escala);
@@ -193,6 +220,10 @@ public final class Interface implements Disposable {
             case RANKING -> ranking();
             case CONTA -> conta();
             case GLOBAL -> rankingGlobal();
+        }
+        desenharControles();
+        if (controles != null) {
+            Gdx.input.setOnscreenKeyboardVisible(jogo.tela() == Jogo.Tela.CONTA);
         }
         lote.end();
     }
@@ -339,6 +370,11 @@ public final class Interface implements Disposable {
         float y = altura - h - 20;
         if (largura < 1180) {
             y -= 70;
+        }
+        if (controles != null) {
+            // No celular os cantos de baixo sao da alavanca e dos botoes: a fala sobe para o alto.
+            x = (largura - w) / 2;
+            y = 12;
         }
         caixa(x, y, w, h, PAINEL_FORTE);
         moldura(x, y, w, h, TEXTO, 2);

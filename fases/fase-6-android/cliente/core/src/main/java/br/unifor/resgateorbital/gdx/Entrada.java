@@ -32,6 +32,8 @@ public final class Entrada extends InputAdapter {
     public boolean sobreInterface;
     /** Nos testes automaticos o mouse de verdade nao pode pilotar. */
     public boolean ignorarMouse;
+    /** No celular o dedo na tela nao mira a nave: quem pilota e a alavanca. */
+    public boolean semMira;
 
     @Override
     public boolean keyDown(int tecla) {
@@ -157,7 +159,7 @@ public final class Entrada extends InputAdapter {
         double setaY = par(Keys.UP, Keys.DOWN);
         double miraX = 0;
         double miraY = 0;
-        if (mouseNaJanela && !sobreInterface && !ignorarMouse) {
+        if (mouseNaJanela && !sobreInterface && !ignorarMouse && !semMira) {
             double raio = Math.min(Gdx.graphics.getWidth(), Gdx.graphics.getHeight()) * 0.42;
             miraX = zonaMorta(Mat.limitar((mouseX - Gdx.graphics.getWidth() / 2.0) / raio, -1, 1));
             miraY = zonaMorta(Mat.limitar(-(mouseY - Gdx.graphics.getHeight() / 2.0) / raio, -1, 1));

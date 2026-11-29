@@ -38,6 +38,15 @@ public final class ResgateOrbital extends ApplicationAdapter {
         this.roteiroDeTeste = roteiroDeTeste;
     }
 
+    private boolean toque;
+    private ControlesDeToque controles;
+
+    /** Usado pelo celular: liga a alavanca, os botoes na tela e a escala maior. */
+    public ResgateOrbital comToque() {
+        toque = true;
+        return this;
+    }
+
     @Override
     public void create() {
         Historia historia = LeitorDeHistoria.ler(Gdx.files.internal("historia.json"));
@@ -68,7 +77,15 @@ public final class ResgateOrbital extends ApplicationAdapter {
         cena.redimensionar(Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
         cena.prepararJogo();
         interfaceDoJogo = new Interface(jogo, fontes, som, () -> Gdx.app.exit());
-        Gdx.input.setInputProcessor(jogo.entrada);
+        if (toque) {
+            jogo.entrada.semMira = true;
+            controles = new ControlesDeToque(jogo.entrada, () -> jogo.tela() == Jogo.Tela.JOGO);
+            controles.redimensionar(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            interfaceDoJogo.usarToque(controles);
+            Gdx.input.setInputProcessor(controles);
+        } else {
+            Gdx.input.setInputProcessor(jogo.entrada);
+        }
         if (roteiroDeTeste != null) {
             teste = new RoteiroDeTeste(Gdx.files.absolute(roteiroDeTeste), jogo, cena, this);
         }
@@ -76,6 +93,9 @@ public final class ResgateOrbital extends ApplicationAdapter {
 
     @Override
     public void resize(int largura, int altura) {
+        if (largura > 0 && altura > 0 && controles != null) {
+            controles.redimensionar(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        }
         if (largura > 0 && altura > 0 && cena != null) {
             cena.redimensionar(Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
         }
