@@ -1,14 +1,32 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'com.android.application') {
+                useModule("com.android.tools.build:gradle:${requested.version}")
+            }
+        }
     }
 }
 
 dependencyResolutionManagement {
     repositories {
+        google()
         mavenCentral()
     }
 }
 
 rootProject.name = 'resgate-orbital'
 include 'core', 'lwjgl3'
+
+// O modulo de celular so entra quando ha Android SDK: sem ele, o computador compila normalmente.
+def temSdk = System.getenv('ANDROID_HOME') || System.getenv('ANDROID_SDK_ROOT') || file('local.properties').exists()
+if (temSdk) {
+    include 'android'
+} else {
+    logger.lifecycle('Android SDK não encontrado: o módulo android foi ignorado.')
+}

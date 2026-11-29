@@ -4,7 +4,8 @@ ext {
     junitVersion = '5.10.2'
 }
 
-subprojects {
+// O modulo android tem plugin proprio e fica fora da configuracao de bibliotecas Java.
+configure(subprojects.findAll { it.name != "android" }) {
     apply plugin: 'java-library'
 
     java {
