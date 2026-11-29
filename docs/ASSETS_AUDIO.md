@@ -1,62 +1,37 @@
 # Assets de Áudio — Resgate Orbital
 
-Todos os arquivos de áudio em `assets/audio/` são **100% originais**, gerados de forma determinística pelo script
-`tools/audio/GeradorDeSons.java` usando exclusivamente a biblioteca padrão do Java 17, sem bibliotecas externas, sem downloads e sem material de terceiros.
+Este documento registra a origem e as licenças de todos os arquivos de áudio utilizados no projeto **Resgate Orbital**.
 
-## Formato padrão
+## 1. Áudio utilizado no jogo 3D (`fases/fase-4-interface-3d` a `fase-7-evolucao-livre`)
 
-- **Formato:** WAV PCM linear não comprimido
-- **Canais:** 1 (mono)
-- **Taxa de amostragem:** 22.050 Hz
-- **Profundidade:** 16 bits (signed little-endian)
+Os clientes 3D em `core/assets/audio/` utilizam efeitos sonoros da **Kenney (CC0)** e músicas de **Scott Buckley
+(CC BY 4.0)**.
 
-## Como regenerar os arquivos
+### Músicas — crédito obrigatório (CC BY 4.0)
 
-Na raiz do repositório:
+| Arquivo | Obra | Autor | Licença | Alterações |
+|---|---|---|---|---|
+| `Starfire.mp3` | Starfire | Scott Buckley ([scottbuckley.com.au](https://www.scottbuckley.com.au)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recomprimida para 112 kbps |
+| `Aurora.mp3` | Aurora | Scott Buckley ([scottbuckley.com.au](https://www.scottbuckley.com.au)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recomprimida para 112 kbps |
+| `EyesInTheVoid.mp3` | Eyes In The Void | Scott Buckley ([scottbuckley.com.au](https://www.scottbuckley.com.au)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Recomprimida para 112 kbps |
+
+### Efeitos sonoros — domínio público (CC0)
+
+| Pacote / Origem | Autor | Licença | Arquivos em `core/assets/audio/` |
+|---|---|---|---|
+| Sci-Fi Sounds / Impact Sounds / Interface Sounds / RPG Audio | [Kenney](https://kenney.nl/assets) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `computerNoise_000.ogg`, `confirmation_001.ogg`, `doorClose_000.ogg`, `doorOpen_000.ogg`, `engineCircular_000.ogg`, `explosionCrunch_000.ogg`, `footstep_concrete_000.ogg`, `footstep_concrete_001.ogg`, `footstep_concrete_002.ogg`, `footstep_snow_000.ogg`, `footstep_snow_001.ogg`, `footstep_snow_002.ogg`, `forceField_000.ogg`, `forceField_001.ogg`, `impactMetal_light_000.ogg`, `impactMetal_light_002.ogg`, `impactPlate_light_001.ogg`, `lowFrequency_explosion_000.ogg`, `select_001.ogg`, `spaceEngineLow_000.ogg`, `thrusterFire_000.ogg`, `tick_001.ogg` |
+
+## 2. Áudios sintetizados pela equipe (`assets/audio/`)
+
+Os 17 arquivos `.wav` em `assets/audio/` são **100% originais**, gerados de forma determinística pelo programa
+`tools/audio/GeradorDeSons.java` usando exclusivamente a biblioteca padrão do Java 17 (mono, 22.050 Hz, 16 bits PCM):
 
 ```bash
 java tools/audio/GeradorDeSons.java
 ```
 
-## Catálogo de áudios
-
-### Efeitos sonoros
-
-| Arquivo | Duração | Loop | Descrição da síntese |
-|---|---:|---|---|
-| `pulo.wav` | 0,250 s | não | Varredura ascendente (190 Hz → 550 Hz) com seno e triângulo |
-| `resgate.wav` | 0,580 s | não | Arpejo maior em 3 notas (C5, E5, G5) com harmônicos suaves |
-| `dano.wav` | 0,350 s | não | Dente-de-serra descendente (165 Hz → 50 Hz) com ruído filtrado |
-| `decolagem.wav` | 1,600 s | não | Subida de turbina (55 Hz → 240 Hz) somada a ruído grave filtrado |
-| `pouso.wav` | 0,700 s | não | Queda exponencial de frequência (178 Hz → 38 Hz) e impacto amortecido |
-| `coleta.wav` | 0,300 s | não | Duas notas agudas (A5 → E6) com ataque rápido |
-| `alerta.wav` | 0,800 s | não | Dois pulsos de aviso alternando 880 Hz e 660 Hz |
-| `vitoria.wav` | 1,500 s | não | Fanfarra em 4 notas (C5, E5, G5, C6) finalizando em acorde maior |
-| `derrota.wav` | 1,400 s | não | Sequência descendente em 3 notas (E4, D4, A3) com decaimento lento |
-
-### Loops contínuos (motor e ambientes)
-
-Todos os loops utilizam ciclos inteiros de frequência e ruído com filtro circular para evitar estalos na emenda.
-
-| Arquivo | Duração | Loop | Descrição da síntese |
-|---|---:|---|---|
-| `motor.wav` | 2,000 s | sim | Harmônicos graves (55, 110, 165 Hz), LFO em 2 Hz e ruído passa-baixa circular |
-| `ambiente.wav` | 30,000 s | sim | Pad harmônico diurno em ciclos exatos, brisa marciana circular e sinos espaçados |
-| `ambiente_noite.wav` | 30,000 s | sim | Drone noturno mais grave e contido, vento filtrado circular e notas esparsas |
-
-### Vozes de diálogo (bips retrô)
-
-Bips curtos (48 ms a 76 ms), originais, com altura e forma de onda próprias para cada personagem.
-
-| Arquivo | Duração | Frequência | Forma de onda / timbre |
-|---|---:|---|---|
-| `voz_professor.wav` | 0,068 s | 235 → 255 Hz | Onda triangular com harmônico suave (tom médio-grave acolhedor) |
-| `voz_engenheiro.wav` | 0,054 s | 320 → 310 Hz | Onda quadrada filtrada (tom firme e prático) |
-| `voz_astronauta.wav` | 0,048 s | 440 → 475 Hz | Onda senoidal com leve brilho triangular (tom ágil e limpo) |
-| `voz_cientista.wav` | 0,060 s | 560 → 615 Hz | Dente-de-serra suavizada com leve vibrato (tom agudo e curioso) |
-| `voz_narrador.wav` | 0,076 s | 165 → 160 Hz | Senoide com sub-harmônico (tom grave e estável) |
-
-## Licença e autoria
-
-- **Autor:** equipe do projeto (Carlos Levir), via programa `tools/audio/GeradorDeSons.java`.
-- **Origem:** síntese matemática própria (nenhum trecho copiado de jogos ou bancos externos).
+| Categoria | Arquivos | Duração |
+|---|---|---|
+| Efeitos | `pulo.wav` (0,250 s), `coleta.wav` (0,300 s), `dano.wav` (0,350 s), `resgate.wav` (0,580 s), `pouso.wav` (0,700 s), `alerta.wav` (0,800 s), `derrota.wav` (1,400 s), `vitoria.wav` (1,500 s), `decolagem.wav` (1,600 s) | 0,25 s – 1,60 s |
+| Loops contínuos | `motor.wav` (2,000 s), `ambiente.wav` (30,000 s), `ambiente_noite.wav` (30,000 s) | 2,00 s – 30,00 s |
+| Vozes (bips retrô) | `voz_astronauta.wav` (0,048 s), `voz_engenheiro.wav` (0,054 s), `voz_cientista.wav` (0,060 s), `voz_professor.wav` (0,068 s), `voz_narrador.wav` (0,076 s) | 48 ms – 76 ms |
