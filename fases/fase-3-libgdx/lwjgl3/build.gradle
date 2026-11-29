@@ -1,0 +1,23 @@
+apply plugin: 'application'
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+application {
+    mainClass = 'br.unifor.resgateorbital.desktop.Lwjgl3Launcher'
+}
+
+run {
+    workingDir = rootProject.file('core/assets')
+    standardInput = System.in
+}
+
+tasks.register('baixarBibliotecas') {
+    doLast {
+        configurations.runtimeClasspath.files.each { println it.name }
+    }
+}

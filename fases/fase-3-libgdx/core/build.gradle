@@ -1,0 +1,33 @@
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+    }
+}
+
+// O dominio nao pode conhecer a libGDX: a verificacao falha o build se alguem importar.
+tasks.register('dominioSemGdx') {
+    def fontes = fileTree('src/main/java/br/unifor/resgateorbital/domain')
+    inputs.files(fontes)
+    doLast {
+        def culpados = fontes.files.findAll { it.text.contains('com.badlogic') }
+        if (culpados) {
+            throw new GradleException("domain nao pode usar libGDX: ${culpados*.name}")
+        }
+    }
+}
+check.dependsOn 'dominioSemGdx'
+
+// Baixa as bibliotecas de uma vez, para depois compilar sem internet.
+tasks.register('baixarBibliotecas') {
+    doLast {
+        configurations.testRuntimeClasspath.files.each { println it.name }
+    }
+}
