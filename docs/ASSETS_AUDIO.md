@@ -1,8 +1,7 @@
 # Assets de Áudio — Resgate Orbital
 
 Todos os arquivos de áudio em `assets/audio/` são **100% originais**, gerados de forma determinística pelo script
-`tools/audio/gerar_sons.py` usando exclusivamente a biblioteca padrão do Python 3 (`math`, `os`, `random`, `struct`,
-`wave`), sem bibliotecas externas, sem downloads e sem material de terceiros.
+`tools/audio/GeradorDeSons.java` usando exclusivamente a biblioteca padrão do Java 17, sem bibliotecas externas, sem downloads e sem material de terceiros.
 
 ## Formato padrão
 
@@ -16,7 +15,7 @@ Todos os arquivos de áudio em `assets/audio/` são **100% originais**, gerados 
 Na raiz do repositório:
 
 ```bash
-python tools/audio/gerar_sons.py
+java tools/audio/GeradorDeSons.java
 ```
 
 ## Catálogo de áudios
@@ -59,5 +58,5 @@ Bips curtos (48 ms a 76 ms), originais, com altura e forma de onda próprias par
 
 ## Licença e autoria
 
-- **Autor:** equipe do projeto (Carlos Levir), via script `tools/audio/gerar_sons.py`.
+- **Autor:** equipe do projeto (Carlos Levir), via programa `tools/audio/GeradorDeSons.java`.
 - **Origem:** síntese matemática própria (nenhum trecho copiado de jogos ou bancos externos).
