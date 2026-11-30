@@ -4,17 +4,17 @@
 **Integrantes:** Carlos Levir (`@carloslevi00-lang`), Lucas Bandeira (`@LucasBandeiraa`) e Miguel (`@MiguelitioDev`)
 **Repositório:** https://github.com/MiguelitioDev/mars-quest-project
 **Quadro Kanban:** https://github.com/users/carloslevi00-lang/projects/1
+**Baixar e jogar:** https://github.com/MiguelitioDev/mars-quest-project/releases/tag/jogar
 
 ---
 
 ## 1. Arquitetura e decisões técnicas
 
-O projeto evoluiu o jogo **Missão Marte Unifor** para **Resgate Orbital** de forma incremental em 8 fases
-independentes (`fases/fase-0-console` a `fases/fase-7-evolucao-livre`), todas integradas na branch `main`
-(`441eba8`) e compiláveis isoladamente em **Java 17**.
+O projeto evoluiu o jogo **Missão Marte Unifor** para **Resgate Orbital** em 8 fases independentes
+(`fases/fase-0-console` a `fases/fase-7-evolucao-livre`), cada uma compilável isoladamente em **Java 17**.
 
-A separação em camadas isola as regras puras (`domain` e `application`) de detalhes de interface (`console`, `gdx`,
-`lwjgl3`, `android`) e de persistência/rede (`infrastructure` e `servidor/`):
+As regras puras (`domain` e `application`) ficam separadas de interface (`console`, `gdx`, `lwjgl3`, `android`) e de
+persistência e rede (`infrastructure` e `servidor/`):
 
 ```text
 Console / libGDX (lwjgl3, android) ──► application (SessaoDeJogo, Campanha, portas) ──► domain (regras puras)
@@ -23,18 +23,20 @@ Console / libGDX (lwjgl3, android) ──► application (SessaoDeJogo, Campanha
                                    infrastructure (JSON local / HttpURLConnection) ──► Servidor Spring Boot (REST + JWT + H2)
 ```
 
-- **Independência de plataforma:** nenhum arquivo em `domain/`, `application/` ou `infrastructure/` importa
-  `com.badlogic.*`, validado automaticamente por `java tools/Verificar.java` e por `ArquiteturaTest`.
-- **Cliente HTTP compatível com Android:** `RankingGlobalHttp` utiliza `java.net.HttpURLConnection` em thread própria
-  com timeout de 4 s e retorno via `Gdx.app.postRunnable`, evitando travar a renderização e mantendo compatibilidade com
-  Android (`minSdk 26`).
-- **Servidor independente (Fase 5):** aplicação Spring Boot 4.1.2 com Gradle Wrapper 9.8.2, H2 em arquivo
-  (`MISSAOMARTE_DADOS`), senhas em hash BCrypt, autenticação JWT stateless (`jjwt 0.12.6`) com segredo obrigatório via
-  `MISSAOMARTE_JWT_SEGREDO` (sem valor padrão) e DTOs em todos os controllers (entidades JPA nunca saem na API).
+- **Independência de plataforma:** nenhuma classe de regra importa `com.badlogic.*`; `java tools/Verificar.java` e os
+  testes de arquitetura conferem isso.
+- **Um código, duas plataformas:** o módulo `core` é o mesmo no PC e no Android. `lwjgl3` abre a janela; `android`
+  cria a Activity e liga os controles por toque. Os sombreadores são adaptados em tempo de execução.
+- **Cliente HTTP compatível com Android:** `RankingGlobalHttp` usa `HttpURLConnection` em thread própria, com timeout
+  de 4 s e retorno por `Gdx.app.postRunnable`, sem travar o desenho.
+- **Servidor independente (Fase 5):** Spring Boot 4.1.2 com Gradle Wrapper 9.8.2, H2 em arquivo, senhas em BCrypt,
+  JWT sem estado (`jjwt 0.12.6`) com segredo obrigatório em `MISSAOMARTE_JWT_SEGREDO` e DTOs nos controladores.
+- **Entrega para jogar:** o GitHub monta a pasta de PC com executável (Java incluído) e o APK, abre o APK em um
+  emulador, joga missões por roteiro e só então publica os arquivos.
 
-### Exemplos de código da arquitetura
+### Exemplos de código
 
-**1) Strategy no domínio puro** (`fases/fase-2-gradle/.../domain/ObjetivoDeResgate.java`):
+**1) Strategy no domínio** (`fases/fase-2-gradle/.../domain/ObjetivoDeResgate.java`):
 
 ```java
 public enum ObjetivoDeResgate {
@@ -53,7 +55,7 @@ public enum ObjetivoDeResgate {
 }
 ```
 
-**2) Port & Adapter para integração assíncrona com o servidor** (`fases/fase-5-servidor-ranking/cliente/.../application/RankingGlobal.java`):
+**2) Porta para o servidor** (`.../application/RankingGlobal.java`, implementada por `RankingGlobalHttp`):
 
 ```java
 public interface RankingGlobal {
@@ -66,7 +68,7 @@ public interface RankingGlobal {
 }
 ```
 
-**3) Fronteira REST com DTO e validação no servidor** (`fases/fase-5-servidor-ranking/servidor/.../controller/PartidaController.java`):
+**3) Fronteira REST com DTO e validação** (`.../servidor/controller/PartidaController.java`):
 
 ```java
 @PostMapping
@@ -80,93 +82,96 @@ public PartidaResponse registrar(@Valid @RequestBody PartidaRequest request, Aut
 
 ## 2. Padrões de projeto e princípios aplicados
 
-Com base nas decisões documentadas em [docs/decisoes.md](decisoes.md) e na evolução das Fases 1 a 7:
-
-| Padrão / Princípio | Onde aparece | Problema resolvido |
+| Padrão / princípio | Onde aparece | Problema resolvido |
 |---|---|---|
-| **Strategy** | `domain/ObjetivoDeResgate.java` | Separa a condição de vitória de `EVACUACAO` (todos a bordo) dos demais tipos (ao menos um) sem `if/else` espalhado. |
-| **State** | `application/SessaoDeJogo.java` (`EstadoDaSessao`) | Encaminha atualização física e comandos conforme o jogador está `A_PE`, `NA_NAVE`, `PILOTANDO` ou `POUSADO`. |
-| **Command** | `application/Acao.java` (`sealed interface` de records) | Desacopla entradas de console, teclado e toque da simulação. |
-| **Observer** | `application/EventoJogo.java` (`aoEvento`) | Notifica eventos de partida sem acoplar o domínio a texto, HUD ou áudio. |
-| **Factory** | `SessaoDeJogo.nova(...)` | Centraliza criação determinística com `new Random(semente)`, mantendo construtor injetável para testes. |
-| **Port & Adapter** | `ProgressoRepository`, `RankingRepository`, `RankingGlobal` | Isola a aplicação de JSON local e HTTP remoto, preservando o modo convidado/offline. |
-| **GRASP / SOLID** | `Local`, `TipoPassageiro`, `Melhoria` (Information Expert); `SessaoDeJogo` e `Campanha` (Controller); snapshots imutáveis (`VisaoDaPartida`, DTOs no servidor) | Baixo acoplamento, responsabilidade única e fronteiras verificáveis por testes de arquitetura. |
+| **Strategy** | `domain/ObjetivoDeResgate` | Condição de vitória por tipo de missão, sem `if` repetido. |
+| **State** | `SessaoDeJogo.EstadoDaSessao` | Cada estado do jogador atualiza o que é seu. |
+| **Command** | `application/Acao` | Console, teclado e testes enviam o mesmo pedido às regras. |
+| **Observer** | `application/EventoJogo`, `aoEvento` | Mensagens e sons reagem sem as regras conhecerem a tela. |
+| **Factory** | `SessaoDeJogo.nova` | Criação determinística por semente. |
+| **Port & Adapter** | `RankingGlobal`, `RankingRepository`, `ProgressoRepository` | HTTP e arquivo trocáveis, com modo offline. |
+| **GRASP / SOLID** | `Arsenal`, `Chefao` (Information Expert); `Jogo` e controladores REST (Controller) | Baixo acoplamento e responsabilidades verificáveis por testes. |
+
+Trechos e limites do desenho: [padroes-aplicados.md](padroes-aplicados.md) e [decisoes.md](decisoes.md).
+
+A **melhoria da equipe** (Fase 7) acrescenta três armas, ciborgues animados, chefão, clima, passageiros subindo a
+rampa e abertura e finais animados em 3D: [melhoria.md](melhoria.md).
 
 ---
 
-## 3. Fechamento, testes e resultados (29/11/2026)
+## 3. Testes realizados e resultados (29/11/2026)
 
-No fechamento de 29/11/2026 foram integrados na branch `main` por `@LucasBandeiraa`:
-- **PR `#59`** (`ci/apk-debug`, `Closes #35`, commit `fd6af29`): workflow de CI gerando o APK de depuração
-  `android-debug.apk` (~22,1 MB / 23.181.106 bytes) com **CI SUCESSO** ([execução 46303292755](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46303292755)), artefato baixado e conferido localmente fora do Git.
-- **PR `#60`** (`docs/entrega-final`, `Closes #14, #40, #41, #42`, commit `4e567eb`): README final, créditos de áudio,
-  relatório técnico, roteiro de demonstração e checklist de QA.
-- **PR `#58`** (`feat/fase-07-melhorias`, `Closes #36, #37, #38`, commit `441eba8`): Fase 7 integrada na `main` (armas,
-  chefão, clima, oficina na pista e abertura), com CI verde na `main` ([execução 46305808114](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46305808114)).
+Suítes executadas no Windows com Java 17, sem falhas:
 
-| Módulo / Fase na `main` (`441eba8`) | Testes | Status verificado |
-|---|---:|---|
-| Fase 2 (`fases/fase-2-gradle`) | 87 | Passou (local em Windows + CI `46305808114`) |
-| Fase 3 (`fases/fase-3-libgdx`) | 90 | Passou no CI `46305808114` |
-| Fase 4 (`fases/fase-4-interface-3d`) | 195 | Passou no CI `46305808114` |
-| Fase 5 — Cliente (`fases/fase-5-servidor-ranking/cliente`) | 206 | Passou no CI `46305808114` |
-| Fase 5 — Servidor (`fases/fase-5-servidor-ranking/servidor`) | 23 | Passou (local em Windows + CI `46305808114`) |
-| Fase 6 — Android/Cliente (`fases/fase-6-android/cliente`) | 216 | Passou no CI `46305808114` + `android-debug.apk` (~22,1 MB) |
-| Fase 7 — Evolução livre (`fases/fase-7-evolucao-livre/cliente`) | 236 | Passou no CI `46305808114` |
-| **Total na `main`** | **1.053** | **Todas as suítes verdes no CI `46305808114`** |
+| Módulo | Testes |
+|---|---:|
+| Fase 2 (`fases/fase-2-gradle`) | 99 |
+| Fase 3 (`fases/fase-3-libgdx`) | 90 |
+| Fase 4 (`fases/fase-4-interface-3d`) | 195 |
+| Fase 5, servidor | 23 |
+| Fase 5, cliente | 206 |
+| Fase 6, cliente Android | 217 |
+| Fase 7, cliente | 245 |
+| Fase 7, servidor | 23 |
+| **Total** | **1.098** |
 
-*(Observação de honestidade técnica: localmente no Windows sob caminho com acento — `3º Semestre/último_jogo` — o
-`TestWorker` do Gradle 8.7 em módulos libGDX apresenta `ClassNotFoundException`; no Linux do GitHub Actions todas as
-fases de 2 a 7 e o build do APK passam sem falhas.)*
+- **Console (Fases 0 a 2):** os roteiros de exemplo das três fases produzem a mesma saída esperada.
+- **Android:** o fluxo `jogar` do GitHub instala os APKs das Fases 6 e 7 em um emulador (API 30), joga missões por
+  roteiro e confere que o jogo abre e desenha. Na [execução 46331128463](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46331128463) (29/11/2026), o APK da Fase 6 concluiu o capítulo 1, o da Fase 7 concluiu os capítulos 1 e 4, e os dois abriram sem erro.
+- **Servidor:** os testes cobrem cadastro, hash BCrypt, conflito (`409`), validação (`400`), JWT (`401`), histórico
+  isolado por usuário, ordenação e limite do ranking e não vazamento de senhas.
+- **Auditoria:** buscas por segredos, dependências indevidas e entidades expostas em [auditoria.md](auditoria.md).
 
-No servidor Spring Boot, `JwtServiceTest`, `AuthControllerTest`, `PartidaControllerTest`, `RankingControllerTest` e
-`RespostaNaoVazaSenhaTest` cobrem cadastro, hash BCrypt, conflito (`409`), validação (`400`), autenticação JWT (`401`),
-isolamento do histórico `/api/partidas/minhas`, ordenação/desempate/teto de 50 do `/api/ranking` e não vazamento de
-senhas ou hashes.
+### Falhas encontradas pelos testes e corrigidas
+
+| Onde | Falha | Como apareceu |
+|---|---|---|
+| Fases 0 a 2 | Pulo quase nulo (menor nas luas), jogador flutuando sobre o terreno, giro invertido, nave atravessando o chão, sem sair de novo da nave, golpe atingindo um só alien, Deimos sem cientista, ranking corrompido derrubando o console | Revisão por comportamento; 12 testes novos |
+| Fases 6 e 7 | APK fechava ao abrir: expressão regular recusada pelo Android e efeito gráfico sem a extensão exigida | Emulador no GitHub |
+| Fase 6 e 7 | Aspas e reticências viravam quadrados no celular | Capturas com a fonte do celular |
+| Fase 7 | Carro preso em paredes invisíveis nas ladeiras; oxigênio insuficiente em um capítulo | Jogo por roteiro |
 
 ---
 
 ## 4. Dificuldades, limitações e melhorias futuras
 
-### Principais dificuldades enfrentadas
-- Integração paralela entre três frentes (domínio console, cliente 3D libGDX e servidor Spring Boot 4.1.2/Gradle 9.8.2)
-  em prazo curto, exigindo contratos explícitos (`CONTRATO_DOMINIO.md` e `CONTRATO_API.md`).
-- Ajuste do repositório para o padrão 100% Java (`tools/Verificar.java` e `tools/audio/GeradorDeSons.java`, PR `#49`)
-  e erro temporário `429` do Maven Central no CI do PR `#51` (resolvido via re-run).
-- Ausência de Android SDK instalado localmente, superada pela compilação do `android-debug.apk` no GitHub Actions.
+### Principais dificuldades
+- Três frentes em paralelo (console, cliente 3D e servidor) em prazo curto, o que exigiu contratos explícitos
+  (`CONTRATO_DOMINIO.md` e `CONTRATO_API.md`).
+- Padronização do repositório em Java e erro temporário `429` do Maven Central no CI, resolvido repetindo a execução.
+- Sem Android SDK nos computadores: o APK compilava no GitHub, mas ninguém o abria. Só o teste em emulador mostrou
+  que ele fechava.
 
 ### Limitações conhecidas
-1. **Desacoplamento parcial entre 3D e `SessaoDeJogo`:** o jogo 3D executa suas regras em `domain/{mundo,jogo,historia}`;
-   as regras de `SessaoDeJogo` (console) permanecem no projeto e testadas, mas ainda não comandam a tela — a ligação
-   entre as duas hoje acontece pelo ranking (`PonteDoRanking`).
-2. **APK não testado em celular:** o `android-debug.apk` (~22,1 MB) foi gerado no CI e baixado, porém não foi instalado
-   nem executado em aparelho físico ou emulador Android.
-3. **Sem validação anti-trapaça no servidor:** o servidor não executa a simulação do jogo, logo não valida se a
-   pontuação enviada pelo cliente corresponde a uma partida legítima (valida apenas autenticação, enums e faixas).
-4. **Chefão e aliens sem animação de membros:** os modelos 3D usam pose de repouso com movimento de quique, balanço e
-   escala aplicados por código.
-5. **Concentração de commits no fim:** grande parte dos commits e merges ocorreu nos dias 28 e 29/11/2026.
+1. **Dois conjuntos de regras:** o jogo 3D usa `domain/{mundo,jogo,historia}`; `SessaoDeJogo` não comanda a tela e se
+   liga ao 3D pelo ranking (`PonteDoRanking`). As correções do console não foram levadas para as cópias de
+   `SessaoDeJogo` das Fases 3 a 7.
+2. **Celular físico:** os APKs foram testados em emulador, não em aparelho. No celular ainda aparecem dicas de
+   teclado e não há botão para mudar o clima.
+3. **Sem proteção contra trapaça:** o servidor valida autenticação, tipos e faixas, não a partida.
+4. **Servidor não publicado:** roda no computador da equipe.
+5. **Prazo:** boa parte dos commits e merges ocorreu em 28 e 29/11, vários sem aprovação formal registrada.
 
 ### Melhorias futuras
-- Unificar o loop de jogabilidade 3D sobre `SessaoDeJogo` para eliminar regras duplicadas.
-- Testar e ajustar o APK em dispositivos Android físicos, incluindo seleção de armas e clima da Fase 7.
-- Adicionar animações esqueléticas aos aliens e ao chefão, e cache de dependências Gradle no CI.
+- Unificar o jogo 3D sobre as regras de `SessaoDeJogo`.
+- Ajustar o toque e o desempenho em aparelhos reais.
+- Publicar o servidor e guardar o cache do Gradle no CI.
 
 ---
 
-## 5. Participação da equipe e status das issues
+## 5. Participação dos integrantes
 
-Dados extraídos diretamente de `git shortlog -sn --no-merges origin/main` (em 29/11/2026, commit `441eba8`) e das 42
-issues do repositório (**41 concluídas e fechadas** no GitHub Project `#1`; **1 em andamento**, `#39`):
+Dados de `git shortlog -sn --no-merges` em 29/11/2026 (commit `708b1f3`, antes dos commits de documentação):
 
-| Integrante | Commits (`--no-merges` na `main`) | Issues e entregas registradas |
+| Integrante | Commits | Entregas |
 |---|---:|---|
-| **Miguel** (`Miguelitio` / `@MiguelitioDev`) | 44 | Assets 3D e retratos (`#15`, `#16`), Fase 3 libGDX (`#18`, `#19`), Fase 4 3D (`#20`–`#26`), Fase 5 cliente HTTP (`#32`), Fase 6 Android/toque (`#33`, `#34`) e Fase 7 evolução livre (`#36`–`#38`, PR `#58`) — todas fechadas e na `main`. |
-| **Carlos Levir** (`Carlos Levir` / `@carloslevi00-lang`) | 26 | Gestão, Kanban, milestones e backlog (`#1`, `#2`), áudio sintetizado (`#17`), padronização 100% Java (`PR #49`), servidor Spring Boot + testes + docs da API (`#27`–`#31`), CI de APK debug (`#35`, PR `#59`) e documentação final (`#14`, `#40`–`#42`, PR `#60`) — todas fechadas e na `main`. |
-| **Lucas Bandeira** (`lucas bandeira` / `@LucasBandeiraa`) | 7 | Fase 0 núcleo e sistemas no console (`#3`–`#8`), Fase 1 refatoração em camadas, padrões e `docs/decisoes.md` (`#9`–`#11`) e Fase 2 Gradle Wrapper + 87 testes JUnit (`#12`, `#13`) — fechadas e na `main`; revisou e mergeou os PRs `#58`, `#59` e `#60`; issue `#39` (auditoria final) em andamento. |
+| **Miguel** | 59 | Assets 3D e retratos (#15, #16), Fases 3 e 4 (#18 a #26), cliente HTTP (#32), Android e toque (#33, #34), Fase 7 (#36 a #38). No fechamento: executável de PC e APK publicados, correções de Android, correções do console nas Fases 0 a 2 e documentos da auditoria (#39). |
+| **Carlos Levir** | 29 | Gestão, Kanban e backlog (#1, #2), áudio (#17), padronização em Java, servidor Spring Boot, testes e API (#27 a #31), CI do APK (#35), documentação de entrega (#14, #40 a #42), retrospectiva e checklist. |
+| **Lucas Bandeira** | 7 | Fase 0, núcleo e sistemas (#3 a #8), camadas, padrões e `decisoes.md` (#9 a #11), Gradle e a primeira suíte JUnit (#12, #13); merge dos PRs finais. |
 
-## 6. Créditos de terceiros (CC BY 4.0)
+## 6. Créditos de terceiros
 
 - **"Astronauta"** — Duvan-R (CC BY 4.0, alterado: esqueleto de 15 ossos, máscara de cor e versão leve).
 - **Músicas "Starfire", "Aurora" e "Eyes In The Void"** — Scott Buckley (`https://www.scottbuckley.com.au`, CC BY 4.0).
-- Demais assets em domínio público (CC0 — Kenney, Quaternius, KayKit, ambientCG) listados em [docs/ASSETS.md](ASSETS.md) e [docs/ASSETS_AUDIO.md](ASSETS_AUDIO.md).
+- Demais modelos, texturas e efeitos em CC0 (Kenney, Quaternius, KayKit, ambientCG):
+  [ASSETS.md](ASSETS.md) e [ASSETS_AUDIO.md](ASSETS_AUDIO.md).

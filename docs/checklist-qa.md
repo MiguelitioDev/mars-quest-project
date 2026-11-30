@@ -4,6 +4,20 @@ Registro de verificação por fase até o fechamento de **29/11/2026** (`main` e
 [46305808114](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46305808114)). Somente itens realmente
 executados estão marcados como `OK`; o que não foi executado está explicitamente registrado como `Não testado`.
 
+## Fechamento após as correções (29/11/2026, branch `jogar/entrega-final`)
+
+As tabelas por fase abaixo registram a rodada anterior (`441eba8`). Esta seção registra o que foi repetido depois.
+
+| # | Verificação | Resultado | Quem testou |
+|---|---|---|---|
+| F.1 | `./gradlew cleanTest test` nas Fases 2 a 7 e nos dois servidores, no Windows | OK, 1.098 testes, 0 falhas | Miguel |
+| F.2 | Roteiros de núcleo e campanha das Fases 0, 1 e 2 | OK, saída igual à esperada | Miguel |
+| F.3 | `java tools/Verificar.java` | OK | Miguel |
+| F.4 | APKs das Fases 6 e 7 em emulador Android (API 30), com missões por roteiro | OK: Fase 6 concluiu o capítulo 1 e Fase 7 os capítulos 1 e 4, sem exceção fatal ([46331128463](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46331128463)) | GitHub Actions |
+| F.5 | Capturas da Fase 7 em proporção de celular (abertura, base, voo, estação, ciborgues, clima) | OK | Miguel |
+| F.6 | Efeitos gráficos compilados na placa de vídeo do PC e em GLSL ES 1.00 | OK | Miguel |
+| F.7 | APK em celular físico | **Não testado** | — |
+
 ## Fase 0 e Fase 1 — Console e refatoração em camadas
 
 | # | Verificação | Resultado esperado | Resultado | Data | Quem testou |
