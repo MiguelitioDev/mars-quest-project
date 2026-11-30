@@ -51,6 +51,9 @@ public final class RankingLocalJson implements RankingRepository {
             return entradas;
         } catch (IOException e) {
             throw new UncheckedIOException("Não foi possível ler o ranking local.", e);
+        } catch (IllegalArgumentException | java.time.DateTimeException e) {
+            // Arquivo corrompido: o jogo segue com o ranking vazio.
+            return new ArrayList<>();
         }
     }
 

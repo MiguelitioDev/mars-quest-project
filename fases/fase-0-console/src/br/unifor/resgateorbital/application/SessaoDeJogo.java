@@ -82,7 +82,9 @@ public final class SessaoDeJogo {
     private void criarPassageiros() {
         int quantidade = switch (oferta.tipo()) { case TRANSPORTE -> 2; case RESGATE -> 3; case EVACUACAO -> 5; };
         TipoPassageiro[] tipos = switch (oferta.tipo()) {
-            case TRANSPORTE -> new TipoPassageiro[]{TipoPassageiro.ASTRONAUTA, TipoPassageiro.ENGENHEIRO};
+            case TRANSPORTE -> new TipoPassageiro[]{
+                    oferta.local() == Local.DEIMOS ? TipoPassageiro.CIENTISTA : TipoPassageiro.ASTRONAUTA,
+                    TipoPassageiro.ENGENHEIRO};
             case RESGATE -> new TipoPassageiro[]{TipoPassageiro.PROFESSOR, TipoPassageiro.ENGENHEIRO, TipoPassageiro.CIENTISTA};
             case EVACUACAO -> new TipoPassageiro[]{TipoPassageiro.PROFESSOR, TipoPassageiro.ENGENHEIRO,
                     TipoPassageiro.ASTRONAUTA, TipoPassageiro.CIENTISTA, TipoPassageiro.ASTRONAUTA};
@@ -190,7 +192,7 @@ public final class SessaoDeJogo {
 
     private void alternarNave() {
         if (estado == EstadoJogador.POUSADO || estado == EstadoJogador.NA_NAVE) {
-            if (etapa != EtapaDaMissao.EMBARQUE || estado != EstadoJogador.POUSADO) return;
+            if (etapa != EtapaDaMissao.EMBARQUE) return;
             if (oferta.local().exigeAncoragem() && !ancorada) { emitir(new EventoJogo.NaveNaoAncorada()); return; }
             mudarEstado(EstadoJogador.A_PE);
             jogadorPosicao = new Vetor3(navePosicao.x(), terreno.alturaEm(navePosicao.x(), navePosicao.z()), navePosicao.z());
@@ -208,7 +210,6 @@ public final class SessaoDeJogo {
                 && jogadorPosicao.distancia(navePosicao) <= ALCANCE_NAVE) {
             for (Passageiro p : passageiros) if (p.situacao == SituacaoPassageiro.ACOMPANHANDO) p.situacao = SituacaoPassageiro.A_BORDO;
             mudarEstado(EstadoJogador.NA_NAVE);
-            oxigenio = Math.min(100, oxigenio + 10);
         }
     }
 
@@ -225,7 +226,7 @@ public final class SessaoDeJogo {
     private void atacar() {
         if (estado != EstadoJogador.A_PE || tempoAtaque > 0) return;
         tempoAtaque = .6f;
-        aliens.stream().filter(a -> a.vida > 0 && a.posicao.distancia(jogadorPosicao) <= 2.5f).findFirst().ifPresent(a -> {
+        aliens.stream().filter(a -> a.vida > 0 && a.posicao.distancia(jogadorPosicao) <= 2.5f).forEach(a -> {
             a.vida -= 15;
             if (a.vida <= 0) { pontuacao += 10; emitir(new EventoJogo.AlienDerrotado(a.id)); }
         });
@@ -315,8 +316,8 @@ public final class SessaoDeJogo {
 
     private void atualizarNave(float dt) {
         float velocidadeAnterior = naveVelocidade.comprimento();
-        naveVelocidade = new Vetor3(naveVelocidade.x(), naveVelocidade.y() + movimentoFrente * 8 * dt, naveVelocidade.z());
-        orientacao = normalizar(orientacao + movimentoLateral * 60 * dt);
+        naveVelocidade = new Vetor3(naveVelocidade.x(), movimentoFrente * 8, naveVelocidade.z());
+        orientacao = normalizar(orientacao - movimentoLateral * 60 * dt);
         if (impulso > 0 && combustivel > 0) {
             Vetor3 frente = frente(orientacao);
             float fatorMotor = falhaMotorRestante > 0 ? .5f : 1;
@@ -327,6 +328,8 @@ public final class SessaoDeJogo {
             if (combustivel == 0) { impulso = 0; emitir(new EventoJogo.SemCombustivel()); }
         }
         navePosicao = navePosicao.mais(naveVelocidade.vezes(dt));
+        float alturaMinima = terreno.alturaEm(navePosicao.x(), navePosicao.z()) + 3;
+        navePosicao = new Vetor3(navePosicao.x(), limitar(navePosicao.y(), alturaMinima, 120), navePosicao.z());
         naveVelocidade = naveVelocidade.vezes(Math.max(0, 1 - oferta.local().arrastoDaNave() * dt));
         if (etapa == EtapaDaMissao.DESLOCAMENTO || etapa == EtapaDaMissao.RETORNO) {
             distanciaRestante = Math.max(0, distanciaRestante - naveVelocidade.comprimento() * dt);
@@ -343,7 +346,8 @@ public final class SessaoDeJogo {
                 && estado == EstadoJogador.PILOTANDO) falhar("combustivel");
         for (Objeto objeto : objetos) {
             if (objeto.ativo && objeto.tipo == TipoDeObjeto.ASTEROIDE
-                    && objeto.posicao.distancia(navePosicao) < 3) {
+                    // A colisao vale no plano do voo: subir por causa do relevo nao livra a nave.
+                    && Math.hypot(objeto.posicao.x() - navePosicao.x(), objeto.posicao.z() - navePosicao.z()) < 3) {
                 objeto.ativo = false;
                 casco = Math.max(0, casco - 10);
                 emitir(new EventoJogo.NaveDanificada(10, casco));
@@ -352,24 +356,27 @@ public final class SessaoDeJogo {
     }
 
     private void atualizarJogador(float dt) {
-        float maximo = 5 * (correndo ? 1.6f : 1);
+        boolean comFerido = passageiros.stream().anyMatch(p -> p.situacao == SituacaoPassageiro.ACOMPANHANDO
+                && p.condicao == CondicaoPassageiro.FERIDO);
+        float maximo = 5 * (correndo ? 1.6f : 1) * (comFerido ? .7f : 1);
         float atrito = oferta.local().atrito();
         float aceleracao = maximo / (.25f / atrito);
         float rad = (float)Math.toRadians(orientacao);
-        float alvoX = (float)Math.sin(rad) * movimentoFrente + (float)Math.cos(rad) * movimentoLateral;
-        float alvoZ = (float)-Math.cos(rad) * movimentoFrente + (float)Math.sin(rad) * movimentoLateral;
+        float alvoX = (float)-Math.sin(rad) * movimentoFrente + (float)Math.cos(rad) * movimentoLateral;
+        float alvoZ = (float)-Math.cos(rad) * movimentoFrente - (float)Math.sin(rad) * movimentoLateral;
         Vetor3 alvo = new Vetor3(alvoX, 0, alvoZ);
         if (alvo.comprimento() > 1) alvo = alvo.vezes(1 / alvo.comprimento());
         Vetor3 velocidadeAlvo = alvo.vezes(maximo);
-        jogadorVelocidade = aproximar(jogadorVelocidade, velocidadeAlvo, aceleracao * dt);
-        if (noChao) jogadorVelocidade = new Vetor3(jogadorVelocidade.x(), 0, jogadorVelocidade.z());
-        else jogadorVelocidade = new Vetor3(jogadorVelocidade.x(), jogadorVelocidade.y() - oferta.local().gravidade() * dt,
-                jogadorVelocidade.z());
+        // A aceleracao vale so no plano: a subida e a queda dependem apenas da gravidade.
+        Vetor3 plana = aproximar(new Vetor3(jogadorVelocidade.x(), 0, jogadorVelocidade.z()), velocidadeAlvo,
+                aceleracao * dt);
+        float vertical = noChao ? 0 : jogadorVelocidade.y() - oferta.local().gravidade() * dt;
+        jogadorVelocidade = new Vetor3(plana.x(), vertical, plana.z());
         Vetor3 anterior = jogadorPosicao;
         jogadorPosicao = jogadorPosicao.mais(jogadorVelocidade.vezes(dt));
         jogadorPosicao = new Vetor3(limitar(jogadorPosicao.x(), -100, 100), jogadorPosicao.y(), limitar(jogadorPosicao.z(), -100, 100));
         float chao = terreno.alturaEm(jogadorPosicao.x(), jogadorPosicao.z());
-        if (jogadorPosicao.y() <= chao) {
+        if (noChao || jogadorPosicao.y() <= chao) {
             if (!noChao && jogadorVelocidade.y() < -6) {
                 tempoTropeco = .8f;
                 emitir(new EventoJogo.JogadorCambaleou());
@@ -379,8 +386,7 @@ public final class SessaoDeJogo {
             noChao = true;
         }
         for (Passageiro p : passageiros) if (p.situacao == SituacaoPassageiro.ACOMPANHANDO) {
-            float escala = p.condicao == CondicaoPassageiro.FERIDO ? .7f : 1;
-            p.posicao = anterior.mais(p.posicao.menos(anterior).vezes(.85f)).mais(jogadorVelocidade.vezes(dt * escala));
+            p.posicao = anterior.mais(p.posicao.menos(anterior).vezes(.85f)).mais(jogadorVelocidade.vezes(dt));
         }
         oxigenio = Math.max(0, oxigenio - .5f * dt);
         if (oxigenio == 0) {
@@ -454,6 +460,8 @@ public final class SessaoDeJogo {
     }
     private void mudarEstado(EstadoJogador novo) {
         EstadoJogador anterior = estado; estado = novo;
+        movimentoFrente = 0;
+        movimentoLateral = 0;
         emitir(new EventoJogo.EstadoMudou(anterior, novo));
     }
     private void mudarEtapa(EtapaDaMissao nova) {
@@ -564,7 +572,7 @@ public final class SessaoDeJogo {
     private void emitir(EventoJogo evento) { for (Consumer<EventoJogo> ouvinte : List.copyOf(ouvintes)) ouvinte.accept(evento); }
     private static Vetor3 frente(float graus) {
         double rad = Math.toRadians(graus);
-        return new Vetor3((float)Math.sin(rad), 0, (float)-Math.cos(rad));
+        return new Vetor3((float)-Math.sin(rad), 0, (float)-Math.cos(rad));
     }
     private static Vetor3 aproximar(Vetor3 atual, Vetor3 alvo, float maximoDelta) {
         Vetor3 diferenca = alvo.menos(atual);

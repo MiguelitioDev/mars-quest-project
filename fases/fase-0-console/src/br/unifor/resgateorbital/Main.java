@@ -141,6 +141,7 @@ public final class Main {
         avancarAte(sessao, EtapaDaMissao.ATERRISSAGEM);
         if (sessao.visao().status() != StatusPartida.EM_ANDAMENTO) return;
         sessao.executar(new Acao.DecolarOuPousar());
+        sessao.executar(new Acao.Ancorar());
         sessao.executar(new Acao.AlternarNave());
         for (int i = 0; i < sessao.visao().passageiros().size(); i++) sessao.executar(new Acao.Resgatar());
         boolean resgatou = sessao.visao().passageiros().stream()
@@ -219,7 +220,7 @@ public final class Main {
     }
 
     private static void mostrarRanking() {
-        var ranking = new RankingLocalJson(new File("ranking.json")).top(10);
+        var ranking = new RankingLocalJson(new File("ranking.json")).top(5);
         if (ranking.isEmpty()) { System.out.println("Ainda não há resultados no ranking local."); return; }
         for (int i = 0; i < ranking.size(); i++) {
             EntradaRanking entrada = ranking.get(i);

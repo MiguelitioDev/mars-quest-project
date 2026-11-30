@@ -31,7 +31,8 @@ class AliensTest {
         assertEquals(15,s.visao().aliens().get(0).vida());
         s.atualizar(.65f); s.executar(new Acao.Atacar());
         assertFalse(s.visao().aliens().get(0).vivo());
-        assertEquals(10,s.visao().pontuacao());
+        assertTrue(s.visao().aliens().stream().noneMatch(a->a.vivo()),"o golpe atinge todos ao alcance");
+        assertEquals(30,s.visao().pontuacao());
         assertEquals(90,s.visao().jogador().vida());
     }
 }

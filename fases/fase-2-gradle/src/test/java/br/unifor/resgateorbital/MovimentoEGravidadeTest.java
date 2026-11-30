@@ -30,7 +30,7 @@ class MovimentoEGravidadeTest {
         float chao=s.visao().jogador().posicao().y();
         s.executar(new Acao.Pular()); s.atualizar(.05f);
         assertTrue(s.visao().jogador().posicao().y()>chao);
-        s.atualizar(2);
+        s.atualizar(3);
         var p=s.visao().jogador().posicao();
         assertEquals(s.terreno().alturaEm(p.x(),p.z()),p.y(),.01f);
     }
@@ -40,6 +40,6 @@ class MovimentoEGravidadeTest {
         s.executar(new Acao.Girar(450));
         assertEquals(90,s.visao().jogador().orientacaoGraus());
         s.executar(new Acao.Mover(1,0)); s.atualizar(.3f);
-        assertTrue(s.visao().jogador().posicao().x()>0);
+        assertTrue(s.visao().jogador().posicao().x()<0,"90 graus anti-horário aponta para -X");
     }
 }

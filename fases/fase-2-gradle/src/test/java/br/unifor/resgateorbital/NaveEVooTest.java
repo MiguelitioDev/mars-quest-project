@@ -38,11 +38,11 @@ class NaveEVooTest {
     }
 
     @Test void pousoFortePodeZerarCascoEEncerrarPartida() {
-        var s=Cenarios.nova(Local.DEIMOS,TipoMissao.RESGATE,Map.of());
+        var s=Cenarios.nova(Local.POLO_SUL,TipoMissao.RESGATE,Map.of());
         var eventos=new ArrayList<EventoJogo>(); s.aoEvento(eventos::add);
         Cenarios.viajar(s);
-        s.executar(new Acao.Mover(1,0)); s.atualizar(4);
-        s.executar(new Acao.Mover(-1,0)); s.atualizar(9);
+        s.executar(new Acao.Mover(-1,0)); s.atualizar(4);
+        s.executar(new Acao.Impulso(1)); s.atualizar(2);
         s.executar(new Acao.DecolarOuPousar());
         assertEquals(0,s.visao().nave().casco());
         assertEquals(StatusPartida.DERROTA,s.visao().status());
