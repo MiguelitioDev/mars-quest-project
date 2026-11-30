@@ -103,6 +103,60 @@ jobs:
             roteiro.txt
           if-no-files-found: ignore
 
+  # O APK entregue na Fase 6 tambem precisa abrir e jogar uma missao. Nao impede a publicacao do jogo.
+  celular-fase-6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: APK de depuração da Fase 6
+        working-directory: fases/fase-6-android/cliente
+        run: |
+          chmod +x gradlew
+          ./gradlew android:assembleDebug --console=plain
+          cp android/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/ResgateOrbital-Fase6.apk"
+      - name: Liberar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir o jogo da Fase 6 em um emulador de celular
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install -r ResgateOrbital-Fase6.apk
+            adb logcat -G 16M
+            adb logcat -c
+            adb shell "am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher --es roteiro 'nova;esperar 1;pular;apresentacao;pular;fechar;capitulo c1;pular;jogar 900;sair'"
+            for i in $(seq 72); do sleep 5; adb logcat -d | grep -qE "JOGAR c1 ->|FATAL EXCEPTION" && break; done
+            sleep 10
+            adb logcat -d > roteiro.txt
+            grep -E "ROTEIRO.*(JOGAR|FRACASSO)|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException" roteiro.txt | head -60 || true
+            ! grep -q "FATAL EXCEPTION" roteiro.txt
+            grep -q "JOGAR c1 -> CONCLUIDA" roteiro.txt
+            adb shell am force-stop br.unifor.resgateorbital
+            adb logcat -c
+            adb shell am start -W -n br.unifor.resgateorbital/.android.AndroidLauncher
+            for i in $(seq 48); do sleep 5; adb logcat -d | grep -qE "jogo desenhando|FATAL EXCEPTION" && break; done
+            sleep 10
+            adb logcat -d > logcat.txt
+            grep -E "RESGATE|FATAL|AndroidRuntime:|Sombreador|GdxRuntimeException|UnsatisfiedLink" logcat.txt | head -60 || true
+            ! grep -q "FATAL EXCEPTION" logcat.txt
+            grep -q "jogo desenhando" logcat.txt
+            adb shell pidof br.unifor.resgateorbital
+      - uses: actions/upload-artifact@v4
+        with:
+          name: celular-fase-6
+          path: ResgateOrbital-Fase6.apk
+
   publicar:
     needs: [pc, celular]
     runs-on: ubuntu-latest
