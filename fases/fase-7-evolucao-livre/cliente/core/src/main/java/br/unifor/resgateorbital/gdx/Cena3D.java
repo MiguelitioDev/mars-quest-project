@@ -64,6 +64,8 @@ public final class Cena3D implements Disposable {
     private final NaveView naveView;
     private final Bonecos bonecos;
     private final Hologramas hologramas;
+    private final PalcoView palco;
+    private int planoDesenhado = -1;
     private final Hologramas.Mapeado mapeado = new Hologramas.Mapeado();
     private final Map<String, Construtor.Malha> pecas = new HashMap<>();
     private final Sombras sombras = new Sombras();
@@ -80,11 +82,11 @@ public final class Cena3D implements Disposable {
     private final double[] vidaDoRastro = new double[36];
     private int proximoDoRastro;
     private double esperaDoRastro;
-    private double passoDosRobos;
 
     public Cena3D(Jogo jogo, ModeloDoAstronauta astronauta) {
         this.jogo = jogo;
         bonecos = new Bonecos(modelos, astronauta);
+        palco = new PalcoView(bonecos);
         hologramas = new Hologramas(jogo.mapa, modelos, astronauta);
         planeta = new PlanetaView(jogo.mapa);
         cenario = new CenarioView(jogo.mapa, modelos);
@@ -156,7 +158,11 @@ public final class Cena3D implements Disposable {
         naveView.desenharFora(desenhista, t);
         brilhos.comecar(jogo.vista);
         hologramas.comecar(jogo.vista);
-        desenharMundoVivo(t, aPe);
+        if (jogo.tela() == Jogo.Tela.ANIMACAO) {
+            palco.desenhar(desenhista, null, jogo.mapa.local("ares"), jogo.animacao(), jogo, jogo.animacao().tempo());
+        } else {
+            desenharMundoVivo(t, aPe);
+        }
         if (aPe) {
             desenharPersonagem(jogo.jogador, jogo.opcoes.corDoTraje(), jogo.poseJogador, t);
         }
@@ -169,10 +175,13 @@ public final class Cena3D implements Disposable {
     }
 
     public void atualizar(double dt) {
-        passoDosRobos += dt * 7;
         if (jogo.tela() == Jogo.Tela.JOGO || jogo.tela() == Jogo.Tela.INICIO) {
             Nave.Comando c = jogo.modo() == Jogo.Modo.PILOTO ? jogo.entrada.voo() : new Nave.Comando();
             naveView.atualizar(dt, c, jogo.modo() != Jogo.Modo.PILOTO, jogo.ambiente.calma);
+        } else if (jogo.tela() == Jogo.Tela.ANIMACAO) {
+            Nave.Comando c = new Nave.Comando();
+            c.turbo = true;
+            naveView.atualizar(dt, c, false, jogo.ambiente.calma);
         }
         atualizarJato();
         atualizarRastro(dt);
@@ -182,7 +191,10 @@ public final class Cena3D implements Disposable {
         Vista v = jogo.vista;
         Ambiente a = jogo.ambiente;
         double t = jogo.relogio;
-        planeta.atualizar(v.posicao, 6);
+        // Num corte de plano o terreno do novo enquadramento e montado de uma vez.
+        int plano = jogo.tela() == Jogo.Tela.ANIMACAO ? jogo.animacao().indice() : -1;
+        planeta.atualizar(v.posicao, plano != planoDesenhado ? 250 : 6);
+        planoDesenhado = plano;
         boolean aPe = jogo.jogadorVisivel();
         planeta.atualizarPedras(jogo.centroDaAcao());
         jogo.mapa.fobos();
@@ -229,7 +241,12 @@ public final class Cena3D implements Disposable {
                 brilhos.luz(p, 0.9, 0.9, Cor.de(0xffd9a8), a.escuro * 0.8, Brilhos.REDONDO);
             }
         }
-        desenharMundoVivo(t, aPe);
+        if (jogo.tela() == Jogo.Tela.ANIMACAO) {
+            palco.desenhar(desenhista, brilhos, jogo.mapa.local("ares"), jogo.animacao(), jogo,
+                    jogo.animacao().tempo());
+        } else {
+            desenharMundoVivo(t, aPe);
+        }
         cenario.brilhos(brilhos, v, a, t);
         abrigos.brilhos(brilhos, jogo.mapa, v, a.escuro, t);
         naveView.brilhos(brilhos, a, t, !dentro);
@@ -386,29 +403,7 @@ public final class Cena3D implements Disposable {
             }
             desenharPersonagem(m, m.cor, jogo.animadorDe(m), t);
         }
-        for (Zelador z : jogo.zeladores) {
-            if (z.posicao.distancia(v.posicao) > 450) {
-                continue;
-            }
-            boolean desligado = z.desligado > 0 || !z.acordado;
-            double passo = z.rapidez > 0.2 ? passoDosRobos : 0;
-            bonecos.zelador(desenhista, z.posicao, z.orientacao(), desligado, z.aliado, passo, t);
-            if (!desligado || z.aliado) {
-                Vetor3 olhos = z.posicao.copia().somar(z.cima, 1.0).somar(z.rumo, 0.75);
-                brilhos.luz(olhos, 1.5, 0.8, Cor.de(z.aliado ? 0x59c8ff : 0x41ffa0), 0.75, Brilhos.REDONDO);
-            }
-        }
-        Chefao chefao = jogo.chefao;
-        if (chefao != null && chefao.posicao.distancia(v.posicao) < 450) {
-            bonecos.chefao(desenhista, chefao.posicao, chefao.orientacao(), chefao.preparandoGolpe(),
-                    chefao.rapidez > 0.2, t);
-            if (chefao.preparandoGolpe()) {
-                brilhos.anel(chefao.posicao, chefao.cima, Chefao.ALCANCE_DO_GOLPE, Cor.de(0xff2010), 0.3);
-            }
-            brilhos.luz(chefao.centro(), 2.4, 2.4,
-                    Cor.de(chefao.preparandoGolpe() || chefao.furioso() ? 0xff3b30 : 0xffa45c), 0.35,
-                    Brilhos.REDONDO);
-        }
+        desenharInimigos(t);
         for (Interativo i : jogo.interativos) {
             if (i.posicao.distancia(v.posicao) > 380) {
                 continue;
@@ -450,6 +445,52 @@ public final class Cena3D implements Disposable {
             desenharDisparo();
         }
         desenharClima(t);
+    }
+
+    private void desenharInimigos(double t) {
+        Vista v = jogo.vista;
+        int variante = 0;
+        for (Zelador z : jogo.zeladores) {
+            variante++;
+            if (z.posicao.distancia(v.posicao) > 450) {
+                continue;
+            }
+            boolean caido = z.desligado > 0 || !z.acordado;
+            boolean atacando = !z.aliado && !z.guarda() && jogo.modo() == Jogo.Modo.FORA
+                    && z.posicao.distancia(jogo.jogador.posicao) < Zelador.ALCANCE_DE_DRENAGEM;
+            Bonecos.Gesto gesto = caido ? Bonecos.Gesto.CAIDO : atacando ? Bonecos.Gesto.ATACANDO
+                    : z.rapidez > 0.2 ? Bonecos.Gesto.ANDANDO : Bonecos.Gesto.PARADO;
+            // Quem dorme ou foi desligado de vez ja aparece no chao; quem acabou de cair ainda esta caindo.
+            double desde = z.acordado ? Math.max(0, Zelador.TEMPO_DESLIGADO - z.desligado) : 60;
+            if (z.desligado > Zelador.TEMPO_DESLIGADO) {
+                desde = 60;
+            }
+            int cor = z.aliado ? Animacao.AZUL : caido ? Animacao.APAGADO : Animacao.VERDE;
+            Vetor3[] olhos = bonecos.inimigo(desenhista, z.posicao, z.orientacao(), variante, gesto, desde, cor, t);
+            acenderOlhos(olhos, z.orientacao(), cor, 0.3);
+        }
+        Chefao chefao = jogo.chefao;
+        if (chefao != null && chefao.posicao.distancia(v.posicao) < 450) {
+            boolean bravo = chefao.preparandoGolpe() || chefao.furioso();
+            int cor = bravo ? 0xff3b30 : Animacao.VERDE;
+            Vetor3[] olhos = bonecos.chefao(desenhista, chefao.posicao, chefao.orientacao(), chefao.preparandoGolpe(),
+                    chefao.rapidez > 0.2, cor, t);
+            acenderOlhos(olhos, chefao.orientacao(), cor, 0.75);
+            if (chefao.preparandoGolpe()) {
+                brilhos.anel(chefao.posicao, chefao.cima, Chefao.ALCANCE_DO_GOLPE, Cor.de(0xff2010), 0.3);
+            }
+            brilhos.luz(chefao.centro(), 2.4, 2.4, Cor.de(bravo ? 0xff3b30 : 0xffa45c), 0.3, Brilhos.REDONDO);
+        }
+    }
+
+    private void acenderOlhos(Vetor3[] olhos, Giro giro, int cor, double tamanho) {
+        if (cor == Animacao.APAGADO) {
+            return;
+        }
+        Vetor3 frente = giro.frente();
+        for (Vetor3 olho : olhos) {
+            brilhos.luz(olho.somar(frente, tamanho * 0.25), tamanho, tamanho, Cor.de(cor), 0.8, Brilhos.REDONDO);
+        }
     }
 
     /** Redemoinho, meteoros, particulas da tempestade solar e neve. */
@@ -728,6 +769,7 @@ public final class Cena3D implements Disposable {
         abrigos.dispose();
         cenario.dispose();
         naveView.dispose();
+        palco.dispose();
         bonecos.dispose();
         desenhista.dispose();
         brilhos.dispose();

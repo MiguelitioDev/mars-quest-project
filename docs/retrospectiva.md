@@ -33,6 +33,14 @@ de merge:
 
 ## 2. O que deu errado
 
+### O APK compilava, mas fechava ao abrir
+Os testes passavam e o APK era gerado no GitHub, porém ninguém o abria. Quando um emulador entrou no fluxo, apareceram
+duas falhas que fechavam o jogo no Android. Compilar não prova que o aplicativo funciona.
+
+### Falhas de jogo no console descobertas tarde
+Uma revisão por comportamento encontrou erros de pulo, voo, terreno e embarque que os testes aceitavam, porque eles
+descreviam o código e não a regra do contrato. Foram corrigidos com testes novos.
+
 ### Erro HTTP 429 do Maven Central no CI do PR `#51`
 Durante a execução do CI do PR `#51` (servidor de partidas e ranking), o download de dependências pelo Gradle falhou
 temporariamente com erro **HTTP 429 (Too Many Requests)** do Maven Central. O problema não era de código: um **re-run**

@@ -11,7 +11,7 @@ oficinas e melhorias e pode registrar pontuações no ranking local ou no rankin
 
 Sem instalar Java nem usar o terminal: baixe na
 [versão "jogar"](https://github.com/MiguelitioDev/mars-quest-project/releases/tag/jogar) o `ResgateOrbital-PC.zip`
-(extraia e dê dois cliques em `Resgate Orbital.exe`) ou o `ResgateOrbital.apk` (Android). Passo a passo em
+(extraia e dê dois cliques em `Resgate Orbital.exe`) ou o `ResgateOrbital.apk` (Android 8 ou mais novo). Passo a passo em
 [docs/COMO_JOGAR.md](docs/COMO_JOGAR.md).
 
 ## Equipe (Grupo 04 — 2026)
@@ -26,6 +26,9 @@ Sem instalar Java nem usar o terminal: baixe na
 - **Contratos e documentação:** [Design do Jogo](docs/DESIGN_DO_JOGO.md) · [Contrato do Domínio](docs/CONTRATO_DOMINIO.md) ·
   [Contrato da API](docs/CONTRATO_API.md) · [Documentação da API do Servidor](fases/fase-5-servidor-ranking/docs/API.md) ·
   [Relatório Técnico](docs/relatorio.md) · [Roteiro de Demonstração](docs/roteiro-demo.md) · [Checklist de QA](docs/checklist-qa.md)
+- **Fechamento:** [Auditoria](docs/auditoria.md) · [Padrões aplicados](docs/padroes-aplicados.md) ·
+  [Perguntas da apresentação](docs/perguntas-apresentacao.md) · [Melhoria](docs/melhoria.md) ·
+  [Retrospectiva](docs/retrospectiva.md)
 
 ## Requisitos
 
@@ -52,7 +55,7 @@ Sem instalar Java nem usar o terminal: baixe na
    ├─ fase-4-interface-3d/         jogo 3D jogável no computador
    ├─ fase-5-servidor-ranking/     servidor/ (Spring Boot) + cliente/ (integrado ao ranking global)
    ├─ fase-6-android/              cliente/ (módulo android + toque) + docs/android-toque.md
-   └─ fase-7-evolucao-livre/       melhorias (armas, chefão, clima, oficina e abertura)
+   └─ fase-7-evolucao-livre/       melhorias (armas, ciborgues, chefão, clima, oficina e abertura animada)
 ```
 
 ## Build, testes e execução por fase (Fases 2 a 7)

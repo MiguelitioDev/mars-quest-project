@@ -20,11 +20,17 @@ com duas adaptações para o celular: cabeçalho dos sombreadores trocado em tem
 | Alavanca à esquerda | andar, dirigir e guiar a nave |
 | Jato, Turbo | jato do traje, correr e turbo |
 | + e - | acelerar e frear (nave e carro) |
+| Tiro e Arma (Fase 7) | atirar e trocar de arma |
 | Botões de ação embaixo | pousar, descer, embarcar e interagir, conforme o momento |
 | Arrastar fora dos controles | girar a câmera |
 
 Os controles aparecem só durante a partida. Na tela de conta o teclado do aparelho é aberto. A orientação é fixa em
-paisagem.
+paisagem. Requer Android 8 (API 26) ou mais novo.
+
+## Baixar o APK pronto
+
+O APK da Fase 7 está na [versão `jogar`](https://github.com/MiguelitioDev/mars-quest-project/releases/tag/jogar);
+passos em [COMO_JOGAR.md](COMO_JOGAR.md).
 
 ## Compilar o APK
 
@@ -37,27 +43,21 @@ Requer Android SDK com plataforma 35. Defina `ANDROID_HOME` ou crie `local.prope
 No aparelho, troque o endereço na tela "Conta e servidor" para o IP do computador. O emulador usa
 `http://10.0.2.2:8080`. HTTP sem criptografia é aceito apenas no APK de depuração.
 
-## Limitação desta entrega
+## Verificação em emulador (29/11/2026)
 
-O computador da equipe não tem Android SDK, então **o APK não foi gerado** e nada foi testado em aparelho ou
-emulador. Evidência (29/11/2026):
+Os computadores da equipe não têm Android SDK; o APK é montado pelo GitHub. O fluxo `.github/workflows/jogar.yml`
+instala os APKs das Fases 6 e 7 em um emulador (API 30), joga missões por roteiro, abre o jogo como o jogador abriria
+e confere que ele está desenhando, sem exceção fatal. Na [execução 46331128463](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46331128463) (29/11/2026), o APK da Fase 6 concluiu o capítulo 1, o da Fase 7 concluiu os capítulos 1 e 4, e os dois abriram sem erro.
 
-```text
-> .\gradlew.bat android:assembleDebug
-Android SDK não encontrado: o módulo android foi ignorado.
-* What went wrong:
-Cannot locate tasks that match ':android:assembleDebug' as project 'android' not found in root project 'resgate-orbital'.
-BUILD FAILED
-```
+Falhas que só o emulador mostrou, já corrigidas:
 
-O que foi verificado:
+- o motor de expressões do Android recusava uma chave solta no ranking local e o jogo fechava;
+- o sombreador do holograma precisava declarar a extensão `GL_OES_standard_derivatives`.
 
-- `.\gradlew.bat build` sem SDK, no computador: compila e passa os testes.
-- `ControlesDeToqueTest` e `LayoutResponsivoTest`: alavanca, botões, vários dedos, escala e cabeçalho do sombreador.
-- Uma captura de tela com os controles ligados, em janela de computador.
-- No CI do GitHub, que tem Android SDK, o módulo `android` **compilou** nas variantes de depuração e de entrega
-  (`compileDebugJavaWithJavac` e `compileReleaseJavaWithJavac`, `BUILD SUCCESSFUL`):
-  [execução 46293560880](https://github.com/MiguelitioDev/mars-quest-project/actions/runs/46293560880).
+Também corrigido: aspas curvas e reticências viravam quadrados com a fonte usada no celular.
 
-Ainda não verificado: empacotar o APK, instalar e jogar em aparelho ou emulador, sombreadores em OpenGL ES,
-APIs de Java em Android antigo e desempenho.
+## Limitações
+
+- Nenhum teste em celular físico: desempenho, aquecimento e conforto do toque não foram avaliados.
+- As dicas de teclado continuam aparecendo na tela do celular e não há botão para mudar o clima.
+- O APK é de depuração, assinado com uma chave nova a cada montagem: para atualizar, desinstale a versão anterior.

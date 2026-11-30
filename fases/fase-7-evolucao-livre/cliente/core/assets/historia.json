@@ -36,10 +36,10 @@
    "olho": "#7cf6ff",
    "tom": 1.9
   },
-  "Alien": {
-   "fundo": "#12260c",
-   "robo": "#4f8f32",
-   "olho": "#f4f7ee",
+  "Ciborgue": {
+   "fundo": "#10282e",
+   "robo": "#7f9ea6",
+   "olho": "#41ffa0",
    "tom": 0.45
   },
   "Dra. Sato": {
@@ -110,19 +110,31 @@
  "prologo": [
   {
    "titulo": "Marte, 2087",
-   "texto": "Há oito dias uma tempestade saiu do fundo da Planície de Hellas. Hoje ela cobre meio planeta."
+   "texto": "As tempestades começaram a derrubar as bases. Os painéis apagavam, as antenas caíam e muita gente fez as malas."
   },
   {
-   "titulo": "Oito equipes",
-   "texto": "Os painéis solares apagaram e as antenas ficaram mudas. Antes de cada rádio falhar, alguém contou ter visto a mesma coisa: duas luzes verdes na poeira."
+   "titulo": "Os que ficaram",
+   "texto": "Quase todos ficaram. Os ciborgues da doutora Helena Sato limpavam os painéis, carregavam caixas e consertavam o que a poeira quebrava."
   },
   {
-   "titulo": "A Jangada",
-   "texto": "Só uma nave ainda voa. A Jangada era um cargueiro velho. Agora é a única ambulância de Marte, e o comando é seu."
+   "titulo": "Algo a mais",
+   "texto": "Um dia os cientistas notaram: eles hesitavam, acenavam sem ordem e perguntavam por quem não voltava. Os ciborgues tinham criado emoções."
+  },
+  {
+   "titulo": "A invasão",
+   "texto": "Alguns tentaram mexer no que eles sentiam. Quase todos desistiram. Alguém conseguiu entrar e deixou um vírus lá dentro."
+  },
+  {
+   "titulo": "O contágio",
+   "texto": "O vírus passou de um para outro pelo rádio. Em uma só noite, as luzes azuis dos olhos ficaram verdes."
+  },
+  {
+   "titulo": "A poeira",
+   "texto": "Há oito dias uma tempestade cobre meio planeta. Sem sol, os ciborgues hostis arrancam as baterias das bases. Uma a uma, elas se calaram."
   },
   {
    "titulo": "O primeiro chamado",
-   "texto": "“Miguel, aqui é o Professor. A Base Ares parou de responder há três dias. Carlos e Lucas estavam lá.”"
+   "texto": "\"Miguel, aqui é o Professor. A Base Ares parou de responder há três dias. Carlos e Lucas estavam lá. Só a Jangada ainda voa, e o comando é seu.\""
   }
  ],
  "atos": [
@@ -144,7 +156,7 @@
    "sinopse": "A Base Ares está calada há três dias. Descubra o que aconteceu com a equipe.",
    "prologo": [
     "A Base Ares é o coração da colônia: abastece naves, conserta trajes e retransmite o rádio de todo mundo.",
-    "Há três dias ela transmitiu uma única frase, cortada no meio: “o gerador está piscando e tem alguma coisa a”."
+    "Há três dias ela transmitiu uma única frase, cortada no meio: \"o gerador está piscando e tem alguma coisa a\"."
    ],
    "npcs": [
     {
@@ -302,7 +314,7 @@
      "tipo": "pulsar",
      "n": 1,
      "desperta": true,
-     "texto": "Um alien acordou. Derrube-o com as armas ou com o pulso (Q).",
+     "texto": "Um ciborgue acordou. Derrube-o com as armas ou com o pulso (Q).",
      "falas": [
       [
        "Faísca",
@@ -365,7 +377,7 @@
    "epilogo": [
     [
      "Carlos",
-     "Aquilo não é equipamento nosso. A peça mais nova ali tem uns quarenta anos."
+     "Era um dos nossos ciborgues. Ele ajudava a gente todo dia. Hoje nem nos reconheceu."
     ],
     [
      "Faísca",
@@ -373,7 +385,7 @@
     ],
     [
      "Professor",
-     "Olhos verdes… Já vi essas luzes uma vez. Faz muito tempo. Descansem, tem mais gente esperando."
+     "Olhos verdes... Eles nasceram azuis. Eu estava lá quando acenderam pela primeira vez. Descansem, tem mais gente esperando."
     ]
    ]
   },
@@ -537,7 +549,7 @@
     {
      "tipo": "pulsar",
      "n": 2,
-     "texto": "Dois aliens cercaram a pista. Derrube-os com as armas ou com o pulso (Q).",
+     "texto": "Dois ciborgues cercaram a pista. Derrube-os com as armas ou com o pulso (Q).",
      "falas": [
       [
        "Ana",
@@ -592,15 +604,15 @@
    "epilogo": [
     [
      "Ana",
-     "No diário está claro: eles não perseguem gente. Perseguem bateria."
+     "No diário está claro: eles não perseguem gente. O vírus manda que busquem bateria."
     ],
     [
      "Faísca",
-     "Bip… (Eles têm fome.)"
+     "Bip... (Eles não queriam isso.)"
     ],
     [
      "Professor",
-     "Fome não é defeito. Alguém mandou que eles continuassem ligados."
+     "Vírus não nasce sozinho. Alguém entrou por uma porta que devia estar trancada."
     ]
    ]
   },
@@ -713,7 +725,7 @@
       "gerador_v"
      ],
      "perigo": "rochas",
-     "texto": "Colete combustível no gerador de CO₂.",
+     "texto": "Colete combustível no gerador de CO2.",
      "falas": [
       [
        "Bento",
@@ -735,7 +747,7 @@
      "falas": [
       [
        "Professor",
-       "Estou perdendo vocês… as paredes… sigam sem…"
+       "Estou perdendo vocês... as paredes... sigam sem..."
       ],
       [
        "Faísca",
@@ -971,7 +983,7 @@
      "falas": [
       [
        "Dra. Iara",
-       "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho na testa dos aliens."
+       "E olhem aquilo. Um broto dentro de um círculo. É o mesmo desenho gravado nos ciborgues."
       ]
      ]
     },
@@ -1010,7 +1022,7 @@
     },
     {
      "tipo": "chefao",
-     "texto": "Um chefão guarda o observatório. Derrote-o com as armas (1, 2 e 3).",
+     "texto": "Um ciborgue gigante guarda o observatório. Derrote-o com as armas (1, 2 e 3).",
      "falas": [
       [
        "Professor",
@@ -1036,15 +1048,15 @@
    "epilogo": [
     [
      "Dra. Iara",
-     "O broto é o símbolo da Missão Semente, de 2041. Criaturas nativas que a equipe adestrou como jardineiros de um cofre de sementes no Polo Sul."
+     "O broto é o símbolo da Missão Semente, de 2041. Foi ali que a doutora Sato criou os ciborgues, para ajudar a colônia a plantar."
     ],
     [
      "Dra. Iara",
-     "A missão foi cancelada. Nos arquivos, ninguém registrou a ordem de desligar."
+     "A missão foi cancelada. Nos arquivos, ninguém registrou a instalação da proteção da rede deles."
     ],
     [
      "Professor",
-     "…Preparem roupa de frio. Vamos ao polo."
+     "...Preparem roupa de frio. Vamos ao polo."
     ]
    ]
   },
@@ -1062,7 +1074,7 @@
     "c3",
     "c4"
    ],
-   "sinopse": "Três pessoas sem aquecimento no Polo Sul. E a porta que os aliens protegem.",
+   "sinopse": "Três pessoas sem aquecimento no Polo Sul. E a porta que dois ciborgues protegem.",
    "prologo": [
     "No Polo Sul a noite dura meses. A estação de gelo perdeu o aquecimento há seis horas.",
     "Ao lado dela há uma porta que não aparece em nenhum mapa atual."
@@ -1207,7 +1219,7 @@
      "falas": [
       [
        "Joana",
-       "Os dois aliens da porta nunca saíram do lugar. Não atiraram, não correram. Só esperam."
+       "Os dois ciborgues da porta nunca saíram do lugar. Não atiraram, não correram. Só esperam."
       ],
       [
        "Faísca",
@@ -1267,7 +1279,7 @@
      "falas": [
       [
        "Dra. Sato",
-       "Gravação de 2041. Se alguém abriu esta porta, obrigada por voltar. Cuidem das sementes. E digam aos jardineiros que já podem descansar."
+       "Gravação de 2041. Se alguém abriu esta porta, obrigada por voltar. Eles sentem, mesmo que ninguém acredite. Protejam a rede deles. Se for tarde, deixem que descansem."
       ],
       [
        "Professor",
@@ -1275,7 +1287,7 @@
       ],
       [
        "Professor",
-       "Eu era o estagiário da Missão Semente. O envio da ordem de descanso era meu."
+       "Eu era o estagiário da Missão Semente. Instalar a proteção da rede deles era tarefa minha."
       ]
      ]
     },
@@ -1290,11 +1302,11 @@
    "epilogo": [
     [
      "Professor",
-     "A missão fechou numa sexta-feira. Cortaram o rádio de longo alcance antes de eu transmitir. Eu achei que eles iam desligar sozinhos."
+     "A missão fechou numa sexta-feira. Cortaram o rádio de longo alcance antes de eu instalar a proteção. Achei que ninguém ia mexer neles."
     ],
     [
      "Professor",
-     "Durante quarenta anos eles cuidaram das sementes. Sem sol, por causa da tempestade, começaram a pegar a energia de quem estava perto."
+     "Durante quarenta anos eles cuidaram de nós. O vírus entrou pela porta que eu deixei aberta, e a tempestade fez o resto."
     ],
     [
      "Miguel",
@@ -1316,8 +1328,8 @@
    ],
    "sinopse": "Um minerador em Fobos, com o oxigênio no fim.",
    "prologo": [
-    "Para enviar a ordem é preciso o rádio de longo alcance, e metade das peças dele foi parar nas luas.",
-    "Em Fobos o minerador Davi ficou preso quando os aliens levaram as baterias da mina."
+    "Para alcançar todos eles é preciso o rádio de longo alcance, e metade das peças dele foi parar nas luas.",
+    "Em Fobos o minerador Davi ficou preso quando os ciborgues levaram as baterias da mina."
    ],
    "npcs": [
     {
@@ -1451,7 +1463,7 @@
     {
      "tipo": "pulsar",
      "n": 2,
-     "texto": "Derrube os aliens que guardam as baterias."
+     "texto": "Derrube os ciborgues que guardam as baterias."
     },
     {
      "tipo": "usar",
@@ -1498,11 +1510,11 @@
    "epilogo": [
     [
      "Davi",
-     "No registro eles repetem uma palavra no rádio, o tempo todo: “aguardando”."
+     "No registro eles repetem uma palavra no rádio, o tempo todo: \"socorro\"."
     ],
     [
      "Professor",
-     "Aguardando a ordem. Os cientistas de Deimos têm o único receptor que entende o código antigo."
+     "Eles ainda estão lá dentro. Os cientistas de Deimos têm o único receptor que entende o código antigo."
     ]
    ]
   },
@@ -1691,7 +1703,7 @@
    "epilogo": [
     [
      "Noor",
-     "O código permite duas ordens. Uma manda desligar. A outra troca a tarefa deles."
+     "O código permite duas ordens. Uma desliga todos eles. A outra leva a cura e os acorda sem o vírus."
     ],
     [
      "Noor",
@@ -1716,9 +1728,9 @@
     "c6",
     "c7"
    ],
-   "sinopse": "Acople na estação, tire a tripulação e transmita a ordem que ficou quarenta anos esperando.",
+   "sinopse": "Acople na estação, tire a tripulação e transmita a ordem que vai alcançar todos os ciborgues.",
    "prologo": [
-    "A Estação Marte I perdeu o controle quando os aliens chegaram atrás da maior bateria que existe perto de Marte.",
+    "A Estação Marte I perdeu o controle quando os ciborgues chegaram atrás da maior bateria que existe perto de Marte.",
     "Se a antena voltar, a ordem chega a todos eles de uma vez."
    ],
    "npcs": [
@@ -1884,11 +1896,11 @@
     {
      "tipo": "pulsar",
      "n": 3,
-     "texto": "Os aliens querem a bateria da antena. Segure-os com as armas ou com o pulso (Q).",
+     "texto": "Os ciborgues querem a bateria da antena. Segure-os com as armas ou com o pulso (Q).",
      "falas": [
       [
-       "Alien",
-       "ENERGIA. NECESSÁRIA. SEMENTES. AGUARDANDO."
+       "Ciborgue",
+       "ENERGIA. NECESSÁRIA. NÃO. QUERO. PARAR."
       ]
      ]
     },
@@ -1954,32 +1966,32 @@
   }
  ],
  "escolha": {
-  "titulo": "A ordem esperada há quarenta anos",
-  "texto": "Os aliens pararam diante de você. A antena está pronta. Que ordem a Jangada transmite?",
+  "titulo": "A ordem que só você pode enviar",
+  "texto": "Os ciborgues pararam diante de você. A antena está pronta. Que ordem a Jangada transmite?",
   "opcoes": [
    {
     "id": "descansar",
     "rotulo": "Podem descansar",
-    "detalhe": "Desligar os jardineiros, como a doutora Sato pediu.",
+    "detalhe": "Desligar todos os ciborgues e acabar com o vírus.",
     "falas": [
      [
-      "Alien",
+      "Ciborgue",
       "ORDEM RECEBIDA. DESCANSO. OBRIGADO."
      ],
      [
       "Faísca",
-      "Bip… (Boa noite.)"
+      "Bip... (Boa noite.)"
      ]
     ]
    },
    {
     "id": "plantar",
     "rotulo": "Plantem conosco",
-    "detalhe": "Trocar a tarefa: os jardineiros passam a reconstruir a colônia.",
+    "detalhe": "Apagar o vírus e convidá-los a reconstruir a colônia.",
     "falas": [
      [
-      "Alien",
-      "ORDEM RECEBIDA. NOVA TAREFA. PLANTAR. COM PESSOAS."
+      "Ciborgue",
+      "ORDEM RECEBIDA. VÍRUS REMOVIDO. PLANTAR. COM PESSOAS."
      ],
      [
       "Faísca",
@@ -1993,29 +2005,29 @@
   "descansar": [
    {
     "titulo": "Luzes apagadas",
-    "texto": "Um a um, os olhos verdes se apagaram. As baterias roubadas voltaram para as bases, empilhadas e etiquetadas por quem nunca soube deixar bagunça."
+    "texto": "A ordem saiu pela antena da Estação Marte I. Um a um, os ciborgues pararam, e os olhos verdes se apagaram."
    },
    {
     "titulo": "O céu limpa",
-    "texto": "A tempestade acabou onze dias depois. O Cofre de Sementes agora tem guardas humanos, em turnos. Carlos pegou o primeiro. Lucas reclamou do segundo."
+    "texto": "A tempestade acabou onze dias depois. As baterias voltaram para as bases, e quem estava isolado pôde voltar para casa."
    },
    {
-    "titulo": "Fim",
-    "texto": "O Professor foi até o polo e ficou um bom tempo diante da porta. Na volta, disse apenas: “Entregue, professora.”"
+    "titulo": "Entregue, professora",
+    "texto": "O Professor mandou guardar os ciborgues lado a lado, com cuidado. Diante deles, disse apenas: \"Entregue, professora.\""
    }
   ],
   "plantar": [
    {
     "titulo": "Olhos azuis",
-    "texto": "Os aliens devolveram as baterias e passaram a varrer a poeira dos painéis. Nunca foram tão rápidos."
+    "texto": "A ordem saiu levando a cura junto. O vírus se apagou, e um a um os olhos voltaram a ficar azuis."
    },
    {
     "titulo": "A primeira estufa",
-    "texto": "Seis meses depois, a Base Ares colheu o primeiro tomate plantado em solo de Marte. Faísca se recusa a sair de perto dele."
+    "texto": "Pessoas e ciborgues limparam os painéis e abriram canteiros lado a lado. Desta vez alguém perguntou como eles se sentiam."
    },
    {
-    "titulo": "Fim",
-    "texto": "O Professor agora dá aula de manhã e cuida da estufa à tarde. Os jardineiros prestam mais atenção que os alunos."
+    "titulo": "A primeira colheita",
+    "texto": "Seis meses depois, a Base Ares colheu o primeiro tomate plantado em solo de Marte. Faísca se recusa a sair de perto dele."
    }
   ],
   "secreto": [
@@ -2025,11 +2037,11 @@
    },
    {
     "titulo": "Dra. Sato, 2041",
-    "texto": "“Vão cortar nosso rádio hoje. Se o menino não conseguir transmitir, ninguém ponha a culpa nele. Fui eu que deixei a ordem para a última hora.”"
+    "texto": "\"Vão cortar nosso rádio hoje. Se o menino não conseguir instalar a proteção, ninguém ponha a culpa nele. Fui eu que deixei isso para a última hora.\""
    },
    {
     "titulo": "Para o estagiário",
-    "texto": "“E você, se um dia ouvir isto: ensine alguém. É assim que a gente conserta o que não deu tempo.” O Professor ouviu duas vezes."
+    "texto": "\"E você, se um dia ouvir isto: ensine alguém. É assim que a gente conserta o que não deu tempo.\" O Professor ouviu duas vezes."
    }
   ]
  },
@@ -2047,7 +2059,7 @@
    "n": -8,
    "modelo": "placa",
    "titulo": "A placa dos pioneiros",
-   "texto": "Uma placa riscada pela areia: “Missão Marte Unifor. Foi aqui que três estudantes juraram que o código ia compilar.” Atrás dela, um chip de memória com um broto desenhado."
+   "texto": "Uma placa riscada pela areia: \"Missão Marte Unifor. Foi aqui que três estudantes juraram que o código ia compilar.\" Atrás dela, um chip de memória com um broto desenhado."
   },
   {
    "id": "s_hellas",
@@ -2065,7 +2077,7 @@
    "n": 12,
    "modelo": "pato",
    "titulo": "O primeiro depurador",
-   "texto": "Um pato de borracha com crachá: “Explique o erro para ele antes de chamar o Professor.” Dentro dele chacoalha um chip."
+   "texto": "Um pato de borracha com crachá: \"Explique o erro para ele antes de chamar o Professor.\" Dentro dele chacoalha um chip."
   },
   {
    "id": "s_olimpo",
@@ -2092,7 +2104,7 @@
    "n": -16,
    "modelo": "ossos",
    "titulo": "Os ossos de Fobos",
-   "texto": "Um esqueleto enorme. Na etiqueta: “Cenário do filme Terror em Fobos, não remover.” Embaixo da costela, um chip."
+   "texto": "Um esqueleto enorme. Na etiqueta: \"Cenário do filme Terror em Fobos, não remover.\" Embaixo da costela, um chip."
   },
   {
    "id": "s_deimos",
@@ -2110,7 +2122,7 @@
    "n": -30,
    "modelo": "caixapreta",
    "titulo": "A caixa-preta",
-   "texto": "A caixa-preta da Missão Semente. A etiqueta tem a letra de Sato: “Oitava parte. Juntem tudo antes de julgar alguém.”"
+   "texto": "A caixa-preta da Missão Semente. A etiqueta tem a letra de Sato: \"Oitava parte. Juntem tudo antes de julgar alguém.\""
   }
  ],
  "geradores": [

@@ -15,10 +15,13 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes.Usage;
 import com.badlogic.gdx.utils.Disposable;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Astronautas (malha com esqueleto) e robos (pecas rigidas animadas por codigo). */
+/** Astronautas (malha com esqueleto), ciborgues (pecas com clipes) e o Faisca (animado por codigo). */
 public final class Bonecos implements Disposable {
     private final Modelos modelos;
     private final Map<String, Construtor.Malha> malhas = new HashMap<>();
@@ -28,6 +31,8 @@ public final class Bonecos implements Disposable {
     private final Texture pele = new Texture(Gdx.files.internal("personagem/astronauta.png"), true);
     private final float[] ossos = new float[Osso.values().length * 12];
     private final Map<Integer, Cor> trajes = new HashMap<>();
+    private final Map<String, Ciborgue> ciborgues = new HashMap<>();
+    private static final Cor OLHO_APAGADO = Cor.de(0x11161c);
 
     public Bonecos(Modelos modelos, ModeloDoAstronauta modelo) {
         this.modelos = modelos;
@@ -161,22 +166,87 @@ public final class Bonecos implements Disposable {
         return t < 0 || t > 0.14 ? 0 : Math.sin(Math.PI * t / 0.14);
     }
 
-    /** Um alien. Ao andar ele quica; desligado, tomba; aliado, encolhe um pouco e para de quicar. */
-    public void zelador(Desenhista d, Vetor3 posicao, Giro giro, boolean desligado, boolean aliado, double passo,
-            double tempo) {
-        double salto = desligado || aliado ? 0 : Math.abs(Math.sin(passo)) * 0.18;
-        Vetor3 raiz = posicao.copia().somar(giro.cima(), desligado ? 0.1 : salto);
-        Giro g = desligado ? giro.copia().vezes(new Giro().deEixo(0, 0, 1, 1.35)) : giro;
-        parte(d, malha("alien", Map.of(), "alien"), raiz, g, new Vetor3(), null, aliado ? 1.1 : 1.4, tempo);
+    /** O que um inimigo esta fazendo, para escolher o movimento dele. */
+    public enum Gesto { PARADO, ANDANDO, ATACANDO, CAIDO }
+
+    /**
+     * Um ciborgue das missoes. Caido, desaba e fica no chao.
+     *
+     * @param variante escolhe um dos dois modelos e defasa o movimento, para o grupo nao andar igual
+     * @param desdeQueCaiu segundos desde que foi desligado; so vale quando o gesto e CAIDO
+     * @param olhos cor dos olhos em RGB, ou negativo para apagados
+     * @return onde os olhos ficaram no mundo
+     */
+    public Vetor3[] inimigo(Desenhista d, Vetor3 posicao, Giro giro, int variante, Gesto gesto, double desdeQueCaiu,
+            int olhos, double tempo) {
+        boolean george = variante % 2 == 0;
+        boolean caido = gesto == Gesto.CAIDO;
+        String clipe = caido ? "Death" : gesto == Gesto.ATACANDO ? "Punch"
+                : gesto == Gesto.ANDANDO ? "Walk" : "Idle";
+        double quando = caido ? desdeQueCaiu : tempo + variante * 0.37;
+        // Altura perto de 1,8 m, a mesma area que os tiros acertam.
+        return ciborgue(d, george ? "george" : "mike", posicao, giro, george ? 0.7 : 0.84, clipe, quando, !caido,
+                olhos, tempo);
     }
 
-    /** O chefao: balanca ao andar e incha antes de golpear. */
-    public void chefao(Desenhista d, Vetor3 posicao, Giro giro, boolean preparando, boolean andando,
+    /** O chefao: um ciborgue enorme, que incha e soca o ar antes do golpe. */
+    public Vetor3[] chefao(Desenhista d, Vetor3 posicao, Giro giro, boolean preparando, boolean andando, int olhos,
             double tempo) {
-        double passo = andando ? Math.abs(Math.sin(tempo * 6)) * 0.25 : Math.sin(tempo * 2) * 0.06;
-        double escala = preparando ? 1.32 + Math.sin(tempo * 30) * 0.05 : 1.25;
-        parte(d, malha("chefao", Map.of(), "chefao"), posicao.copia().somar(giro.cima(), passo), giro,
-                new Vetor3(), null, escala, tempo);
+        double escala = preparando ? 1.68 + Math.sin(tempo * 30) * 0.06 : 1.58;
+        return ciborgue(d, "stan", posicao, giro, escala, preparando ? "Punch" : andando ? "Walk" : "Idle", tempo,
+                true, olhos, tempo);
+    }
+
+    /** Um ciborgue pronto para desenhar: os dados do arquivo .bin em assets/ciborgues. */
+    public Ciborgue ciborgue(String nome) {
+        return ciborgues.computeIfAbsent(nome, n -> {
+            try (InputStream entrada = Gdx.files.internal("ciborgues/" + n + ".bin").read()) {
+                return Ciborgue.ler(entrada);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+
+    /**
+     * Desenha um ciborgue com os pes em "posicao".
+     *
+     * @param olhos cor dos olhos em RGB, ou um numero negativo para apagados
+     * @return onde os olhos ficaram no mundo, para quem quiser acender um brilho neles
+     */
+    public Vetor3[] ciborgue(Desenhista d, String nome, Vetor3 posicao, Giro giro, double escala, String clipe,
+            double tempoDoClipe, boolean repetir, int olhos, double tempo) {
+        Ciborgue c = ciborgue(nome);
+        Giro[] giros = new Giro[c.quantidadeDePecas()];
+        Vetor3[] desvios = new Vetor3[c.quantidadeDePecas()];
+        c.pose(clipe, tempoDoClipe, repetir, giros, desvios);
+        for (int i = 0; i < giros.length; i++) {
+            // So a cabeca muda de malha conforme a cor dos olhos.
+            int cor = i == c.cabeca() ? olhos : -1;
+            String chave = "ciborgue:" + nome + ":" + i + ":" + cor;
+            int peca = i;
+            Construtor.Malha m = malhas.computeIfAbsent(chave, k -> montar(c, peca, cor));
+            Vetor3 p = giro.girar(desvios[i].copia().escalar(escala)).somar(posicao);
+            d.solido(m, p, giro.copia().vezes(giros[i]), escala, Desenhista.OBJETO, 1, tempo);
+        }
+        Vetor3[] pontos = c.olhos(giros, desvios);
+        for (Vetor3 p : pontos) {
+            giro.girar(p.escalar(escala)).somar(posicao);
+        }
+        return pontos;
+    }
+
+    private static Construtor.Malha montar(Ciborgue c, int peca, int olhos) {
+        Construtor m = new Construtor();
+        float[] t = c.triangulos(peca);
+        for (int j = 0; j < t.length; j += Ciborgue.FLOATS_POR_TRIANGULO) {
+            boolean olho = t[j + 12] != 0;
+            Cor cor = !olho ? new Cor(t[j + 9], t[j + 10], t[j + 11])
+                    : olhos < 0 ? OLHO_APAGADO : Cor.de(olhos);
+            m.triangulo(new Vetor3(t[j], t[j + 1], t[j + 2]), new Vetor3(t[j + 3], t[j + 4], t[j + 5]),
+                    new Vetor3(t[j + 6], t[j + 7], t[j + 8]), cor, olho && olhos >= 0 ? 3f : 0f);
+        }
+        return m.construir();
     }
 
     @Override

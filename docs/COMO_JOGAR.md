@@ -20,6 +20,10 @@ arquivo veio deste repositório, clique em "Mais informações" e em "Executar a
 | Clique ou R; 1, 2, 3 | atirar; escolher a arma |
 | Q, V, Y | pulso do Faísca, carro, mudar o clima |
 | M, Esc, Alt, F11 | missões, menu, soltar o cursor, tela cheia |
+| F10 | deixar o mouse sempre visível |
+
+Para mostrar o jogo no Meet: escolha compartilhar a janela "Resgate Orbital" ou a tela inteira, volte ao jogo
+(ele pausa quando você sai) e aperte F10 se quiser que o mouse apareça.
 
 ## No celular (Android 8 ou mais novo)
 

@@ -169,6 +169,7 @@ public final class Interface implements Disposable {
     }
 
     private ControlesDeToque controles;
+    private boolean tecladoNaTela;
 
     /** Passa a desenhar os controles do celular. */
     void usarToque(ControlesDeToque novos) {
@@ -222,8 +223,10 @@ public final class Interface implements Disposable {
             case GLOBAL -> rankingGlobal();
         }
         desenharControles();
-        if (controles != null) {
-            Gdx.input.setOnscreenKeyboardVisible(jogo.tela() == Jogo.Tela.CONTA);
+        if (controles != null && tecladoNaTela != (jogo.tela() == Jogo.Tela.CONTA)) {
+            // So quando muda: pedir o teclado a cada quadro pesa no celular.
+            tecladoNaTela = !tecladoNaTela;
+            Gdx.input.setOnscreenKeyboardVisible(tecladoNaTela);
         }
         lote.end();
     }
