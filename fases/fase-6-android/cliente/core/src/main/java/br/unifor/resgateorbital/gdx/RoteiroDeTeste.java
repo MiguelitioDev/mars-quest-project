@@ -34,7 +34,7 @@ final class RoteiroDeTeste {
     }
 
     private static void printf(String formato, Object... valores) {
-        println(String.format(formato, valores).stripTrailing());
+        println(String.format(formato, valores).replaceAll("\\s+$", ""));
     }
 
     private static final float PASSO = 1 / 30f;
@@ -50,7 +50,7 @@ final class RoteiroDeTeste {
         this.aplicativo = aplicativo;
         jogo.entrada.ignorarMouse = true;
         for (String linha : arquivo.readString("UTF-8").split("\\r?\\n")) {
-            if (!linha.isBlank() && !linha.startsWith("#")) {
+            if (!linha.trim().isEmpty() && !linha.startsWith("#")) {
                 comandos.add(linha.trim());
             }
         }
@@ -528,7 +528,7 @@ final class RoteiroDeTeste {
                 + " lugar=\"" + jogo.nomeDoLugar() + "\" O2=" + Math.round(jogo.recursos.oxigenio()) + " casco="
                 + Math.round(jogo.recursos.casco()) + " comb=" + Math.round(jogo.recursos.combustivel()) + " faixa=\""
                 + jogo.faixa() + "\" acoes="
-                + jogo.acoes().stream().map(a -> a.texto + (a.ativo ? "" : " (inativo)")).toList();
+                + jogo.acoes().stream().map(a -> a.texto + (a.ativo ? "" : " (inativo)")).collect(java.util.stream.Collectors.toList());
     }
 
     private void foto(String nome) {

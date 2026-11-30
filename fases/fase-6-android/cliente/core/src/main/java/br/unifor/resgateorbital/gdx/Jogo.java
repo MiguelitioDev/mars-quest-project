@@ -43,6 +43,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
+import java.util.stream.Collectors;
 
 /** Junta as regras: quem controla o que, as missoes, os perigos e a camera. */
 public final class Jogo {
@@ -1603,7 +1604,7 @@ public final class Jogo {
             List<Tripulante> subiram = equipe.embarcar();
             ocuparSala();
             if (!subiram.isEmpty()) {
-                avisar("Embarcou: " + String.join(", ", subiram.stream().map(t -> t.nome).toList()), 3);
+                avisar("Embarcou: " + String.join(", ", subiram.stream().map(t -> t.nome).collect(Collectors.toList())), 3);
             }
         });
     }
