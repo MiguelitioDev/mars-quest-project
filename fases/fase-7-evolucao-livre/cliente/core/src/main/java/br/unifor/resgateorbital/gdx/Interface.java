@@ -225,7 +225,7 @@ public final class Interface implements Disposable {
             case RANKING -> ranking();
             case CONTA -> conta();
             case GLOBAL -> rankingGlobal();
-            case ABERTURA -> abertura();
+            case ANIMACAO -> animacao();
         }
         desenharControles();
         if (controles != null && tecladoNaTela != (jogo.tela() == Jogo.Tela.CONTA)) {
@@ -310,19 +310,27 @@ public final class Interface implements Disposable {
         }
     }
 
-    /** Faixas de cinema e a historia escrita aos poucos sobre o planeta. */
-    private void abertura() {
-        float faixa = altura * 0.16f;
-        caixa(0, 0, largura, faixa, Color.BLACK);
-        caixa(0, altura - faixa * 1.6f, largura, faixa * 1.6f, new Color(0, 0, 0, 0.9f));
-        centrado(fontes.titulo, "Marte, 2087", largura / 2, faixa / 2 - 12, LARANJA);
-        String frase = Jogo.ABERTURA[jogo.linhaDaAbertura()];
-        int letras = (int) Math.min(frase.length(), jogo.tempoDaLinha() * 36);
-        float w = Math.min(760, largura - 80);
-        paragrafo(fontes.texto, frase.substring(0, letras), (largura - w) / 2, altura - faixa * 1.35f, w, TEXTO,
-                Align.center);
-        botao(largura - 400, altura - 58, 180, 40, "Avançar", "Enter", true, false, jogo::avancarAbertura);
-        botao(largura - 210, altura - 58, 180, 40, "Pular", "Esc", true, false, jogo::encerrarAbertura);
+    /** Faixas de cinema, titulo do plano e a legenda escrita aos poucos. */
+    private void animacao() {
+        Animacao a = jogo.animacao();
+        float escuro = (float) a.escuro();
+        if (escuro > 0) {
+            caixa(0, 0, largura, altura, new Color(0, 0, 0, escuro));
+        }
+        Animacao.Plano p = a.plano();
+        float w = Math.min(820, largura - 80);
+        medida.setText(fontes.texto, p.legenda, TEXTO, w, Align.center, true);
+        float emCima = altura * 0.14f;
+        float embaixo = Math.max(altura * 0.2f, medida.height + 108);
+        caixa(0, 0, largura, emCima, Color.BLACK);
+        caixa(0, altura - embaixo, largura, embaixo, new Color(0, 0, 0, 0.92f));
+        centrado(fontes.pequena, a.acima, largura / 2, emCima / 2 - 26, SUAVE);
+        centrado(fontes.titulo, p.titulo, largura / 2, emCima / 2 - 6, LARANJA);
+        paragrafo(fontes.texto, p.legenda.substring(0, a.letras()), (largura - w) / 2, altura - embaixo + 22, w,
+                TEXTO, Align.center);
+        botao(largura - 400, altura - 58, 180, 40, a.ultimo() ? "Concluir" : "Avançar", "Enter", true, false,
+                jogo::avancarAnimacao);
+        botao(largura - 210, altura - 58, 180, 40, "Pular", "Esc", true, false, jogo::encerrarAnimacao);
     }
 
     private void hud(String medidor) {
@@ -542,8 +550,8 @@ public final class Interface implements Disposable {
         float x = 70;
         texto(fontes.enorme, "Resgate Orbital", x, altura * 0.16f, TEXTO);
         texto(fontes.titulo, jogo.historia.titulo() + ", uma campanha em três atos", x, altura * 0.16f + 72, LARANJA);
-        paragrafo(fontes.media, "Marte, 2087. Uma tempestade cobre o planeta, oito equipes estão isoladas e só uma "
-                + "nave ainda voa.", x, altura * 0.16f + 108, 460, SUAVE, Align.left);
+        paragrafo(fontes.media, "Marte, 2087. Os ciborgues da colônia se voltaram contra as bases, a tempestade piora "
+                + "e só uma nave ainda voa.", x, altura * 0.16f + 108, 460, SUAVE, Align.left);
         float y = altura * 0.16f + 180;
         if (jogo.campanha.temSalvamento()) {
             botao(x, y, 340, 50, "Continuar campanha", null, true, true, jogo::continuarCampanha);
@@ -678,7 +686,7 @@ public final class Interface implements Disposable {
                 {"A pé", "WASD anda, Shift corre, Espaço liga o jato. O mouse gira a câmera."},
                 {"E", "Pousar, ancorar, decolar ou interagir."}, {"F", "Andar na nave ou voltar a pilotar."},
                 {"G", "Descer da nave ou embarcar."}, {"V", "Chamar, dirigir ou sair do carro de Marte."},
-                {"Q", "Pulso da Faísca (desliga aliens)."},
+                {"Q", "Pulso da Faísca (desliga ciborgues)."},
                 {"Clique ou R", "Atira onde a cruz aponta; 1, 2 e 3 trocam a arma."},
                 {"Y", "Muda o clima."},
                 {"P", "Piloto automático até o objetivo."}, {"M", "Diário de missões."},

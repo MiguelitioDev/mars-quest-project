@@ -40,12 +40,22 @@ public final class ResgateOrbital extends ApplicationAdapter {
     }
 
     private boolean toque;
+    /** Troca entre tela cheia e janela; so o computador sabe fazer isso. */
+    private Runnable alternarTelaCheia = () -> { };
+    /** Com F10 o cursor fica sempre visivel, para apresentar ou compartilhar a tela. */
+    private boolean mouseLivre;
     private int quadrosDesenhados;
     private ControlesDeToque controles;
 
     /** Usado pelo celular: liga a alavanca, os botoes na tela e a escala maior. */
     public ResgateOrbital comToque() {
         toque = true;
+        return this;
+    }
+
+    /** Usado pelo computador: o que a tecla F11 faz. */
+    public ResgateOrbital comTelaCheia(Runnable alternar) {
+        alternarTelaCheia = alternar;
         return this;
     }
 
@@ -134,16 +144,17 @@ public final class ResgateOrbital extends ApplicationAdapter {
         }
     }
 
-    /** F11 alterna a tela cheia; o mouse fica preso enquanto ele serve de camera. */
+    /** F11 alterna a tela cheia; F10 solta o mouse; sem isso ele fica preso enquanto serve de camera. */
     private void teclasDaJanela() {
         if (Gdx.input.isKeyJustPressed(Keys.F11)) {
-            if (Gdx.graphics.isFullscreen()) {
-                Gdx.graphics.setWindowedMode(1280, 760);
-            } else {
-                Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
-            }
+            alternarTelaCheia.run();
         }
-        boolean prender = jogo.mouseEhCamera() && !Gdx.input.isKeyPressed(Keys.ALT_LEFT);
+        if (Gdx.input.isKeyJustPressed(Keys.F10)) {
+            mouseLivre = !mouseLivre;
+            jogo.avisar(mouseLivre ? "Mouse livre: arraste para olhar, R atira (F10 volta)"
+                    : "Mouse preso: mova para olhar (F10 solta)", 4);
+        }
+        boolean prender = jogo.mouseEhCamera() && !mouseLivre && !Gdx.input.isKeyPressed(Keys.ALT_LEFT);
         if (prender != Gdx.input.isCursorCatched()) {
             Gdx.input.setCursorCatched(prender);
         }

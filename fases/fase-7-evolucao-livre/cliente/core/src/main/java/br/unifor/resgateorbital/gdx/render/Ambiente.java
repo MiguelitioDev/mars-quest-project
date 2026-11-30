@@ -28,6 +28,8 @@ public final class Ambiente {
     public double escuro;
     /** Tempestade pedida por uma missao ou pelo jogador. */
     public boolean forcada;
+    /** Quando uma cena contada dirige o clima, a forca exata da poeira; negativo no jogo normal. */
+    public double poDaCena = -1;
     public boolean calma;
     public final Cor horizonte = new Cor();
     public final Cor alto = new Cor();
@@ -63,7 +65,7 @@ public final class Ambiente {
         double angulo = cima.angulo(tempestade);
         double local = Mat.rampa(0.168, 0.077, angulo) * Mat.rampa(430, 190, alt);
         double querer = Math.max(local, forcada ? Mat.rampa(900, 300, alt) : 0);
-        po = Mat.misturar(po, querer, Mat.suave(0.9, dt));
+        po = poDaCena >= 0 ? poDaCena : Mat.misturar(po, querer, Mat.suave(0.9, dt));
         if (po > 0.5) {
             proximoRaio -= dt;
             if (proximoRaio < 0) {

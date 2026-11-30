@@ -96,8 +96,24 @@ final class RoteiroDeTeste {
             case "apresentacao" -> jogo.apresentacao();
             case "livre" -> jogo.explorarLivre();
             case "pular" -> {
-                jogo.pularPaginas();
+                // Cenas e paginas se alternam no fim da campanha: passa por tudo.
+                for (int i = 0; i < 4; i++) {
+                    jogo.encerrarAnimacao();
+                    jogo.pularPaginas();
+                }
                 avancar(0.2f);
+            }
+            case "final" -> {
+                jogo.tocarFinal(p[1], () -> { });
+                avancar(0.1f);
+            }
+            case "plano" -> {
+                jogo.irAoPlano(Integer.parseInt(p[1]));
+                avancar(0.1f);
+            }
+            case "avancarCena" -> {
+                jogo.avancarAnimacao();
+                avancar(0.1f);
             }
             case "fechar" -> jogo.fecharPainel();
             case "abrir" -> jogo.abrir(Jogo.Tela.valueOf(p[1]));
@@ -369,6 +385,10 @@ final class RoteiroDeTeste {
                 avancar(0.2f);
                 continue;
             }
+            if (jogo.tela() == Jogo.Tela.ANIMACAO) {
+                passarCena();
+                continue;
+            }
             if (jogo.tela() == Jogo.Tela.FRACASSO) {
                 println("FRACASSO em " + id + ": " + jogo.motivoDoFracasso());
                 return;
@@ -384,13 +404,21 @@ final class RoteiroDeTeste {
             parado += 0.5f;
         }
         boolean concluida = jogo.campanha.concluido(id);
-        if (jogo.tela() == Jogo.Tela.CARTOES) {
+        while (jogo.tela() == Jogo.Tela.CARTOES || jogo.tela() == Jogo.Tela.ANIMACAO) {
+            if (jogo.tela() == Jogo.Tela.ANIMACAO) {
+                passarCena();
+            }
             jogo.pularPaginas();
             avancar(0.5f);
         }
         printf("JOGAR %s -> %s em %.0f s (creditos %d)%n", id,
                 concluida && jogo.missao() == null ? "CONCLUIDA" : "NAO CONCLUIDA", jogo.relogio - inicio,
                 jogo.campanha.creditos());
+    }
+
+    private void passarCena() {
+        println("CENA " + jogo.animacao().acima);
+        jogo.encerrarAnimacao();
     }
 
     /** Se o alvo esta dentro de um abrigo, da a volta ate a porta e entra antes de chegar nele. */

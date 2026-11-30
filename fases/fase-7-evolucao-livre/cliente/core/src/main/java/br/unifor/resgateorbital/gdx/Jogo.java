@@ -57,7 +57,7 @@ public final class Jogo {
     public enum Modo { PILOTO, DENTRO, FORA, CARRO, CENA }
 
     /** Painel aberto. Fora de JOGO o mundo fica parado. */
-    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING, CONTA, GLOBAL, ABERTURA }
+    public enum Tela { INICIO, JOGO, PAUSA, DIARIO, CARTOES, ESCOLHA, FRACASSO, RANKING, CONTA, GLOBAL, ANIMACAO }
 
     /** Conta e ranking do servidor; nulos quando o jogo roda sem rede. */
     TelaEntrada conta;
@@ -345,7 +345,10 @@ public final class Jogo {
 
     /** O abrigo em que o astronauta esta, ou nulo. */
     public Abrigo abrigoDoJogador() {
-        return modo == Modo.FORA ? mapa.abrigoEm(jogador.posicao.copia().somar(jogador.cima, 0.5)) : null;
+        if (modo != Modo.FORA || tela == Tela.ANIMACAO) {
+            return null;
+        }
+        return mapa.abrigoEm(jogador.posicao.copia().somar(jogador.cima, 0.5));
     }
 
     private void usarNoAbrigo(Interativo i) {
@@ -413,16 +416,19 @@ public final class Jogo {
     }
 
     public boolean mostrandoInterior() {
-        return modo == Modo.DENTRO || modo == Modo.CENA && cenaPorDentro;
+        return tela != Tela.ANIMACAO && (modo == Modo.DENTRO || modo == Modo.CENA && cenaPorDentro);
     }
 
     /** Onde esta quem o jogador controla: o astronauta, a pe ou no carro, ou a nave. */
     public Vetor3 centroDaAcao() {
+        if (tela == Tela.ANIMACAO && animacao.plano().cenario == Animacao.Cenario.BASE) {
+            return focoDaCena;
+        }
         return jogadorVisivel() || modo == Modo.CARRO ? jogador.posicao : nave.posicao;
     }
 
     public boolean jogadorVisivel() {
-        return modo == Modo.FORA || modo == Modo.CENA && !cenaPorDentro;
+        return tela != Tela.ANIMACAO && (modo == Modo.FORA || modo == Modo.CENA && !cenaPorDentro);
     }
 
     public boolean temFaisca() {
@@ -544,7 +550,6 @@ public final class Jogo {
 
     /** Pula todas as paginas restantes. */
     public void pularPaginas() {
-        encerrarAbertura();
         while (tela == Tela.CARTOES) {
             avancarPagina();
         }
@@ -583,15 +588,12 @@ public final class Jogo {
         armariosAbertos.clear();
         campanha.novaCampanha();
         reiniciarMundo();
-        List<Pagina> lista = new ArrayList<>();
-        for (Historia.Cartao c : historia.prologo()) {
-            lista.add(new Pagina("Prólogo: " + historia.titulo(), c.titulo(), c.texto(), "Continuar"));
-        }
-        depoisDaAbertura = () -> mostrar(lista, () -> iniciarCapitulo(historia.capitulo("c1")));
-        linhaDaAbertura = 0;
-        tempoDaLinha = 0;
-        tela = Tela.ABERTURA;
-        entrada.soltarTudo();
+        // A abertura animada so passa aqui: quem continua a campanha ja viu.
+        tocarAnimacao(CenasDaHistoria.abertura(historia), () -> {
+            reiniciarMundo();
+            tela = Tela.JOGO;
+            iniciarCapitulo(historia.capitulo("c1"));
+        });
     }
 
     public void continuarCampanha() {
@@ -896,11 +898,32 @@ public final class Jogo {
         boolean fim = campanha.vitoria() || c.id().equals("c8");
         lista.add(new Pagina("Capítulo " + c.numero() + " concluído", c.titulo(), texto.toString(),
                 fim ? "Ver o final" : "Continuar"));
+        missao = null;
+        ambiente.forcada = false;
+        zeladores.removeIf(z -> !z.aliado);
+        Runnable depois = () -> {
+            falas.clear();
+            dialogo = null;
+            Historia.Capitulo proximo = campanha.proximo();
+            avisar(proximo == null ? "Todos os capítulos concluídos"
+                    : "Novo chamado no diário (M): " + proximo.titulo(), 5);
+        };
         if (fim) {
             String escolha = campanha.escolha().isEmpty() ? "descansar" : campanha.escolha();
-            for (Historia.Cartao k : historia.finais().get(escolha)) {
-                lista.add(new Pagina("Final", k.titulo(), k.texto(), "Continuar"));
-            }
+            mostrar(lista, () -> tocarFinal(escolha, depois));
+        } else {
+            mostrar(lista, depois);
+        }
+    }
+
+    /** A animacao do final escolhido, seguida do final secreto (se merecido) e dos agradecimentos. */
+    void tocarFinal(String escolha, Runnable depois) {
+        falas.clear();
+        dialogo = null;
+        nave.estacionar("ares");
+        giroDaCameraDaNave.set(nave.giro);
+        tocarAnimacao(CenasDaHistoria.fim(historia, escolha), () -> {
+            List<Pagina> lista = new ArrayList<>();
             if (campanha.finalSecreto()) {
                 for (Historia.Cartao k : historia.finais().get("secreto")) {
                     lista.add(new Pagina("Final secreto", k.titulo(), k.texto(), "Continuar"));
@@ -909,17 +932,8 @@ public final class Jogo {
             lista.add(new Pagina("Obrigado por jogar", historia.titulo(),
                     "Segredos encontrados: " + campanha.quantidadeDeSegredos() + " de " + historia.segredos().size()
                             + "\nMúsicas: Scott Buckley (CC BY 4.0), www.scottbuckley.com.au"
-                            + "\nModelos e sons: Kenney (CC0)", "Voltar a Marte"));
-        }
-        missao = null;
-        ambiente.forcada = false;
-        zeladores.removeIf(z -> !z.aliado);
-        mostrar(lista, () -> {
-            falas.clear();
-            dialogo = null;
-            Historia.Capitulo proximo = campanha.proximo();
-            avisar(proximo == null ? "Todos os capítulos concluídos"
-                    : "Novo chamado no diário (M): " + proximo.titulo(), 5);
+                            + "\nModelos: Kenney e Quaternius (CC0). Sons: Kenney (CC0)", "Voltar a Marte"));
+            mostrar(lista, depois);
         });
     }
 
@@ -1468,7 +1482,7 @@ public final class Jogo {
         for (Zelador z : zeladores) {
             if (z.posicao.distancia(jogador.posicao) < 8.5 && z.desativar() && missao != null) {
                 missao.roboDesativado();
-                avisar("Alien desligado", 1.8);
+                avisar("Ciborgue desligado", 1.8);
             }
         }
     }
@@ -1507,7 +1521,7 @@ public final class Jogo {
                 if (missao != null) {
                     missao.roboDesativado();
                 }
-                avisar("Alien desligado", 1.6);
+                avisar("Ciborgue desligado", 1.6);
             }
         }
         if (chefaoDerrotado) {
@@ -1822,47 +1836,125 @@ public final class Jogo {
         caminhada.orientar(t, quadroDt, t.posicao.copia().subtrair(antes).escalar(60));
     }
 
-    // ------------------------------------------------------------ abertura
-    /** A historia contada antes do prologo, ao comecar uma campanha nova. */
-    static final String[] ABERTURA = {
-            "Ninguém esperava outra tempestade. Esta já dura oito dias.",
-            "Primeiro os painéis apagaram. Depois, uma a uma, as bases pararam de responder.",
-            "Quem conseguiu falar antes do silêncio descreveu o mesmo: luzes na poeira, e coisas que comem bateria.",
-            "Na Base Ares, o Professor ainda tem um rádio, um mapa velho e uma nave remendada.",
-            "A nave se chama Jangada. Falta quem a pilote. Falta você."};
-    private int linhaDaAbertura;
-    private double tempoDaLinha;
-    private Runnable depoisDaAbertura = () -> { };
+    // ------------------------------------------------------------ cenas contadas
+    private Animacao animacao;
+    private Runnable depoisDaAnimacao = () -> { };
+    private int planoPreparado = -1;
+    private final Map<Animacao.Ator, Animador> posesDaCena = new HashMap<>();
+    private final Vetor3 focoDaCena = new Vetor3();
 
-    int linhaDaAbertura() {
-        return linhaDaAbertura;
+    Animacao animacao() {
+        return animacao;
     }
 
-    double tempoDaLinha() {
-        return tempoDaLinha;
+    Animador animadorDaCena(Animacao.Ator ator) {
+        return posesDaCena.computeIfAbsent(ator, a -> new Animador(esqueleto, posesDaCena.size() * 0.7, movimentos));
     }
 
-    /** Completa a frase que esta sendo escrita ou passa para a seguinte. */
-    void avancarAbertura() {
-        if (tela != Tela.ABERTURA) {
+    private void tocarAnimacao(Animacao nova, Runnable depois) {
+        animacao = nova;
+        depoisDaAnimacao = depois;
+        tela = Tela.ANIMACAO;
+        planoPreparado = -1;
+        entrada.soltarTudo();
+        quadroDaAnimacao(0);
+    }
+
+    /** Salta para um plano da cena atual (testes automaticos). */
+    void irAoPlano(int qual) {
+        if (tela == Tela.ANIMACAO) {
+            animacao.irAoPlano(qual);
+            planoPreparado = -1;
+            quadroDaAnimacao(0);
+        }
+    }
+
+    /** Completa a legenda que esta sendo escrita ou passa para o plano seguinte. */
+    void avancarAnimacao() {
+        if (tela != Tela.ANIMACAO) {
             return;
         }
-        if (tempoDaLinha * 36 < ABERTURA[linhaDaAbertura].length()) {
-            tempoDaLinha = ABERTURA[linhaDaAbertura].length() / 36.0;
-        } else if (linhaDaAbertura + 1 < ABERTURA.length) {
-            linhaDaAbertura++;
-            tempoDaLinha = 0;
+        if (animacao.avancar()) {
+            quadroDaAnimacao(0);
         } else {
-            encerrarAbertura();
+            encerrarAnimacao();
         }
     }
 
-    void encerrarAbertura() {
-        if (tela == Tela.ABERTURA) {
-            tela = Tela.JOGO;
-            entrada.soltarTudo();
-            depoisDaAbertura.run();
+    void encerrarAnimacao() {
+        if (tela != Tela.ANIMACAO) {
+            return;
         }
+        tela = Tela.JOGO;
+        animacao = null;
+        posesDaCena.clear();
+        ambiente.poDaCena = -1;
+        ambiente.po = 0;
+        entrada.soltarTudo();
+        Runnable depois = depoisDaAnimacao;
+        depoisDaAnimacao = () -> { };
+        depois.run();
+        if (tela != Tela.ANIMACAO) {
+            // Os cartoes que vem depois mostram o mundo com a luz do jogo, nao a do ultimo plano.
+            acertarSol(mistNoite);
+            atualizarCamera(1);
+            atualizarAmbiente(1);
+        }
+    }
+
+    /** Poe camera, clima, nave, atores e sons no instante atual da cena. */
+    private void quadroDaAnimacao(double dt) {
+        Animacao.Plano plano = animacao.plano();
+        double t = animacao.tempo();
+        boolean novo = planoPreparado != animacao.indice();
+        if (novo) {
+            planoPreparado = animacao.indice();
+            posesDaCena.clear();
+            if (plano.cenario == Animacao.Cenario.ESPACO) {
+                nave.posicionar(inicioDaRota, olharDaRota);
+                giroDaCameraDaNave.set(nave.giro);
+            }
+        }
+        Local ares = mapa.local("ares");
+        Vetor3 olho;
+        Vetor3 mira;
+        Vetor3 cima;
+        double[] o = plano.olho(t);
+        double[] m = plano.mira(t);
+        if (plano.cenario == Animacao.Cenario.BASE) {
+            olho = ares.ponto(o[0], o[2], o[1]);
+            mira = ares.ponto(m[0], m[2], m[1]);
+            cima = ares.corpo.cima(olho, new Vetor3());
+            focoDaCena.set(ares.ponto(m[0], m[2], 0));
+        } else {
+            nave.posicao.somar(nave.giro.frente(), dt * 28);
+            olho = nave.paraMundo(o[0], o[1], o[2]);
+            mira = nave.paraMundo(m[0], m[1], m[2]);
+            cima = nave.giro.cima();
+        }
+        vista.posicao.set(olho);
+        vista.giro.set(Giro.olhar(olho, mira, cima));
+        vista.campoDeVisao = plano.campo(t);
+        vista.perto = 0.2;
+        vista.longe = 40000;
+        vista.atualizar();
+
+        for (Animacao.Ator ator : plano.atores) {
+            if (ator.quem == Animacao.Quem.PESSOA) {
+                parado(movimento);
+                movimento.rapidez = ator.rapidez(t);
+                movimento.acenando = ator.acenando(t);
+                movimento.consertando = ator.trabalhando(t);
+                animadorDaCena(ator).animar(dt, movimento);
+            }
+        }
+        for (Animacao.Ruido r = animacao.ruido(); r != null; r = animacao.ruido()) {
+            som.tocar(r.nome, r.volume, r.tom);
+        }
+        acertarSol(plano.noite(t));
+        ambiente.poDaCena = plano.cenario == Animacao.Cenario.BASE ? plano.poeira(t) : 0;
+        // Ao trocar de plano a luz ja chega pronta, sem herdar a do anterior.
+        atualizarAmbiente(novo ? 1 : dt);
     }
 
     // ------------------------------------------------------------ teclado
@@ -1870,11 +1962,11 @@ public final class Jogo {
         for (int t : apertadas) {
             if (tela == Tela.CONTA) {
                 teclaDaConta(t);
-            } else if (tela == Tela.ABERTURA) {
+            } else if (tela == Tela.ANIMACAO) {
                 if (t == Keys.ESCAPE) {
-                    encerrarAbertura();
+                    encerrarAnimacao();
                 } else if (t == Keys.ENTER || t == Keys.SPACE) {
-                    avancarAbertura();
+                    avancarAnimacao();
                 }
             } else if (t == Keys.ESCAPE) {
                 if (tela == Tela.JOGO) {
@@ -1960,15 +2052,19 @@ public final class Jogo {
         if (tela == Tela.CONTA) {
             conta.digitar(digitado);
         }
-        if (tela == Tela.ABERTURA) {
-            tempoDaLinha += dt;
-            if (tempoDaLinha > ABERTURA[linhaDaAbertura].length() / 36.0 + 3.2) {
-                avancarAbertura();
+        if (tela == Tela.ANIMACAO) {
+            relogio += dt;
+            if (animacao.passar(dt)) {
+                quadroDaAnimacao(dt);
+            } else {
+                encerrarAnimacao();
             }
+            entrada.arrasto();
+            return;
         }
         if (tela != Tela.JOGO) {
-            // Na tela inicial e na abertura a camera continua viva.
-            if (tela == Tela.INICIO || tela == Tela.ABERTURA) {
+            // Na tela inicial a camera continua viva.
+            if (tela == Tela.INICIO) {
                 relogio += dt;
                 atualizarCamera(dt);
                 atualizarAmbiente(dt);
@@ -2082,9 +2178,7 @@ public final class Jogo {
         marcos();
 
         mistNoite = Mat.misturar(mistNoite, noite ? 1 : 0, Mat.suave(1.1, dt));
-        Vetor3 base = mapa.relevo().sitio("ares").direcao;
-        Vetor3 solNoite = base.copia().escalar(-0.42).somar(Relevo.leste(base), 0.9).normalizar();
-        ambiente.sol.set(Mapa.SOL_DE_DIA).misturar(solNoite, mistNoite).normalizar();
+        acertarSol(mistNoite);
         tremor = Math.max(0, tremor - dt * 2);
         dano = Math.max(0, dano - dt * 1.6);
         atualizarCamera(dt);
@@ -2418,6 +2512,13 @@ public final class Jogo {
         }
     }
 
+    /** 0 e o sol de dia; 1, o sol baixo que faz a noite na Base Ares. */
+    private void acertarSol(double quantoNoite) {
+        Vetor3 base = mapa.relevo().sitio("ares").direcao;
+        Vetor3 solNoite = base.copia().escalar(-0.42).somar(Relevo.leste(base), 0.9).normalizar();
+        ambiente.sol.set(Mapa.SOL_DE_DIA).misturar(solNoite, quantoNoite).normalizar();
+    }
+
     private void atualizarAmbiente(double dt) {
         boolean aPe = jogadorVisivel();
         Vetor3 foco = centroDaAcao();
@@ -2640,7 +2741,7 @@ public final class Jogo {
                         .forEach(i -> lista.add(new Marca(i.rotulo, i.posicao.copia()
                                 .somar(mapa.corpoDe(i.posicao).cima(i.posicao, new Vetor3()), 2.6), true)));
                 case PULSAR -> zeladores.stream().filter(z -> z.desligado == 0 && z.acordado)
-                        .forEach(z -> lista.add(new Marca("Alien", z.posicao.copia().somar(z.cima, 2.4), true)));
+                        .forEach(z -> lista.add(new Marca("Ciborgue", z.posicao.copia().somar(z.cima, 2.4), true)));
                 default -> {
                 }
             }
